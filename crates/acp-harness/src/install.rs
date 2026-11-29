@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::ffi::OsStr;
 use std::fs;
 use std::io::Cursor;
 use std::path::{Component, Path, PathBuf};
@@ -91,15 +92,19 @@ fn runner(launcher: Option<Launcher>, prefix: &[&str], package: &Package) -> Opt
     })
 }
 
-fn on_search_path(program: &str) -> Option<Launcher> {
-    Some((which::which(program).ok()?, Vec::new()))
+pub fn which(program: &str, paths: &OsStr) -> Option<PathBuf> {
+    which::which_in_global(program, Some(paths)).ok()?.next()
 }
 
-fn npx() -> Option<Launcher> {
-    let shim = which::which("npx").ok()?;
+fn on_search_path(program: &str, paths: &OsStr) -> Option<Launcher> {
+    Some((which(program, paths)?, Vec::new()))
+}
+
+fn npx(paths: &OsStr) -> Option<Launcher> {
+    let shim = which("npx", paths)?;
 
     #[cfg(windows)]
-    if let Some(script) = npx_script(&shim) {
+    if let Some(script) = npx_script(&shim, paths) {
         return Some(script);
     }
 
@@ -107,7 +112,7 @@ fn npx() -> Option<Launcher> {
 }
 
 #[cfg(windows)]
-fn npx_script(shim: &Path) -> Option<Launcher> {
+fn npx_script(shim: &Path, paths: &OsStr) -> Option<Launcher> {
     let dir = shim.parent()?;
     let script = dir
         .join("node_modules")
@@ -118,7 +123,7 @@ fn npx_script(shim: &Path) -> Option<Launcher> {
     let node = if bundled.is_file() {
         bundled
     } else {
-        which::which("node").ok()?
+        which("node", paths)?
     };
 
     script
@@ -135,7 +140,7 @@ pub fn installed(agent: &Agent, cache: &Path) -> Option<Invocation> {
     local.is_file().then(|| invocation(local, target))
 }
 
-pub fn resolve(agent: &Agent, cache: &Path) -> Result<Resolution> {
+pub fn resolve(agent: &Agent, cache: &Path, paths: &OsStr) -> Result<Resolution> {
     if let Some(ready) = installed(agent, cache) {
         return Ok(Resolution::Ready(ready));
     }
@@ -144,11 +149,11 @@ pub fn resolve(agent: &Agent, cache: &Path) -> Result<Resolution> {
     let npx = distribution
         .npx
         .as_ref()
-        .and_then(|p| runner(npx(), &["-y", "--prefer-offline"], p));
+        .and_then(|p| runner(npx(paths), &["-y", "--prefer-offline"], p));
     let uvx = distribution
         .uvx
         .as_ref()
-        .and_then(|p| runner(on_search_path("uvx"), &[], p));
+        .and_then(|p| runner(on_search_path("uvx", paths), &[], p));
 
     if let Some(ready) = npx.or(uvx) {
         return Ok(Resolution::Ready(ready));
@@ -168,11 +173,11 @@ pub fn resolve(agent: &Agent, cache: &Path) -> Result<Resolution> {
     }
 }
 
-pub fn on_path(command_line: &[&str]) -> Option<Invocation> {
+pub fn on_path(command_line: &[&str], paths: &OsStr) -> Option<Invocation> {
     let (program, args) = command_line.split_first()?;
 
     Some(Invocation {
-        command: which::which(program).ok()?,
+        command: which(program, paths)?,
         args: args.iter().map(|a| a.to_string()).collect(),
         env: BTreeMap::new(),
     })

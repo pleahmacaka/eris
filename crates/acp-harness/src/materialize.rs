@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
@@ -8,7 +9,7 @@ use serde_json::{Map, Value, json};
 use crate::adapters::{self, Adapter, Carry, Home, Mcp, Prompt, Skills, Source, Stdio, Transport};
 use crate::compose::{Composition, Isolation, McpServer, McpTransport, SkillBody, SkillSource};
 use crate::files::Desired;
-use crate::install::Invocation;
+use crate::install::{self, Invocation};
 use crate::provider::{FileKind, ProviderSupport, Secret};
 use crate::session::{Gate, Item, ModelChoice, Reason, SessionPlan, Skipped};
 use crate::{Error, Result};
@@ -63,6 +64,8 @@ struct Build<'a> {
 
     adapter: &'static Adapter,
 
+    paths: &'a OsStr,
+
     config: Option<PathBuf>,
 
     launch: Launch,
@@ -74,7 +77,12 @@ struct Build<'a> {
     skipped: Vec<Skipped>,
 }
 
-pub fn materialize(composition: &Composition, run: &Invocation, base: &Path) -> Result<Prepared> {
+pub fn materialize(
+    composition: &Composition,
+    run: &Invocation,
+    base: &Path,
+    paths: &OsStr,
+) -> Result<Prepared> {
     let adapter = adapters::find(&composition.harness)
         .ok_or_else(|| Error::UnknownHarness(composition.harness.clone()))?;
 
@@ -90,6 +98,7 @@ pub fn materialize(composition: &Composition, run: &Invocation, base: &Path) -> 
     let mut build = Build {
         composition,
         adapter,
+        paths,
         config: match adapter.home {
             Home::Redirect { config, .. } if !native => Some(PathBuf::from(config)),
             Home::Redirect { .. } | Home::Unavailable | Home::Unknown => None,
@@ -407,12 +416,12 @@ impl Build<'_> {
             return;
         };
 
-        match which::which(&*command) {
-            Ok(path) => {
+        match install::which(command, self.paths) {
+            Some(path) => {
                 *command = path_env(&path);
                 self.session.servers.push((server, Gate::Always));
             }
-            Err(_) => self.skip(Item::Tool(server.name), Reason::CommandNotFound),
+            None => self.skip(Item::Tool(server.name), Reason::CommandNotFound),
         }
     }
 

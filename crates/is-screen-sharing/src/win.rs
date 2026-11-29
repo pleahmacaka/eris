@@ -1,9 +1,14 @@
-use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, RECT};
+use windows::Win32::Foundation::{CloseHandle, FILETIME, HWND, LPARAM, RECT};
 use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
 };
+use windows::Win32::System::SystemInformation::{GetSystemTimeAsFileTime, GetTickCount64};
+use windows::Win32::System::Threading::{
+    GetProcessTimes, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+    QueryFullProcessImageNameW,
+};
 use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GetWindowRect, GetWindowTextW};
-use windows::core::BOOL;
+use windows::core::{BOOL, PWSTR};
 use winreg::RegKey;
 use winreg::enums::HKEY_CURRENT_USER;
 
@@ -32,7 +37,12 @@ const CAPTURE_STORES: [&str; 2] = [
 // share bars are short strips and may be hidden; tall windows with these words are documents
 const BAR_HEIGHT: i32 = 160;
 
-fn process_names() -> Vec<String> {
+struct Process {
+    id: u32,
+    name: String,
+}
+
+fn processes() -> Vec<Process> {
     let Ok(snapshot) = (unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) }) else {
         return Vec::new();
     };
@@ -41,7 +51,7 @@ fn process_names() -> Vec<String> {
         dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
         ..Default::default()
     };
-    let mut names = Vec::new();
+    let mut list = Vec::new();
     let mut next = unsafe { Process32FirstW(snapshot, &mut entry) };
 
     while next.is_ok() {
@@ -51,7 +61,10 @@ fn process_names() -> Vec<String> {
             .position(|&c| c == 0)
             .unwrap_or(entry.szExeFile.len());
 
-        names.push(String::from_utf16_lossy(&entry.szExeFile[..length]).to_lowercase());
+        list.push(Process {
+            id: entry.th32ProcessID,
+            name: String::from_utf16_lossy(&entry.szExeFile[..length]).to_lowercase(),
+        });
         next = unsafe { Process32NextW(snapshot, &mut entry) };
     }
 
@@ -59,26 +72,77 @@ fn process_names() -> Vec<String> {
         let _ = CloseHandle(snapshot);
     }
 
-    names
+    list
 }
 
 pub fn capture_process_running() -> bool {
-    process_names()
+    processes()
         .iter()
-        .any(|name| CAPTURE_PROCESSES.contains(&name.as_str()))
+        .any(|process| CAPTURE_PROCESSES.contains(&process.name.as_str()))
 }
 
-fn capturing(entry: &RegKey) -> bool {
+fn ticks(time: FILETIME) -> u64 {
+    (u64::from(time.dwHighDateTime) << 32) | u64::from(time.dwLowDateTime)
+}
+
+fn boot_time() -> u64 {
+    let now = ticks(unsafe { GetSystemTimeAsFileTime() });
+
+    now.saturating_sub(unsafe { GetTickCount64() } * 10_000)
+}
+
+fn image(id: u32) -> Option<(String, u64)> {
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id) }.ok()?;
+    let mut buffer = [0u16; 1024];
+    let mut length = buffer.len() as u32;
+    let [mut created, mut exited, mut kernel, mut user] = [FILETIME::default(); 4];
+
+    let named = unsafe {
+        QueryFullProcessImageNameW(
+            handle,
+            PROCESS_NAME_WIN32,
+            PWSTR(buffer.as_mut_ptr()),
+            &mut length,
+        )
+    };
+    let timed =
+        unsafe { GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user) };
+
+    unsafe {
+        let _ = CloseHandle(handle);
+    }
+
+    named.ok()?;
+    timed.ok()?;
+
+    Some((
+        String::from_utf16_lossy(&buffer[..length as usize]).to_lowercase(),
+        ticks(created),
+    ))
+}
+
+fn launched_before(path: &str, start: u64, running: &[Process]) -> bool {
+    let name = path.rsplit('\\').next().unwrap_or_default();
+
+    running
+        .iter()
+        .filter(|process| process.name == name)
+        .filter_map(|process| image(process.id))
+        .any(|(image, created)| image == path && created <= start)
+}
+
+fn live_since(entry: &RegKey) -> Option<u64> {
     let start: u64 = entry.get_value("LastUsedTimeStart").unwrap_or(0);
     let stop: u64 = entry.get_value("LastUsedTimeStop").unwrap_or(1);
 
-    start != 0 && stop == 0
+    (start != 0 && stop == 0).then_some(start)
 }
 
 // Windows logs each Graphics Capture session per app; a zero stop time means the capture is still live
 pub fn capture_session_open() -> bool {
     let user = RegKey::predef(HKEY_CURRENT_USER);
-    let mut running: Option<Vec<String>> = None;
+    let boot = boot_time();
+    let mut running: Option<Vec<Process>> = None;
 
     for store in CAPTURE_STORES {
         let Ok(store) = user.open_subkey(store) else {
@@ -91,7 +155,7 @@ pub fn capture_session_open() -> bool {
             };
 
             if name != "NonPackaged" {
-                if capturing(&entry) {
+                if live_since(&entry).is_some_and(|start| start > boot) {
                     return true;
                 }
 
@@ -99,17 +163,17 @@ pub fn capture_session_open() -> bool {
             }
 
             for program in entry.enum_keys().flatten() {
-                let live = entry
+                let Some(start) = entry
                     .open_subkey(&program)
-                    .is_ok_and(|program| capturing(&program));
-                // a crashed app never writes its stop time, so its program must still be running
-                let exe = program
-                    .rsplit('#')
-                    .next()
-                    .unwrap_or_default()
-                    .to_lowercase();
+                    .ok()
+                    .and_then(|program| live_since(&program))
+                else {
+                    continue;
+                };
+                // a crashed or updated app never writes its stop time, so only the instance that started the capture counts
+                let path = program.replace('#', "\\").to_lowercase();
 
-                if live && running.get_or_insert_with(process_names).contains(&exe) {
+                if launched_before(&path, start, running.get_or_insert_with(processes)) {
                     return true;
                 }
             }

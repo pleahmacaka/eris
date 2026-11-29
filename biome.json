@@ -1,17 +1,17 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "files": {
     "includes": [
-      "src/**/*.ts",
-      "src/**/*.svelte",
-      "apps/installer/src/**/*.ts",
-      "apps/installer/src/**/*.svelte",
-      "apps/installer/*.ts",
-      "apps/installer/*.json",
-      "scripts/**/*.ts",
+      "apps/*/src/**/*.ts",
+      "apps/*/src/**/*.svelte",
+      "apps/*/*.ts",
+      "apps/*/*.json",
+      "packages/*/src/**/*.ts",
+      "packages/*/src/**/*.svelte",
+      "packages/*/scripts/**/*.ts",
+      "packages/*/*.json",
       "*.ts",
-      "*.json",
-      "!src/lib/paraglide"
+      "*.json"
     ]
   },
   "formatter": {

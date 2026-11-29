@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Atrix Installer",
   "mainBinaryName": "atrix-installer",
-  "version": "../../../package.json",
+  "version": "../../atrix/package.json",
   "identifier": "com.arixlab.atrix.installer",
   "build": {
     "frontendDist": "../build",
@@ -35,11 +35,11 @@
     "active": true,
     "targets": ["appimage", "dmg"],
     "icon": [
-      "../../../src-tauri/icons/32x32.png",
-      "../../../src-tauri/icons/128x128.png",
-      "../../../src-tauri/icons/128x128@2x.png",
-      "../../../src-tauri/icons/icon.icns",
-      "../../../src-tauri/icons/icon.ico"
+      "../../atrix/src-tauri/icons/32x32.png",
+      "../../atrix/src-tauri/icons/128x128.png",
+      "../../atrix/src-tauri/icons/128x128@2x.png",
+      "../../atrix/src-tauri/icons/icon.icns",
+      "../../atrix/src-tauri/icons/icon.ico"
     ],
     "macOS": {
       "signingIdentity": "-"

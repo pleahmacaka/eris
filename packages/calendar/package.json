@@ -1,0 +1,20 @@
+{
+  "name": "@atrix/calendar",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "imports": {
+    "#lib/*": "./src/*"
+  },
+  "dependencies": {
+    "@atrix/core": "workspace:*",
+    "@atrix/host": "workspace:*",
+    "@atrix/i18n": "workspace:*",
+    "@atrix/ui": "workspace:*",
+    "@iconify/svelte": "^5.2.4",
+    "@tiptap/core": "^3.33.1",
+    "svelte": "^5.57.2"
+  }
+}

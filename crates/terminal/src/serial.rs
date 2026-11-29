@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use serde::Serialize;
-use serialport::{SerialPort, SerialPortType};
+use serialport::{DataBits, Parity, SerialPort, SerialPortBuilder, SerialPortType, StopBits};
 
 pub const PREFIX: &str = "serial:";
 
@@ -115,17 +115,49 @@ impl Reader {
     }
 }
 
-pub fn parse(shell: &str) -> Option<(&str, u32)> {
+pub fn parse(shell: &str) -> Option<SerialPortBuilder> {
     let target = shell.strip_prefix(PREFIX)?;
+    let (name, options) = target.split_once('@').unwrap_or((target, ""));
+    let (baud, frame) = options.split_once(':').unwrap_or((options, ""));
+    let port = serialport::new(name, baud.parse().unwrap_or(DEFAULT_BAUD));
 
-    Some(match target.split_once('@') {
-        Some((name, baud)) => (name, baud.parse().unwrap_or(DEFAULT_BAUD)),
-        None => (target, DEFAULT_BAUD),
+    Some(match parse_frame(frame) {
+        Some((data, parity, stop)) => port.data_bits(data).parity(parity).stop_bits(stop),
+        None => port,
     })
 }
 
-pub fn open(name: &str, baud: u32) -> Result<Opened, String> {
-    let port = serialport::new(name, baud)
+fn parse_frame(frame: &str) -> Option<(DataBits, Parity, StopBits)> {
+    let [data, parity, stop] = frame.as_bytes() else {
+        return None;
+    };
+
+    let data = match data {
+        b'5' => DataBits::Five,
+        b'6' => DataBits::Six,
+        b'7' => DataBits::Seven,
+        b'8' => DataBits::Eight,
+        _ => return None,
+    };
+
+    let parity = match parity {
+        b'N' => Parity::None,
+        b'O' => Parity::Odd,
+        b'E' => Parity::Even,
+        _ => return None,
+    };
+
+    let stop = match stop {
+        b'1' => StopBits::One,
+        b'2' => StopBits::Two,
+        _ => return None,
+    };
+
+    Some((data, parity, stop))
+}
+
+pub fn open(port: SerialPortBuilder) -> Result<Opened, String> {
+    let port = port
         .timeout(Duration::from_millis(100))
         .open()
         .map_err(|error| error.to_string())?;

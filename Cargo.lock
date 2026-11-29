@@ -495,25 +495,21 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
 name = "atrix"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "acp-harness",
  "arboard",
  "atrix-net",
+ "atrix-shell",
  "atrix-window-kit",
  "base64 0.23.1",
  "bzip2",
- "diesel",
  "flate2",
  "image",
- "is-screen-sharing",
  "keyring",
- "libsqlite3-sys",
  "log",
  "memchr",
  "process-wrap",
- "roxmltree",
- "rustfft",
  "rustls",
  "serde",
  "serde_json",
@@ -548,11 +544,8 @@ dependencies = [
  "twilight-gateway",
  "twilight-http",
  "twilight-model",
- "walkdir",
  "which 8.0.6",
  "windows",
- "windows-collections",
- "windows-core",
  "zip 9.6.0",
 ]
 
@@ -581,6 +574,36 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "atrix-shell"
+version = "0.1.0"
+dependencies = [
+ "atrix-window-kit",
+ "base64 0.23.1",
+ "diesel",
+ "image",
+ "is-screen-sharing",
+ "libsqlite3-sys",
+ "log",
+ "roxmltree",
+ "rustfft",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin-atrix-files",
+ "tauri-plugin-atrix-terminal",
+ "tauri-plugin-autostart",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-dialog",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-notification",
+ "tauri-plugin-store",
+ "walkdir",
+ "windows",
+ "windows-collections",
+ "windows-core",
 ]
 
 [[package]]

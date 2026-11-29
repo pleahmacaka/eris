@@ -8,9 +8,10 @@ pub type Result<T> = io::Result<T>;
 const CLASSES: &str = r"Software\Classes";
 const MARKER: &str = r"Software\Atrix\ExplorerDefault";
 const MARKER_PARENT: &str = r"Software\Atrix";
+const LENT_FROM: &str = "LentFrom";
 const WIN_E_CLSID: &str = "{52205fd8-5dfb-447d-801a-d0b52f2e83e1}";
 
-pub const MODEL_TYPES: [&str; 1] = ["obj"];
+pub const MODEL_TYPES: [&str; 5] = ["obj", "stl", "step", "stp", "mjb"];
 const REGISTERED: &str = r"Software\RegisteredApplications";
 const VENDOR: &str = r"Software\ArixLab";
 const COMPANY: &str = "ArixLab";
@@ -99,6 +100,65 @@ pub fn status_with<R: Registry>(reg: &R, exe: &Path) -> DefaultState {
             None => DefaultState::Disabled,
         },
     }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Handback {
+    NotLent,
+    Restored(PathBuf),
+    Disabled,
+}
+
+pub fn remember_with<R: Registry>(reg: &mut R, exe: &Path) -> Result<()> {
+    if reg.read(MARKER, LENT_FROM).is_some() {
+        return Ok(());
+    }
+
+    let owner = match status_with(reg, exe) {
+        DefaultState::EnabledForOtherExe(other) => other.display().to_string(),
+        _ => String::new(),
+    };
+
+    reg.write(MARKER, LENT_FROM, &owner)
+}
+
+pub fn lend_with<R: Registry>(reg: &mut R, host: &Host, exe: &Path) -> Result<()> {
+    match status_with(reg, exe) {
+        DefaultState::EnabledForOtherExe(_) => {
+            remember_with(reg, exe)?;
+            enable_with(reg, host, exe)
+        }
+        DefaultState::Enabled => remember_with(reg, exe),
+        _ => Ok(()),
+    }
+}
+
+pub fn hand_back_with<R: Registry>(reg: &mut R, host: &Host) -> Result<Handback> {
+    let Some(owner) = reg.read(MARKER, LENT_FROM) else {
+        return Ok(Handback::NotLent);
+    };
+
+    reg.delete_value(MARKER, LENT_FROM)?;
+
+    if owner.is_empty() {
+        disable_with(reg)?;
+
+        return Ok(Handback::Disabled);
+    }
+
+    let owner = PathBuf::from(owner);
+
+    enable_with(reg, host, &owner)?;
+
+    Ok(Handback::Restored(owner))
+}
+
+pub fn forget_lend_with<R: Registry>(reg: &mut R) -> Result<()> {
+    if reg.read(MARKER, LENT_FROM).is_some() {
+        reg.delete_value(MARKER, LENT_FROM)?;
+    }
+
+    Ok(())
 }
 
 pub fn enable_with<R: Registry>(reg: &mut R, host: &Host, exe: &Path) -> Result<()> {

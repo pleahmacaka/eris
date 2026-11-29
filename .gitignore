@@ -6,7 +6,7 @@ node_modules
 .netlify
 .wrangler
 .svelte-kit
-/build
+/apps/atrix/build
 /apps/installer/build
 
 # OS
@@ -22,11 +22,11 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
-src/lib/paraglide
-project.inlang/cache/
+/packages/i18n/paraglide
+/packages/i18n/project.inlang/cache/
 
 .cache
-/static/net
+/apps/atrix/static/net
 
 /target
 /target-*

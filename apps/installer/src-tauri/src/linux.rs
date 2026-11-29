@@ -11,7 +11,7 @@ pub const NAME: &str = "linux";
 
 const ID: &str = "com.arixlab.atrix";
 
-const ICON: &[u8] = include_bytes!("../../../../src-tauri/icons/128x128.png");
+const ICON: &[u8] = include_bytes!("../../../atrix/src-tauri/icons/128x128.png");
 
 fn data() -> PathBuf {
     std::env::var_os("XDG_DATA_HOME")

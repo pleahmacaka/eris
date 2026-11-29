@@ -145,6 +145,7 @@ pub fn init(host: Host) -> TauriPlugin<Wry> {
             privacy::screen_sharing,
             #[cfg(desktop)]
             actions::open_item,
+            actions::open_in_explorer,
             #[cfg(desktop)]
             actions::open_with,
             #[cfg(desktop)]
@@ -290,7 +291,9 @@ pub fn init(host: Host) -> TauriPlugin<Wry> {
             #[cfg(desktop)]
             places::watch_drives(app.clone());
 
-            if !cfg!(debug_assertions) {
+            if cfg!(debug_assertions) {
+                default_app::lend(&host);
+            } else {
                 default_app::repoint(&host);
             }
 
@@ -308,6 +311,10 @@ pub fn show(app: &AppHandle, target: Option<String>, select: bool) -> bool {
     let cwd = std::env::current_dir().unwrap_or_default();
 
     launch::open(app, &launch::Launch { target, select }, &cwd)
+}
+
+pub fn hand_back(host: &Host, args: &[String]) -> bool {
+    default_app::hand_back(host, args)
 }
 
 pub fn claims(host: &Host, args: &[String]) -> bool {

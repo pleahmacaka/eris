@@ -20,6 +20,7 @@ const COMMANDS: &[&str] = &[
     "wsl_distros",
     "screen_sharing",
     "open_item",
+    "open_in_explorer",
     "open_with",
     "show_properties",
     "empty_recycle_bin",

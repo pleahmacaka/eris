@@ -1,0 +1,30 @@
+{
+  "name": "@atrix/files",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "imports": {
+    "#lib/*": "./src/*"
+  },
+  "dependencies": {
+    "@atrix/core": "workspace:*",
+    "@atrix/host": "workspace:*",
+    "@atrix/i18n": "workspace:*",
+    "@atrix/terminal": "workspace:*",
+    "@atrix/ui": "workspace:*",
+    "@atrix/viewer": "workspace:*",
+    "@e965/xlsx": "^0.20.3",
+    "@iconify/svelte": "^5.2.4",
+    "@rhwp/core": "^0.8.7",
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
+    "@tauri-apps/plugin-dialog": "^2.8.4",
+    "docx-preview": "^0.4.1",
+    "effect": "^4.0.3",
+    "es-toolkit": "^1.53.2",
+    "jszip": "^3.10.2",
+    "svelte": "^5.57.2"
+  }
+}

@@ -91,6 +91,61 @@ fn link_folder(key: &str) -> Option<String> {
     com::is_folder(&target).then(|| describe(&target).path)
 }
 
+const BROWSABLE: [&str; 3] = [
+    "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+    "::{F874310E-B6B7-47DC-BC84-B9E6B38F5903}",
+    "::{645FF040-5081-101B-9F08-00AA002F954E}",
+];
+
+const CONTROL_PANELS: [&str; 3] = [
+    "SHELL:CONTROLPANELFOLDER",
+    "::{26EE0668-A00A-44D7-9371-BEB064C98683}",
+    "::{21EC2020-3AEA-1069-A2DD-08002B30309D}",
+];
+
+pub fn foreign(location: &str) -> bool {
+    let upper = location.trim_end_matches('\\').to_ascii_uppercase();
+
+    if !upper.starts_with("::") && !upper.starts_with("SHELL:") {
+        return false;
+    }
+
+    if BROWSABLE.contains(&upper.as_str()) {
+        return false;
+    }
+
+    !CONTROL_PANELS.iter().any(|root| {
+        upper
+            .strip_prefix(root)
+            .is_some_and(|rest| !rest.contains("::{"))
+    })
+}
+
+#[cfg(windows)]
+pub fn system_explorer(location: &str) -> Result<()> {
+    let target = if location.starts_with("::") {
+        format!("shell:{location}")
+    } else {
+        location.to_string()
+    };
+
+    std::process::Command::new("explorer.exe")
+        .arg(target)
+        .spawn()?;
+
+    Ok(())
+}
+
+#[cfg(not(windows))]
+pub fn system_explorer(_location: &str) -> Result<()> {
+    Err(crate::error::Error::Unsupported)
+}
+
+#[tauri::command]
+pub fn open_in_explorer(location: String) -> Result<()> {
+    system_explorer(&location)
+}
+
 #[tauri::command]
 pub async fn open_item(window: WebviewWindow, item: String) -> Result<Option<String>> {
     let owner = com::hwnd(&window);

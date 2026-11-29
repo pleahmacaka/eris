@@ -222,6 +222,13 @@ pub fn start(app: &AppHandle, args: &[String], cwd: &Path) -> bool {
 pub fn open(app: &AppHandle, launch: &Launch, cwd: &Path) -> bool {
     match target(launch, cwd) {
         Target::File(path) => open_file(app, path),
+        Target::Folder(Intent {
+            path: Some(path), ..
+        }) if actions::foreign(&path) => {
+            let _ = actions::system_explorer(&path);
+
+            false
+        }
         Target::Folder(intent) => open_window(app, intent).is_ok(),
     }
 }

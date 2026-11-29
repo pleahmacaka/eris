@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -59,7 +60,11 @@ fn caps(value: Value) -> AgentCapabilities {
 }
 
 fn prepare(composition: &Composition, base: &TempDir) -> Prepared {
-    materialize(composition, &run(), base.path()).unwrap()
+    materialize(composition, &run(), base.path(), &search_path()).unwrap()
+}
+
+fn search_path() -> OsString {
+    std::env::var_os("PATH").unwrap_or_default()
 }
 
 fn read(base: &TempDir, rel: &str) -> String {
@@ -230,7 +235,7 @@ fn vendor_locked_harness_refuses_a_provider() {
     });
     composition.model = Some("m1".to_owned());
 
-    let result = materialize(&composition, &run(), base.path());
+    let result = materialize(&composition, &run(), base.path(), &search_path());
 
     assert!(matches!(result, Err(Error::ProviderUnsupported { .. })));
 }

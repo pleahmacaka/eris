@@ -1,0 +1,24 @@
+{
+  "name": "@atrix/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "imports": {
+    "#lib/*": "./src/*"
+  },
+  "dependencies": {
+    "@atrix/core": "workspace:*",
+    "@atrix/i18n": "workspace:*",
+    "@floating-ui/dom": "^1.8.0",
+    "@iconify/svelte": "^5.2.4",
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/plugin-process": "^2",
+    "@tauri-apps/plugin-updater": "^2",
+    "dompurify": "^3.4.17",
+    "es-toolkit": "^1.53.2",
+    "marked": "^18.2.0",
+    "svelte": "^5.57.2"
+  }
+}

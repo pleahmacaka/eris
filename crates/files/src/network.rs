@@ -4,7 +4,10 @@ use std::process::Command;
 use serde::Serialize;
 use tauri::WebviewWindow;
 use windows::core::{HSTRING, PCWSTR, PWSTR};
-use windows::Win32::Foundation::{ERROR_CONNECTION_UNAVAIL, ERROR_MORE_DATA, HANDLE, NO_ERROR};
+use windows::Win32::Foundation::{
+    ERROR_CONNECTION_UNAVAIL, ERROR_DEVICE_IN_USE, ERROR_MORE_DATA, ERROR_OPEN_FILES, HANDLE,
+    NO_ERROR,
+};
 use windows::Win32::NetworkManagement::WNet::{
     WNetAddConnection3W, WNetCancelConnection2W, WNetCloseEnum, WNetConnectionDialog,
     WNetDisconnectDialog, WNetEnumResourceW, WNetGetConnectionW, WNetOpenEnumW,
@@ -212,13 +215,18 @@ pub async fn reconnect_drive(window: WebviewWindow, path: String) -> Result<()> 
 }
 
 #[tauri::command]
-pub async fn disconnect_drive(path: String) -> Result<()> {
+pub async fn disconnect_drive(path: String, force: bool) -> Result<()> {
     let letter = letter_of(&path)?;
     let cancelled = com::sta(move || unsafe {
-        WNetCancelConnection2W(&device(letter), CONNECT_UPDATE_PROFILE, false)
-    });
+        WNetCancelConnection2W(&device(letter), CONNECT_UPDATE_PROFILE, force)
+    })
+    .await?;
 
-    Ok(cancelled.await?.ok()?)
+    if cancelled == ERROR_OPEN_FILES || cancelled == ERROR_DEVICE_IN_USE {
+        return Err(Error::Busy);
+    }
+
+    Ok(cancelled.ok()?)
 }
 
 #[tauri::command]

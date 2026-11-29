@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: read
-        run: echo "version=$(jq -r .version src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(jq -r .version apps/atrix/src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,8 +54,8 @@ jobs:
         with:
           path: |
             ~/.bun/install/cache
-            node_modules/.vite
-            .svelte-kit
+            apps/atrix/node_modules/.vite
+            apps/atrix/.svelte-kit
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
 
@@ -67,6 +67,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          projectPath: apps/atrix
           tauriScript: bun run tauri
           args: --config '{"bundle":{"createUpdaterArtifacts":true}}'
           updaterJsonPreferNsis: true
@@ -118,6 +119,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          projectPath: apps/atrix
           tauriScript: bun run tauri
           args: --bundles deb,appimage --config '{"bundle":{"createUpdaterArtifacts":true}}'
           tagName: ${{ needs.version.outputs.version }}
@@ -163,6 +165,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          projectPath: apps/atrix
           tauriScript: bun run tauri
           args: --bundles app,dmg --config '{"bundle":{"createUpdaterArtifacts":true}}'
           tagName: ${{ needs.version.outputs.version }}
@@ -222,9 +225,10 @@ jobs:
             echo "storePassword=$ANDROID_STORE_PASSWORD"
             echo "keyPassword=$ANDROID_KEY_PASSWORD"
             echo "keyAlias=$ANDROID_KEY_ALIAS"
-          } > src-tauri/gen/android/key.properties
+          } > apps/atrix/src-tauri/gen/android/key.properties
 
       - name: Build APK
+        working-directory: apps/atrix
         run: NDK_HOME="$ANDROID_NDK_LATEST_HOME" bun run tauri android build --apk --target aarch64
 
       - name: Upload APK
@@ -232,5 +236,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk "Atrix_${VERSION}_android-arm64.apk"
+          cp apps/atrix/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk "Atrix_${VERSION}_android-arm64.apk"
           gh release upload "$VERSION" "Atrix_${VERSION}_android-arm64.apk" --clobber --repo "$GITHUB_REPOSITORY"

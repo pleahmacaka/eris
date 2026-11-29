@@ -12,8 +12,9 @@ use crate::error::{Error, Result};
 use crate::Host;
 
 pub use registry::{
-    disable_with, enable_with, register_with, registered_with, status_with, unregister_with,
-    DefaultState, Registry, MODEL_TYPES,
+    disable_with, enable_with, forget_lend_with, hand_back_with, lend_with, register_with,
+    registered_with, remember_with, status_with, unregister_with, DefaultState, Handback, Registry,
+    MODEL_TYPES,
 };
 
 #[derive(Serialize)]
@@ -79,6 +80,10 @@ pub fn set_default_app(host: State<'_, Host>, enabled: bool) -> Result<DefaultAp
     let mut registry = win::WinRegistry::current_user();
 
     if enabled {
+        if cfg!(debug_assertions) {
+            remember_with(&mut registry, &exe)?;
+        }
+
         register(&mut registry, &host, &exe)?;
         enable_with(&mut registry, &host, &exe)?;
     } else {
@@ -132,10 +137,57 @@ pub fn repoint(host: &Host) {
             let _ = enable_with(&mut registry, host, &exe);
         }
     }
+
+    let _ = forget_lend_with(&mut registry);
 }
 
 #[cfg(not(windows))]
 pub fn repoint(_host: &Host) {}
+
+#[cfg(windows)]
+pub fn lend(host: &Host) {
+    let Ok(exe) = exe() else {
+        return;
+    };
+    let mut registry = win::WinRegistry::current_user();
+
+    let _ = register(&mut registry, host, &exe);
+
+    if lend_with(&mut registry, host, &exe).is_ok() {
+        win::associations_changed();
+    }
+}
+
+#[cfg(not(windows))]
+pub fn lend(_host: &Host) {}
+
+#[cfg(windows)]
+pub fn hand_back(host: &Host, args: &[String]) -> bool {
+    let mut registry = win::WinRegistry::current_user();
+
+    let (program, rest): (PathBuf, Vec<&String>) = match hand_back_with(&mut registry, host) {
+        Ok(Handback::Restored(owner)) => (owner, args.iter().collect()),
+        Ok(Handback::Disabled) => (
+            PathBuf::from("explorer.exe"),
+            args.iter()
+                .filter(|arg| host.marker != Some(arg.as_str()))
+                .collect(),
+        ),
+        _ => return false,
+    };
+
+    win::associations_changed();
+
+    std::process::Command::new(program)
+        .args(rest)
+        .spawn()
+        .is_ok()
+}
+
+#[cfg(not(windows))]
+pub fn hand_back(_host: &Host, _args: &[String]) -> bool {
+    false
+}
 
 #[cfg(windows)]
 pub fn cli(host: &Host, args: &[String]) -> Option<i32> {

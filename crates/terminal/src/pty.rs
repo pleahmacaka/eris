@@ -223,8 +223,8 @@ pub fn spawn<R: Runtime>(
     sessions: State<'_, Sessions>,
     spawn: Spawn,
 ) -> Result<u32, String> {
-    if let Some((port, baud)) = serial::parse(&spawn.shell) {
-        let opened = serial::open(port, baud)?;
+    if let Some(port) = serial::parse(&spawn.shell) {
+        let opened = serial::open(port)?;
         let open = opened.guard.flag();
         let (id, sink, pumping) = register(
             &window,

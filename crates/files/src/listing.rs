@@ -71,7 +71,7 @@ pub struct ShellEntry {
     path: String,
     name: String,
     dir: bool,
-    size: u64,
+    size: Option<u64>,
     modified: u64,
     kind: String,
 }
@@ -378,14 +378,19 @@ pub async fn search_dir(
 }
 
 fn shell_entry(item: &IShellItem) -> Option<ShellEntry> {
+    let name = com::display(item, SIGDN_NORMALDISPLAY);
+
+    if name.starts_with("::") {
+        return None;
+    }
+
     let key = com::key_of(item)?;
     let dir = com::is_folder(item);
     let rich = item.cast::<IShellItem2>().ok();
 
     let size = rich
         .as_ref()
-        .and_then(|rich| unsafe { rich.GetUInt64(&PKEY_Size) }.ok())
-        .unwrap_or_default();
+        .and_then(|rich| unsafe { rich.GetUInt64(&PKEY_Size) }.ok());
 
     let modified = rich
         .as_ref()
@@ -411,7 +416,7 @@ fn shell_entry(item: &IShellItem) -> Option<ShellEntry> {
     Some(ShellEntry {
         key,
         path,
-        name: com::display(item, SIGDN_NORMALDISPLAY),
+        name,
         dir,
         size,
         modified,

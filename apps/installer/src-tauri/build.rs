@@ -2,7 +2,7 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
-const PACKAGE: &str = "../../../package.json";
+const PACKAGE: &str = "../../atrix/package.json";
 
 fn version() -> String {
     println!("cargo:rerun-if-changed={PACKAGE}");

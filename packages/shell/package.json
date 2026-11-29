@@ -1,0 +1,30 @@
+{
+  "name": "@atrix/shell",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "imports": {
+    "#lib/*": "./src/*"
+  },
+  "dependencies": {
+    "@atrix/calendar": "workspace:*",
+    "@atrix/core": "workspace:*",
+    "@atrix/host": "workspace:*",
+    "@atrix/i18n": "workspace:*",
+    "@atrix/terminal": "workspace:*",
+    "@atrix/ui": "workspace:*",
+    "@iconify/svelte": "^5.2.4",
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/plugin-http": "~2",
+    "@tauri-apps/plugin-notification": "^2.8.1",
+    "@tauri-apps/plugin-process": "^2",
+    "@tauri-apps/plugin-store": "^2.5.1",
+    "axios": "^1.21.1",
+    "es-hangul": "^2.4.0",
+    "es-toolkit": "^1.53.2",
+    "svelte": "^5.57.2",
+    "zod": "^4.6.7"
+  }
+}

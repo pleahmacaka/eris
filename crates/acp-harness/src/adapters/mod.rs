@@ -10,6 +10,8 @@ pub struct Adapter {
 
     pub source: Source,
 
+    pub cli: &'static [&'static str],
+
     pub status: Status,
 
     pub home: Home,

@@ -22,6 +22,7 @@ permissions = [
   "allow-wsl-distros",
   "allow-screen-sharing",
   "allow-open-item",
+  "allow-open-in-explorer",
   "allow-open-with",
   "allow-show-properties",
   "allow-empty-recycle-bin",

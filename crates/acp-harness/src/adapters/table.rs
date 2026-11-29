@@ -35,6 +35,7 @@ const BASE: Adapter = Adapter {
     id: "",
     name: "",
     source: Source::Registry,
+    cli: &[],
     status: Status::Ready,
     home: Home::Unknown,
     provider: ProviderSupport::Unknown,
@@ -93,6 +94,7 @@ pub(super) const ADAPTERS: &[Adapter] = &[
     Adapter {
         id: "antigravity-acp",
         name: "Google Antigravity",
+        cli: &["agy", "acp"],
         home: Home::Unavailable,
         provider: ProviderSupport::VendorLocked,
         skills: Skills::OsHome(".gemini/config/skills"),

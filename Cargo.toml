@@ -1,6 +1,7 @@
 [workspace]
 members = [
-  "src-tauri",
+  "apps/atrix/src-tauri",
+  "crates/shell",
   "crates/net",
   "crates/web",
   "crates/calendar-sync",
