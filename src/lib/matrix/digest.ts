@@ -11,6 +11,7 @@ import {
 import type { CallMembership } from "matrix-js-sdk/lib/matrixrtc"
 import type { MembershipDigest } from "./groupCall"
 import type { MemberDigest, Presence } from "./members"
+import { isMuted } from "./notifications"
 import { localpart, type RoomDigest } from "./rooms"
 import { channelKind, type SpaceChildLink } from "./spaces"
 import { type EventDigest, toTimelineItem } from "./timeline"
@@ -29,6 +30,7 @@ export const digestEvent = (room: Room, event: MatrixEvent): EventDigest => {
 
   return {
     id: event.getId() ?? event.getTxnId() ?? `${senderId}-${event.getTs()}`,
+    key: event.getTxnId(),
     type: event.getType(),
     senderId,
     senderName: room.getMember(senderId)?.name ?? senderId,
@@ -102,6 +104,7 @@ export const digestRoom = (
     highlight: room.getUnreadNotificationCount(NotificationCountType.Highlight),
     isDm: dms.has(room.roomId),
     joinedCount: room.getJoinedMemberCount(),
+    muted: isMuted(client, room.roomId),
     inviter:
       membership === "invite"
         ? (room.getMember(myUserId)?.events.member?.getSender() ?? null)
@@ -136,6 +139,7 @@ export const digestHierarchyRoom = (
   highlight: 0,
   isDm: false,
   joinedCount: info.num_joined_members,
+  muted: false,
   inviter: null,
   callMembers: [],
   via: link.via,

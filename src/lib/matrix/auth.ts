@@ -9,13 +9,16 @@ import {
 import { loginWithToken } from "./client"
 import type { OAuthGrant, StoredSession } from "./session"
 
-export type IdentityProvider = { id: string; name: string }
+export type IdentityProvider = {
+  id: string
+  name: string
+  brand: string | null
+}
 
 export type AuthOptions = {
   oauth: ValidatedAuthMetadata | null
   sso: IdentityProvider[] | null
   password: boolean
-  preferRedirect: boolean
 }
 
 export type RedirectTarget = {
@@ -120,7 +123,6 @@ export const fetchAuthMetadata = async (
 
 type LoginFlow = {
   type?: unknown
-  oauth_aware_preferred?: unknown
   identity_providers?: unknown
 }
 
@@ -128,7 +130,13 @@ const parseProviders = (value: unknown): IdentityProvider[] =>
   Array.isArray(value)
     ? value.flatMap(entry =>
         typeof entry?.id === "string" && typeof entry?.name === "string"
-          ? [{ id: entry.id, name: entry.name }]
+          ? [
+              {
+                id: entry.id,
+                name: entry.name,
+                brand: typeof entry.brand === "string" ? entry.brand : null,
+              },
+            ]
           : [],
       )
     : []
@@ -149,7 +157,6 @@ export const probeAuth = async (homeserver: string): Promise<AuthOptions> => {
     oauth,
     sso: sso ? parseProviders(sso.identity_providers) : null,
     password: flows.some(flow => flow.type === "m.login.password"),
-    preferRedirect: oauth !== null || sso?.oauth_aware_preferred === true,
   }
 }
 
@@ -221,6 +228,7 @@ export const beginOAuth = async (
   metadata: ValidatedAuthMetadata,
   target: RedirectTarget,
   storage: { clients: KeyValueStorage; pending: KeyValueStorage },
+  register = false,
 ) => {
   const clientId = await registeredClientId(metadata, target, storage.clients)
   const deviceId = randomString(10)
@@ -230,7 +238,9 @@ export const beginOAuth = async (
     state,
     target.uri,
     "query",
-    undefined,
+    register && metadata.prompt_values_supported?.includes("create")
+      ? "create"
+      : undefined,
     generateScope(deviceId),
   )
 

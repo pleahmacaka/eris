@@ -2,6 +2,7 @@
 import type { Snippet } from "svelte"
 import { scale } from "svelte/transition"
 import { contextMenu } from "#lib/attachments/contextMenu.js"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import type { MenuSection } from "#lib/menu/items.js"
 import { duration, QUICK_MS, SHAPE_MS } from "#lib/motion/durations.js"
 
@@ -72,7 +73,7 @@ const morph = $derived(`${duration(SHAPE_MS)}ms`)
     ]}
     style:transition-duration={morph}
     aria-label={label}
-    title={label}
+    {@attach tooltip(label)}
     aria-pressed={selected}
     {onclick}
     {@attach menu && contextMenu(menu)}

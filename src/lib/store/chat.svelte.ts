@@ -7,6 +7,7 @@ import {
   type Room,
   RoomEvent,
   RoomStateEvent,
+  RoomType,
   UserEvent,
 } from "matrix-js-sdk"
 import type { RoomMessageEventContent } from "matrix-js-sdk/lib/@types/events"
@@ -51,6 +52,9 @@ import {
 } from "#lib/matrix/rooms.js"
 import {
   type ChannelKind,
+  channelMoves,
+  HIDDEN_CHANNELS_TYPE,
+  hiddenChannelIds,
   orphanRooms,
   type RoomAddress,
   type SpaceChildLink,
@@ -81,6 +85,17 @@ export type SpaceDigest = {
 
 export type JoinedRoom = { id: string; isSpace: boolean }
 
+export type PublicSpace = {
+  id: string
+  name: string
+  topic: string
+  members: number
+  avatarUrl: string | null
+  joined: boolean
+}
+
+const EXPLORE_LIMIT = 30
+
 export type SpaceChannel = { space: SpaceDigest; room: RoomDigest }
 
 const present = <T>(value: T | null): value is T => value !== null
@@ -102,12 +117,18 @@ class ChatStore {
   loadingRoom = $state(false)
   error = $state<Message | null>(null)
   canMentionRoom = $state(false)
+  canArrange = $state(false)
+  hiddenChannels = $state.raw<ReadonlySet<string>>(new Set())
+  private hiddenWrite: ReadonlySet<string> | null = null
 
   selectedSpace = $derived(
     this.spaces.find(space => space.id === this.selectedSpaceId) ?? null,
   )
-  textChannels = $derived(splitChannels(this.channels).text)
-  voiceChannels = $derived(splitChannels(this.channels).voice)
+  visibleChannels = $derived(
+    this.channels.filter(channel => !this.hiddenChannels.has(channel.id)),
+  )
+  textChannels = $derived(splitChannels(this.visibleChannels).text)
+  voiceChannels = $derived(splitChannels(this.visibleChannels).voice)
   memberGroups = $derived(groupMembers(this.members))
 
   private client: MatrixClient | null = null
@@ -342,7 +363,7 @@ class ChatStore {
     }
   }
 
-  roomPath(target: RoomTarget) {
+  linkedRoom(target: RoomTarget) {
     const rooms = this.client?.getRooms() ?? []
     const room = rooms.find(
       candidate =>
@@ -363,7 +384,82 @@ class ChatStore {
         spaceChildLinks(candidate).some(link => link.roomId === room.roomId),
     )
 
-    return channelsPath({ spaceId: space?.roomId ?? null, roomId: room.roomId })
+    return {
+      name: room.name,
+      path: channelsPath({
+        spaceId: space?.roomId ?? null,
+        roomId: room.roomId,
+      }),
+    }
+  }
+
+  async moveChannel(roomId: string, targetId: string, after: boolean) {
+    const client = this.client
+    const space = this.selectedSpaceId
+      ? client?.getRoom(this.selectedSpaceId)
+      : null
+    const kind = this.channels.find(channel => channel.id === roomId)?.kind
+
+    if (!client || !space || !kind) {
+      return
+    }
+
+    const moves = channelMoves(
+      splitChannels(this.channels)[kind],
+      roomId,
+      targetId,
+      after,
+    )
+    const orders = new Map(moves.map(move => [move.id, move.order]))
+
+    this.channels = this.channels.map(channel => {
+      const order = orders.get(channel.id)
+
+      return order === undefined ? channel : { ...channel, order }
+    })
+
+    try {
+      await Promise.all(
+        moves.map(move => {
+          const content =
+            space.currentState
+              .getStateEvents(EventType.SpaceChild, move.id)
+              ?.getContent() ?? {}
+
+          return client.sendStateEvent(
+            space.roomId,
+            EventType.SpaceChild,
+            { ...content, order: move.order },
+            move.id,
+          )
+        }),
+      )
+    } catch (error) {
+      this.error = roomError(errorCode(error))
+      this.refreshLists()
+    }
+  }
+
+  async setChannelsHidden(roomIds: string[], hidden: boolean) {
+    const client = this.client
+
+    if (!client) {
+      return
+    }
+
+    const next = new Set(this.hiddenChannels)
+
+    for (const roomId of roomIds) {
+      if (hidden) {
+        next.add(roomId)
+      } else {
+        next.delete(roomId)
+      }
+    }
+
+    this.hiddenChannels = next
+    this.hiddenWrite = next
+    await client.setAccountData(HIDDEN_CHANNELS_TYPE, { rooms: [...next] })
   }
 
   async sendFile(file: File, onProgress: (fraction: number) => void) {
@@ -419,6 +515,32 @@ class ChatStore {
     this.queueRefresh()
 
     return { id: room.roomId, isSpace: room.isSpaceRoom() }
+  }
+
+  async exploreSpaces(term: string): Promise<PublicSpace[]> {
+    const client = this.client
+
+    if (!client) {
+      return []
+    }
+
+    const search = term.trim()
+    const response = await client.publicRooms({
+      limit: EXPLORE_LIMIT,
+      filter: {
+        room_types: [RoomType.Space],
+        ...(search ? { generic_search_term: search } : {}),
+      },
+    })
+
+    return response.chunk.map(room => ({
+      id: room.room_id,
+      name: room.name ?? room.canonical_alias ?? room.room_id,
+      topic: room.topic ?? "",
+      members: room.num_joined_members,
+      avatarUrl: room.avatar_url ?? null,
+      joined: client.getRoom(room.room_id)?.getMyMembership() === "join",
+    }))
   }
 
   async createChannel(name: string, kind: ChannelKind) {
@@ -626,7 +748,26 @@ class ChatStore {
     ])
 
     const spaceId = this.selectedSpaceId
+    const space = spaceId ? client.getRoom(spaceId) : null
 
+    const storedHidden = hiddenChannelIds(
+      client.getAccountData(HIDDEN_CHANNELS_TYPE)?.getContent(),
+    )
+    const written = this.hiddenWrite
+
+    if (
+      written === null ||
+      (written.size === storedHidden.size &&
+        [...written].every(id => storedHidden.has(id)))
+    ) {
+      this.hiddenWrite = null
+      this.hiddenChannels = storedHidden
+    }
+    this.canArrange =
+      space?.currentState.maySendStateEvent(
+        EventType.SpaceChild,
+        client.getUserId() ?? "",
+      ) ?? false
     this.channels = spaceId
       ? (links.get(spaceId) ?? [])
           .map(link => listedChild(link, this.hierarchy.get(spaceId)))

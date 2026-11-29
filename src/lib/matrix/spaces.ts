@@ -1,4 +1,8 @@
+import { generateKeyBetween, generateNKeysBetween } from "fractional-indexing"
+
 export const SPACE_ROOM_TYPE = "m.space"
+
+export const HIDDEN_CHANNELS_TYPE = "com.arixlab.eris.hidden_channels"
 
 export const VOICE_ROOM_TYPE = "org.matrix.msc3417.call"
 
@@ -49,6 +53,70 @@ const byChildOrder = (a: ChannelLike, b: ChannelLike) =>
 
 export const sortChannels = <T extends ChannelLike>(channels: T[]) =>
   [...channels].sort(byChildOrder)
+
+export type ChannelMove = { id: string; order: string }
+
+const reassigned = <T extends ChannelLike>(channels: T[]): ChannelMove[] => {
+  const keys = generateNKeysBetween(null, null, channels.length)
+
+  return channels.flatMap((channel, index) =>
+    channel.order === keys[index]
+      ? []
+      : [{ id: channel.id, order: keys[index] }],
+  )
+}
+
+export const channelMoves = <T extends ChannelLike>(
+  channels: T[],
+  movedId: string,
+  targetId: string,
+  after: boolean,
+): ChannelMove[] => {
+  const moved = channels.find(channel => channel.id === movedId)
+  const rest = channels.filter(channel => channel.id !== movedId)
+  const target = rest.findIndex(channel => channel.id === targetId)
+
+  if (!moved || target === -1) {
+    return []
+  }
+
+  const index = after ? target + 1 : target
+  const next = [...rest.slice(0, index), moved, ...rest.slice(index)]
+
+  if (
+    next.every((channel, position) => channel.id === channels[position]?.id)
+  ) {
+    return []
+  }
+
+  if (next.some(channel => channel.order === undefined)) {
+    return reassigned(next)
+  }
+
+  try {
+    return [
+      {
+        id: moved.id,
+        order: generateKeyBetween(
+          next[index - 1]?.order ?? null,
+          next[index + 1]?.order ?? null,
+        ),
+      },
+    ]
+  } catch {
+    return reassigned(next)
+  }
+}
+
+export const hiddenChannelIds = (content: unknown) => {
+  const rooms = (content as { rooms?: unknown } | undefined)?.rooms
+
+  return new Set(
+    Array.isArray(rooms)
+      ? rooms.filter((room): room is string => typeof room === "string")
+      : [],
+  )
+}
 
 export const splitChannels = <T extends ChannelLike>(channels: T[]) => ({
   text: sortChannels(channels.filter(channel => channel.kind === "text")),

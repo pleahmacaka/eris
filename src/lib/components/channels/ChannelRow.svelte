@@ -2,6 +2,7 @@
 import Icon from "@iconify/svelte"
 import { fade } from "svelte/transition"
 import { contextMenu } from "#lib/attachments/contextMenu.js"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import { participantIdentity } from "#lib/matrix/groupCall.js"
@@ -48,7 +49,9 @@ const participants = $derived(
       "text-start",
       selected
         ? "bg-base-content/10 text-base-content"
-        : room.unread > 0 && !listed
+        : room.muted
+          ? "text-subtle hover:bg-base-content/5 hover:text-base-content"
+          : room.unread > 0 && !listed
           ? "font-semibold text-base-content hover:bg-base-content/5"
           : "text-muted hover:bg-base-content/5 hover:text-base-content",
     ]}
@@ -60,7 +63,10 @@ const participants = $derived(
       icon={room.kind === "voice" ? "lucide:volume-2" : "lucide:hash"}
       class="size-4 shrink-0"
     />
-    <span class="min-w-0 flex-1 truncate" title={room.name}>{room.name}</span>
+    <span class="min-w-0 flex-1 truncate" {@attach tooltip(room.name)}>{room.name}</span>
+    {#if room.muted}
+      <Icon icon="lucide:bell-off" class="size-3.5 shrink-0 opacity-70" />
+    {/if}
     {#if listed}
       <span class="badge badge-ghost badge-xs whitespace-nowrap">{i18n.t("channels.voice.joined")}</span>
     {:else if room.unread > 0 && !selected}

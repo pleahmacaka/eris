@@ -39,6 +39,7 @@ import {
   type LoopbackPage,
   prepareAuthRedirect,
 } from "#lib/shell/authRedirect.js"
+import { blocklistStore } from "#lib/store/blocklist.svelte.js"
 import { callStore } from "#lib/store/call.svelte.js"
 import { chatStore } from "#lib/store/chat.svelte.js"
 import { groupCallStore } from "#lib/store/groupCall.svelte.js"
@@ -109,7 +110,10 @@ class SessionStore {
     homeserver: string,
     options: AuthOptions,
     page: LoopbackPage,
-    providerId?: string,
+    {
+      providerId,
+      register = false,
+    }: { providerId?: string; register?: boolean } = {},
   ) {
     this.cancelRedirect()
     this.error = null
@@ -123,10 +127,16 @@ class SessionStore {
       this.redirect = redirect
 
       const url = options.oauth
-        ? await beginOAuth(base, options.oauth, redirect.target, {
-            clients: localStorage,
-            pending: sessionStorage,
-          })
+        ? await beginOAuth(
+            base,
+            options.oauth,
+            redirect.target,
+            {
+              clients: localStorage,
+              pending: sessionStorage,
+            },
+            register,
+          )
         : beginSso(base, redirect.target, sessionStorage, providerId)
 
       if (this.redirect !== redirect) {
@@ -308,6 +318,7 @@ class SessionStore {
 
   private attach(client: MatrixClient, userId: string) {
     mediaStore.attach(client)
+    blocklistStore.attach(client)
     chatStore.attach(client)
     callStore.watch(client, roomId => client.getRoom(roomId)?.name ?? roomId)
     void groupCallStore.probeSupport(client)
@@ -329,6 +340,7 @@ class SessionStore {
     this.presence = undefined
     callStore.stopWatching()
     chatStore.detach()
+    blocklistStore.detach()
     mediaStore.detach()
     groupCallStore.clearSupport()
     await groupCallStore.leave()

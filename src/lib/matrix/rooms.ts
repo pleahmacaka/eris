@@ -22,6 +22,7 @@ export type RoomDigest = {
   highlight: number
   isDm: boolean
   joinedCount: number
+  muted: boolean
   inviter: string | null
   callMembers: CallMemberDigest[]
   via: string[]

@@ -1,3 +1,5 @@
+import { Marked, type Tokens } from "marked"
+
 export type UserTarget = { kind: "user"; userId: string }
 
 export type RoomTarget = {
@@ -5,6 +7,7 @@ export type RoomTarget = {
   roomId: string | null
   alias: string | null
   via: string[]
+  eventId?: string
 }
 
 export type MentionTarget = UserTarget | RoomTarget | { kind: "everyone" }
@@ -169,20 +172,21 @@ export const parseMatrixTo = (href: string): UserTarget | RoomTarget | null => {
     return { kind: "user", userId: decoded }
   }
 
-  const identifier = decoded.split("/")[0] ?? ""
+  const [identifier = "", event = ""] = decoded.split("/")
 
   if (identifier.length < 2) {
     return null
   }
 
   const via = new URLSearchParams(query).getAll("via")
+  const eventId = event.startsWith("$") ? { eventId: event } : {}
 
   if (identifier.startsWith("#")) {
-    return { kind: "room", roomId: null, alias: identifier, via }
+    return { kind: "room", roomId: null, alias: identifier, via, ...eventId }
   }
 
   return identifier.startsWith("!")
-    ? { kind: "room", roomId: identifier, alias: null, via }
+    ? { kind: "room", roomId: identifier, alias: null, via, ...eventId }
     : null
 }
 
@@ -194,22 +198,53 @@ const escapeHtml = (value: string) =>
     .replaceAll('"', "&quot;")
     .replaceAll("\n", "<br>")
 
+const markdown = new Marked({ gfm: true, breaks: true, async: false }).use({
+  renderer: {
+    html: ({ text }: Tokens.HTML | Tokens.Tag) => escapeHtml(text),
+  },
+})
+
+const placeholder = (index: number) => `${index}`
+
+const renderMarkdown = (source: string) => {
+  const html = markdown.parse(source, { async: false }).trim()
+  const paragraph =
+    html.startsWith("<p>") &&
+    html.endsWith("</p>") &&
+    html.indexOf("<p>", 1) === -1
+
+  return paragraph ? html.slice(3, -4) : html
+}
+
+const mentionHtml = (span: MentionSpan) => {
+  const label = escapeHtml(span.label)
+
+  return span.target.kind === "everyone"
+    ? label
+    : `<a href="${escapeHtml(matrixToUrl(span.target))}">${label}</a>`
+}
+
 const formattedBody = (text: string, spans: MentionSpan[]) => {
-  let html = ""
+  let source = ""
   let index = 0
 
-  for (const span of spans) {
-    const label = escapeHtml(span.label)
-
-    html += escapeHtml(text.slice(index, span.start))
-    html +=
-      span.target.kind === "everyone"
-        ? label
-        : `<a href="${escapeHtml(matrixToUrl(span.target))}">${label}</a>`
+  spans.forEach((span, position) => {
+    source += text.slice(index, span.start) + placeholder(position)
     index = span.end
-  }
+  })
+  source += text.slice(index)
 
-  return html + escapeHtml(text.slice(index))
+  const rendered = renderMarkdown(source)
+  const html = spans.reduce(
+    (result, span, position) =>
+      result.replace(placeholder(position), mentionHtml(span)),
+    rendered,
+  )
+
+  return {
+    html,
+    rich: rendered.replaceAll("&#39;", "'") !== escapeHtml(source),
+  }
 }
 
 export const messageContent = (text: string, spans: MentionSpan[]) => {
@@ -222,12 +257,13 @@ export const messageContent = (text: string, spans: MentionSpan[]) => {
   ]
   const everyone = spans.some(span => span.target.kind === "everyone")
   const linked = spans.some(span => span.target.kind !== "everyone")
+  const formatted = formattedBody(text, spans)
 
   return {
     msgtype: "m.text" as const,
     body: text,
-    ...(linked
-      ? { format: HTML_FORMAT, formatted_body: formattedBody(text, spans) }
+    ...(linked || formatted.rich
+      ? { format: HTML_FORMAT, formatted_body: formatted.html }
       : {}),
     "m.mentions": {
       ...(userIds.length > 0 ? { user_ids: userIds } : {}),

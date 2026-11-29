@@ -124,6 +124,7 @@ describe("groupMessages", () => {
   const message = (id: string, senderId: string, ts: number) => ({
     kind: "message" as const,
     id,
+    key: id,
     senderId,
     senderName: senderId,
     senderAvatarUrl: null,

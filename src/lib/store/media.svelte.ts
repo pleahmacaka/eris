@@ -11,6 +11,7 @@ import {
   thumbnailKey,
   thumbnailUrl,
 } from "#lib/matrix/media.js"
+import { blocklistStore } from "#lib/store/blocklist.svelte.js"
 
 const UPLOAD_SIZE_FIELD = "m.upload.size"
 
@@ -80,14 +81,16 @@ class MediaStore {
   }
 
   thumbnail(mxc: string | null | undefined, spec: ThumbnailSpec) {
-    return mxc ? (this.thumbnails.get(thumbnailKey(mxc, spec)) ?? null) : null
+    return mxc && !blocklistStore.blocksMxc(mxc)
+      ? (this.thumbnails.get(thumbnailKey(mxc, spec)) ?? null)
+      : null
   }
 
   loadThumbnail(mxc: string, spec: ThumbnailSpec) {
     const key = thumbnailKey(mxc, spec)
     const client = this.client
 
-    if (!client || this.thumbnails.has(key)) {
+    if (!client || this.thumbnails.has(key) || blocklistStore.blocksMxc(mxc)) {
       return Promise.resolve()
     }
 
@@ -108,6 +111,10 @@ class MediaStore {
 
     if (!parsed || !client) {
       throw new MediaError(404)
+    }
+
+    if (blocklistStore.blocksMxc(mxc)) {
+      throw new MediaError(403)
     }
 
     return this.fetchBlob(client, endpoint =>

@@ -16,6 +16,8 @@ export type StoredSession = {
 
 export const SESSION_KEY = "eris.session"
 
+export const SIGNED_IN_KEY = "eris.signedIn"
+
 export const DEFAULT_HOMESERVER = "matrix.org"
 
 type SessionStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">
@@ -152,8 +154,17 @@ export const parseSession = (raw: string | null): StoredSession | null => {
 export const loadSession = (storage: SessionStorage) =>
   parseSession(storage.getItem(SESSION_KEY))
 
-export const saveSession = (storage: SessionStorage, session: StoredSession) =>
+export const saveSession = (
+  storage: SessionStorage,
+  session: StoredSession,
+) => {
   storage.setItem(SESSION_KEY, JSON.stringify(session))
+  storage.setItem(SIGNED_IN_KEY, "1")
+}
+
+export const hasSignedIn = (storage: Pick<Storage, "getItem">) =>
+  storage.getItem(SIGNED_IN_KEY) !== null ||
+  storage.getItem(SESSION_KEY) !== null
 
 export const clearSession = (storage: SessionStorage) =>
   storage.removeItem(SESSION_KEY)

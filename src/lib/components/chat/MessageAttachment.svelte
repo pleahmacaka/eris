@@ -1,10 +1,12 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Lightbox from "#lib/components/chat/Lightbox.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import { type AttachmentDigest, fitWithin } from "#lib/matrix/attachments.js"
 import { MESSAGE_THUMBNAIL } from "#lib/matrix/media.js"
 import { saveBlob } from "#lib/media/download.js"
+import { blocklistStore } from "#lib/store/blocklist.svelte.js"
 import { mediaStore } from "#lib/store/media.svelte.js"
 
 const IMAGE_BOUNDS = { width: 400, height: 300 }
@@ -82,7 +84,17 @@ $effect(() => {
 const name = $derived(attachment.name || i18n.t("chat.attachment.untitled"))
 </script>
 
-{#if attachment.kind === "image"}
+{#if blocklistStore.blocksMxc(attachment.url)}
+  <p
+    class={[
+      "mt-1 inline-flex items-center gap-2 rounded-field border border-base-content/10",
+      "bg-base-content/5 px-3 py-2 text-muted text-sm",
+    ]}
+  >
+    <Icon icon="lucide:ban" class="size-4 shrink-0" />
+    {i18n.t("chat.attachment.blocked")}
+  </p>
+{:else if attachment.kind === "image"}
   <button
     type="button"
     class={[
@@ -92,7 +104,7 @@ const name = $derived(attachment.name || i18n.t("chat.attachment.untitled"))
     style:width={box ? `${box.width}px` : undefined}
     style:aspect-ratio={box ? `${box.width} / ${box.height}` : undefined}
     aria-label={i18n.t("chat.attachment.enlarge", { name })}
-    title={name}
+    {@attach tooltip(name)}
     onclick={() => {
       viewing = true
     }}
@@ -132,7 +144,7 @@ const name = $derived(attachment.name || i18n.t("chat.attachment.untitled"))
   >
     <Icon icon={ICON[attachment.kind]} class="size-8 shrink-0 text-muted" />
     <div class="min-w-0 flex-1">
-      <p class="truncate font-medium text-sm" title={name}>{name}</p>
+      <p class="truncate font-medium text-sm" {@attach tooltip(name)}>{name}</p>
       <p class="text-muted text-xs">
         {#if failed}
           <span class="text-error" role="alert">{i18n.t("chat.attachment.loadFailed")}</span>
@@ -149,7 +161,7 @@ const name = $derived(attachment.name || i18n.t("chat.attachment.untitled"))
           type="button"
           class="btn btn-ghost btn-square btn-sm"
           aria-label={i18n.t("chat.attachment.playNamed", { name })}
-          title={i18n.t("chat.attachment.play")}
+          {@attach tooltip(i18n.t("chat.attachment.play"))}
           onclick={play}
         >
           <Icon icon="lucide:play" class="size-5" />
@@ -159,7 +171,7 @@ const name = $derived(attachment.name || i18n.t("chat.attachment.untitled"))
         type="button"
         class="btn btn-ghost btn-square btn-sm"
         aria-label={i18n.t("chat.attachment.downloadNamed", { name })}
-        title={i18n.t("chat.attachment.download")}
+        {@attach tooltip(i18n.t("chat.attachment.download"))}
         onclick={download}
       >
         <Icon icon="lucide:download" class="size-5" />

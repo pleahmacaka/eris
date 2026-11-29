@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import { canPlaceVoiceCall } from "#lib/matrix/calls.js"
@@ -72,7 +73,7 @@ const back = () =>
     type="button"
     class="btn btn-ghost btn-square btn-sm md:hidden"
     aria-label={i18n.t("ui.back")}
-    title={i18n.t("ui.back")}
+    {@attach tooltip(i18n.t("ui.back"))}
     onclick={back}
   >
     <Icon icon="lucide:arrow-left" class="size-5 rtl:-scale-x-100" />
@@ -83,7 +84,7 @@ const back = () =>
   {/if}
 
   <div class="flex min-w-0 flex-1 items-center gap-3">
-    <h1 class="min-w-0 truncate font-semibold" title={room.name}>
+    <h1 class="min-w-0 truncate font-semibold" {@attach tooltip(room.name)}>
       {#if room.isDm}
         <button
           type="button"
@@ -100,7 +101,7 @@ const back = () =>
       {/if}
     </h1>
     {#if room.topic !== ""}
-      <span class="hidden min-w-0 truncate text-muted text-sm sm:inline" title={room.topic}>
+      <span class="hidden min-w-0 truncate text-muted text-sm sm:inline" {@attach tooltip(room.topic)}>
         {room.topic}
       </span>
     {/if}
@@ -111,7 +112,7 @@ const back = () =>
       type="button"
       class="btn btn-ghost btn-square btn-sm"
       aria-label={i18n.t("call.voiceCall")}
-      title={i18n.t("call.voiceCall")}
+      {@attach tooltip(i18n.t("call.voiceCall"))}
       disabled={busy}
       onclick={startVoice}
     >
@@ -124,7 +125,7 @@ const back = () =>
       type="button"
       class="btn btn-ghost btn-square btn-sm"
       aria-label={i18n.t("menu.room.settings", { kind })}
-      title={i18n.t("menu.room.settings", { kind })}
+      {@attach tooltip(i18n.t("menu.room.settings", { kind }))}
       onclick={() => {
         promptStore.configuring = { roomId: room.id, name: room.name, kind }
       }}
@@ -137,7 +138,7 @@ const back = () =>
     type="button"
     class="btn btn-ghost btn-square btn-sm"
     aria-label={i18n.t("chat.members.list")}
-    title={i18n.t("chat.members.list")}
+    {@attach tooltip(i18n.t("chat.members.list"))}
     aria-pressed={layoutStore.narrow ? layoutStore.membersSheet : layoutStore.membersOpen}
     onclick={() => layoutStore.toggleMembers()}
   >

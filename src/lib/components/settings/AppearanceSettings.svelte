@@ -1,6 +1,5 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
-import { onDestroy } from "svelte"
 import SettingsCard from "#lib/components/settings/SettingsCard.svelte"
 import type { MessageKey } from "#lib/i18n/catalogs.js"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
@@ -27,25 +26,6 @@ const MODES: { value: ThemePreference; label: MessageKey; icon: string }[] = [
 
 let focused = $state<ThemeFamily | null>(null)
 
-const previewing = $derived(themeStore.previewed)
-
-const togglePreview = (family: ThemeFamily) => {
-  themeStore.preview(previewing === family ? null : family)
-}
-
-const applyPreview = () => {
-  if (previewing) {
-    themeStore.setFamily(previewing)
-  }
-
-  themeStore.preview(null)
-}
-
-const choose = (family: ThemeFamily) => {
-  themeStore.preview(null)
-  themeStore.setFamily(family)
-}
-
 const travel = (event: KeyboardEvent & { currentTarget: HTMLElement }) => {
   const option = event.currentTarget
   const options = [
@@ -68,8 +48,6 @@ const travel = (event: KeyboardEvent & { currentTarget: HTMLElement }) => {
     options[target]?.focus()
   }
 }
-
-onDestroy(() => themeStore.preview(null))
 </script>
 
 {#snippet miniature(theme: string)}
@@ -124,14 +102,14 @@ onDestroy(() => themeStore.preview(null))
             aria-hidden="true"
           >
             {#if mode.value === "system"}
-              {@render miniature(themeName(themeStore.shown, "dark"))}
+              {@render miniature(themeName(themeStore.family, "dark"))}
               <span class="absolute inset-y-0 end-0 w-1/2 overflow-hidden">
                 <span class="absolute inset-y-0 end-0 -start-full">
-                  {@render miniature(themeName(themeStore.shown, "light"))}
+                  {@render miniature(themeName(themeStore.family, "light"))}
                 </span>
               </span>
             {:else}
-              {@render miniature(themeName(themeStore.shown, mode.value))}
+              {@render miniature(themeName(themeStore.family, mode.value))}
             {/if}
           </span>
           <span
@@ -158,16 +136,15 @@ onDestroy(() => themeStore.preview(null))
     >
       {#each THEME_FAMILY_IDS as family (family)}
         {@const selected = themeStore.family === family}
-        {@const previewed = previewing === family}
         {@const label = i18n.t(THEME_FAMILIES[family].label)}
-        <div class="relative">
+        <div>
           <button
             type="button"
             aria-pressed={selected}
             tabindex={family === (focused ?? themeStore.family) ? 0 : -1}
             class="group flex w-full cursor-pointer flex-col gap-2 p-1.5 text-start outline-none"
             data-theme-option
-            onclick={() => choose(family)}
+            onclick={() => themeStore.setFamily(family)}
             onfocus={() => (focused = family)}
             onkeydown={travel}
           >
@@ -176,11 +153,7 @@ onDestroy(() => themeStore.preview(null))
                 "block aspect-video w-full overflow-hidden rounded-field border",
                 "group-focus-visible:outline-2 group-focus-visible:outline-offset-2",
                 "group-focus-visible:outline-primary",
-                selected
-                  ? "border-primary ring-2 ring-primary/30"
-                  : previewed
-                    ? "border-secondary ring-2 ring-secondary/30"
-                    : "border-base-content/15",
+                selected ? "border-primary ring-2 ring-primary/30" : "border-base-content/15",
               ]}
               aria-hidden="true"
             >
@@ -198,38 +171,9 @@ onDestroy(() => themeStore.preview(null))
               {/if}
             </span>
           </button>
-          <button
-            type="button"
-            class={[
-              "btn btn-circle btn-xs absolute end-3 top-3 shadow-sm",
-              previewed ? "btn-secondary" : "bg-base-100/90",
-            ]}
-            aria-pressed={previewed}
-            aria-label={`${i18n.t("settings.appearance.preview")}: ${label}`}
-            title={i18n.t("settings.appearance.preview")}
-            onclick={() => togglePreview(family)}
-          >
-            <Icon icon={previewed ? "lucide:eye-off" : "lucide:eye"} class="size-3.5" />
-          </button>
         </div>
       {/each}
     </div>
-    {#if previewing}
-      <div class="flex items-center gap-2 rounded-field bg-base-200 px-3 py-2" role="status">
-        <Icon icon="lucide:eye" class="size-4 shrink-0 text-secondary" />
-        <span class="min-w-0 flex-1 truncate text-sm">
-          {i18n.t("settings.appearance.previewing", {
-            theme: i18n.t(THEME_FAMILIES[previewing].label),
-          })}
-        </span>
-        <button type="button" class="btn btn-ghost btn-sm" onclick={() => themeStore.preview(null)}>
-          {i18n.t("ui.cancel")}
-        </button>
-        <button type="button" class="btn btn-primary btn-sm" onclick={applyPreview}>
-          {i18n.t("settings.appearance.apply")}
-        </button>
-      </div>
-    {/if}
   </div>
 
   <div class="flex flex-col gap-3 border-base-content/10 border-t pt-4">

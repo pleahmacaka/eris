@@ -1,9 +1,14 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 
 const COPIED_MS = 1500
 
-let { text, label }: { text: string; label: string } = $props()
+let {
+  text,
+  label,
+  icon = "lucide:copy",
+}: { text: string; label: string; icon?: string } = $props()
 
 let copied = $state(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -28,11 +33,11 @@ import { i18n } from "#lib/i18n/i18n.svelte.js"
   type="button"
   class="btn btn-ghost btn-square btn-xs shrink-0"
   aria-label={title}
-  {title}
+  {@attach tooltip(title)}
   onclick={copy}
 >
   <Icon
-    icon={copied ? "lucide:check" : "lucide:copy"}
+    icon={copied ? "lucide:check" : icon}
     class={["size-3.5", copied && "text-success"]}
   />
 </button>

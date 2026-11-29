@@ -114,7 +114,7 @@ $effect(() =>
     </div>
   {:else if chatStore.items.length > 0}
     <ol class="flex flex-col">
-      {#each chatStore.items as item (item.id)}
+      {#each chatStore.items as item (item.kind === "message" ? item.key : item.id)}
         <li in:fly={enter(item)}>
           {#if item.kind === "day"}
             <div class="mt-4 flex items-center gap-3 px-4 py-1 text-subtle text-xs">

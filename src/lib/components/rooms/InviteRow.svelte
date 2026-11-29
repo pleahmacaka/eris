@@ -1,5 +1,6 @@
 <script lang="ts">
 import { contextMenu } from "#lib/attachments/contextMenu.js"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import type { Message } from "#lib/i18n/translate.js"
@@ -62,7 +63,7 @@ const menu = contextMenu(() =>
   <div class="flex items-center gap-3">
     <Avatar name={room.name} mxc={room.avatarUrl} tone="primary" />
     <div class="min-w-0 flex-1">
-      <p class="truncate font-medium text-sm" title={room.name}>{room.name}</p>
+      <p class="truncate font-medium text-sm" {@attach tooltip(room.name)}>{room.name}</p>
       <p class="truncate text-muted text-xs">
         {room.inviter
           ? i18n.t("rooms.invite.from", { name: localpart(room.inviter) })

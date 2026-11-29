@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>{title}</title>
+<style>
+:root {
+  --bg: #0d0b0f;
+  --text: #eceaee;
+  --muted: color-mix(in oklch, var(--text) 60%, transparent);
+  --dot: color-mix(in oklch, var(--text) 7%, transparent);
+  --primary: #9e6add;
+  --secondary: #baa3db;
+  --primary-ink: #090511;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fbf9fc;
+    --text: #100a18;
+    --primary: #7e32de;
+    --secondary: #9e6add;
+    --primary-ink: #f9f7ff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(60rem 40rem at 50% 45%, color-mix(in oklch, var(--primary) 16%, transparent), transparent 70%),
+    radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0) 0 0 / 1.5rem 1.5rem,
+    var(--bg);
+  color: var(--text);
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  max-width: 26rem;
+  text-align: center;
+  animation: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+}
+
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: -1.5rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--primary) 35%, transparent), transparent);
+  filter: blur(0.5rem);
+}
+
+.mark svg.logo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.badge {
+  position: absolute;
+  right: -0.25rem;
+  bottom: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 0 0 0.375rem var(--bg);
+  animation: pop 420ms 260ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.badge svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.badge path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 360ms 520ms ease-out forwards;
+}
+
+h1 {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+p {
+  margin-top: 0.625rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+  }
+
+  .badge path {
+    stroke-dashoffset: 0;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="mark">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M6.780 24.000 L22.453 4.886 A20.500 25.000 0 0 1 22.453 43.114 Z" fill="var(--primary)"/>
+      <path d="M29.365 9.543 L41.220 24.000 L29.365 38.457 A23.500 28.000 0 0 0 29.365 9.543 Z" fill="var(--secondary)"/>
+    </svg>
+    <span class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path pathLength="1" d="M9 14 4 9l5-5"/>
+        <path pathLength="1" d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+      </svg>
+    </span>
+  </div>
+  <div>
+    <h1>{title}</h1>
+    <p>{body}</p>
+  </div>
+</main>
+</body>
+</html>

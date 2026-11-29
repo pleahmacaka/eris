@@ -1,4 +1,5 @@
 import {
+  EventType,
   type MatrixClient,
   type Room,
   type User,
@@ -52,6 +53,43 @@ export const describeUser = (
     presence: knownPresence(user),
     powerLevel: member?.membership === "join" ? member.powerLevel : null,
   }
+}
+
+const joinedSpace = async (
+  client: MatrixClient,
+  space: Room,
+  userId: string,
+) => {
+  const member = space.getMember(userId)
+
+  if (member || space.membersLoaded()) {
+    return member?.membership === "join"
+  }
+
+  try {
+    const content = await client.getStateEvent(
+      space.roomId,
+      EventType.RoomMember,
+      userId,
+    )
+
+    return content.membership === "join"
+  } catch {
+    return false
+  }
+}
+
+export const mutualSpaceIds = async (client: MatrixClient, userId: string) => {
+  const spaces = client
+    .getRooms()
+    .filter(room => room.isSpaceRoom() && room.getMyMembership() === "join")
+  const joined = await Promise.all(
+    spaces.map(space => joinedSpace(client, space, userId)),
+  )
+
+  return new Set(
+    spaces.filter((_, index) => joined[index]).map(space => space.roomId),
+  )
 }
 
 export const watchUser = (

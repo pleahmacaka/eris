@@ -131,6 +131,7 @@ describe("roomMenu", () => {
     "settings",
     "leave",
     "copyId",
+    "mute",
   ])
   const state = (overrides: Partial<RoomMenuState> = {}): RoomMenuState => ({
     kind: "channel",
@@ -141,6 +142,7 @@ describe("roomMenu", () => {
     callReady: true,
     canInvite: true,
     canManage: true,
+    muted: false,
     ...overrides,
   })
 
@@ -148,7 +150,7 @@ describe("roomMenu", () => {
     const sections = roomMenu(state(), actions)
 
     expect(ids(sections)).toEqual([
-      ["mark-read"],
+      ["mark-read", "mute"],
       ["invite", "copy-link"],
       ["settings"],
       ["leave"],
@@ -167,15 +169,21 @@ describe("roomMenu", () => {
   test("hides invite and settings without the permission", () => {
     expect(
       ids(roomMenu(state({ canInvite: false, canManage: false }), actions)),
-    ).toEqual([["mark-read"], ["copy-link"], [], ["leave"], ["copy-id"]])
+    ).toEqual([
+      ["mark-read", "mute"],
+      ["copy-link"],
+      [],
+      ["leave"],
+      ["copy-id"],
+    ])
   })
 
   test("offers joining the call on a voice channel and leaving while in it", () => {
     const idle = roomMenu(state({ voice: true }), actions)
     const live = roomMenu(state({ voice: true, inCall: true }), actions)
 
-    expect(ids(idle)[0]).toEqual(["join-call", "mark-read"])
-    expect(ids(live)[0]).toEqual(["leave-call", "mark-read"])
+    expect(ids(idle)[0]).toEqual(["join-call", "mark-read", "mute"])
+    expect(ids(live)[0]).toEqual(["leave-call", "mark-read", "mute"])
     find(idle, "join-call")?.run()
     find(live, "leave-call")?.run()
     expect(calls).toEqual(["open", "leaveCall"])
@@ -200,19 +208,15 @@ describe("roomMenu", () => {
 })
 
 describe("dmMenu", () => {
-  const { actions } = recorder(["markRead", "leave", "copyUserId"])
+  const { actions } = recorder(["markRead", "leave", "copyUserId", "mute"])
 
   test("copies the user id only for a one-to-one conversation", () => {
-    expect(ids(dmMenu({ unread: true, peer: true }, actions))).toEqual([
-      ["mark-read"],
-      ["leave"],
-      ["copy-user-id"],
-    ])
-    expect(ids(dmMenu({ unread: true, peer: false }, actions))).toEqual([
-      ["mark-read"],
-      ["leave"],
-      [],
-    ])
+    expect(
+      ids(dmMenu({ unread: true, peer: true, muted: false }, actions)),
+    ).toEqual([["mark-read", "mute"], ["leave"], ["copy-user-id"]])
+    expect(
+      ids(dmMenu({ unread: true, peer: false, muted: false }, actions)),
+    ).toEqual([["mark-read", "mute"], ["leave"], []])
   })
 })
 

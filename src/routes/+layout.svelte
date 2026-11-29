@@ -3,6 +3,7 @@ import "virtual:iconify-embed"
 import "../app.css"
 import { Ssgoi, SsgoiLayoutBoundary } from "@ssgoi/svelte"
 import { onMount, type Snippet } from "svelte"
+import { fade } from "svelte/transition"
 import { logoSvg } from "#lib/brand/logo.js"
 import Logo from "#lib/components/brand/Logo.svelte"
 import CallPanel from "#lib/components/call/CallPanel.svelte"
@@ -14,6 +15,7 @@ import ContextMenuHost from "#lib/components/ui/ContextMenuHost.svelte"
 import PromptHost from "#lib/components/ui/PromptHost.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import { motionConfig } from "#lib/motion/config.js"
+import { duration, SHEET_MS } from "#lib/motion/durations.js"
 import { CALLBACK_PATH, HOME_PATH, LOGIN_PATH } from "#lib/routes.js"
 import { audioStore } from "#lib/store/audio.svelte.js"
 import { listPrefsStore } from "#lib/store/listPrefs.svelte.js"
@@ -56,8 +58,8 @@ $effect(() => {
   ) {
     void goto(LOGIN_PATH, { replaceState: true })
   } else if (
-    status === "ready" &&
-    (path === "/" || path.startsWith(LOGIN_PATH))
+    (status === "ready" && (path === "/" || path.startsWith(LOGIN_PATH))) ||
+    (status === "connecting" && path === "/")
   ) {
     void goto(HOME_PATH, { replaceState: true })
   }
@@ -89,7 +91,7 @@ $effect(() => {
   >
     <Ssgoi config={motionConfig} {framework}>
       <SsgoiLayoutBoundary class="relative min-h-0 flex-1">
-        {#if !i18n.ready || sessionStore.status === "restoring" || sessionStore.status === "connecting"}
+        {#if !i18n.ready || sessionStore.status === "restoring"}
           <Splash />
         {:else if sessionStore.status === "failed"}
           <main class="backglow flex h-full items-center justify-center p-6">
@@ -116,6 +118,12 @@ $effect(() => {
           </main>
         {:else}
           {@render children()}
+        {/if}
+
+        {#if i18n.ready && sessionStore.status === "connecting"}
+          <div class="absolute inset-0 z-30" transition:fade={{ duration: duration(SHEET_MS) }}>
+            <Splash overlay />
+          </div>
         {/if}
       </SsgoiLayoutBoundary>
     </Ssgoi>

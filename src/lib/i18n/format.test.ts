@@ -30,11 +30,11 @@ describe("createFormatters", () => {
     )
   })
 
-  test("file sizes scale by 1000 with localized units", () => {
+  test("file sizes scale by 1024 with localized units", () => {
     const en = createFormatters("en")
     expect(en.fileSize(512)).toBe("512 byte")
-    expect(en.fileSize(1_500)).toBe("1.5 kB")
-    expect(en.fileSize(2_300_000)).toBe("2.3 MB")
-    expect(createFormatters("de").fileSize(1_500_000)).toBe("1,5 MB")
+    expect(en.fileSize(1_536)).toBe("1.5 kB")
+    expect(en.fileSize(104_857_600)).toBe("100 MB")
+    expect(createFormatters("de").fileSize(1_572_864)).toBe("1,5 MB")
   })
 })

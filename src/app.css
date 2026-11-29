@@ -7,6 +7,32 @@
 @plugin "../tools/theme-plugin.ts";
 
 @theme {
+  --animate-ripple: ripple 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+
+  @keyframes ripple {
+    from {
+      opacity: 0.6;
+      scale: 1;
+    }
+
+    to {
+      opacity: 0;
+      scale: 1.5;
+    }
+  }
+
+  --animate-draw: draw 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
   --font-sans: "Pretendard Variable", Pretendard, sans-serif;
   --font-mono: var(--font-sans);
   --color-muted: var(--color-base-content);
@@ -43,6 +69,19 @@
     transparent 40%,
     var(--color-base-300) 100%
   );
+}
+
+@utility menu-surface {
+  border: var(--border) solid
+    color-mix(in oklch, var(--color-base-content) 16%, transparent);
+  background-color: color-mix(
+    in oklch,
+    var(--color-base-100),
+    var(--color-base-content) 5%
+  );
+  box-shadow:
+    0 0.75rem 2rem -0.5rem oklch(0% 0 0 / 0.55),
+    0 0.125rem 0.375rem oklch(0% 0 0 / 0.25);
 }
 
 @utility panel-surface {
@@ -113,6 +152,13 @@
     background-color: var(--color-base-100);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    user-select: text;
   }
 
   :lang(ko) {
@@ -247,4 +293,88 @@
   --btn-fg: currentColor;
   --btn-bg: color-mix(in oklab, currentColor var(--btn-lift), transparent);
   --btn-border: transparent;
+}
+
+::picker(select) {
+  @apply menu-surface;
+}
+
+.hover-tip {
+  @apply menu-surface pointer-events-none fixed m-0 max-w-xs rounded-field px-2 py-1 font-medium text-base-content text-xs;
+  inset: 0 auto auto 0;
+  overflow-wrap: anywhere;
+  transition: opacity 120ms;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.hint-arrow {
+  background-color: color-mix(
+    in oklch,
+    var(--color-base-100),
+    var(--color-base-content) 5%
+  );
+  border: var(--border) solid
+    color-mix(in oklch, var(--color-base-content) 16%, transparent);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.emoji-panel {
+  @apply menu-surface fixed m-0 overflow-hidden rounded-box p-0;
+  inset: 0 auto auto 0;
+}
+
+emoji-picker {
+  --background: transparent;
+  --border-color: transparent;
+  --border-size: 0;
+  --button-active-background: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+  --button-hover-background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  --category-font-color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  --indicator-color: var(--color-primary);
+  --input-border-color: color-mix(in oklab, var(--color-base-content) 25%, transparent);
+  --input-border-radius: var(--radius-field);
+  --input-font-color: var(--color-base-content);
+  --input-placeholder-color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+  --outline-color: var(--color-primary);
+  --emoji-size: 1.5rem;
+  --num-columns: 9;
+  height: 24rem;
+}
+
+a,
+code,
+pre {
+  font-feature-settings: "calt" 0;
+}
+
+.theme-reveal *,
+.theme-reveal *::before,
+.theme-reveal *::after {
+  transition: none !important;
+}
+
+.theme-reveal::view-transition {
+  pointer-events: none;
+}
+
+.theme-reveal::view-transition-old(root) {
+  animation: none;
+}
+
+.theme-reveal::view-transition-new(root) {
+  animation: theme-reveal 550ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+
+  to {
+    clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+  }
 }

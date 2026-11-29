@@ -11,7 +11,7 @@ import { channelsPath, HOME_PATH, parseChannelsPath } from "#lib/routes.js"
 import { chatStore } from "#lib/store/chat.svelte.js"
 import { goto } from "$app/navigation"
 
-let adding = $state(false)
+let adding = $state<"main" | "explore" | null>(null)
 
 const homeUnread = $derived(
   chatStore.dms.some(room => room.unread > 0) || chatStore.invites.length > 0,
@@ -70,16 +70,26 @@ const activeSpaceId = $derived(
     label={i18n.t("rail.addServer")}
     tone="action"
     onclick={() => {
-      adding = true
+      adding = "main"
     }}
   >
     <Icon icon="lucide:plus" class="size-5" />
   </RailButton>
+  <RailButton
+    label={i18n.t("rail.server.exploreTitle")}
+    tone="action"
+    onclick={() => {
+      adding = "explore"
+    }}
+  >
+    <Icon icon="lucide:compass" class="size-5" />
+  </RailButton>
 </nav>
 
 <ServerDialog
-  open={adding}
+  open={adding !== null}
+  start={adding ?? "main"}
   onclose={() => {
-    adding = false
+    adding = null
   }}
 />

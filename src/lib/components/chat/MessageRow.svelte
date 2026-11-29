@@ -1,5 +1,6 @@
 <script lang="ts">
 import { contextMenu } from "#lib/attachments/contextMenu.js"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import MessageBody from "#lib/components/chat/MessageBody.svelte"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
@@ -33,13 +34,15 @@ const openProfile = (event: MouseEvent & { currentTarget: HTMLElement }) =>
     ]}
     {@attach messageMenu}
   >
-    <span
-      class={[
-        "w-10 shrink-0 self-center text-end text-2xs text-subtle",
-        "tabular-nums opacity-0 transition group-hover:opacity-100",
-      ]}
-    >
-      {i18n.format.time(item.ts)}
+    <span class="relative w-10 shrink-0">
+      <span
+        class={[
+          "absolute end-0 top-0 whitespace-nowrap text-2xs text-subtle leading-5.5",
+          "tabular-nums opacity-0 transition group-hover:opacity-100",
+        ]}
+      >
+        {i18n.format.time(item.ts)}
+      </span>
     </span>
     <div class="min-w-0 flex-1">
       <MessageBody {item} />
@@ -75,7 +78,7 @@ const openProfile = (event: MouseEvent & { currentTarget: HTMLElement }) =>
             "cursor-pointer truncate font-medium hover:underline",
             item.mine && "text-primary",
           ]}
-          title={item.senderId}
+          {@attach tooltip(item.senderId)}
           onclick={openProfile}
           {@attach authorMenu}
         >

@@ -19,6 +19,7 @@ type Props = {
   rows: number
   tint?: string
   interactive?: boolean
+  wave?: boolean
   class?: ClassValue
 }
 
@@ -28,6 +29,7 @@ let {
   rows,
   tint,
   interactive = false,
+  wave = false,
   class: className,
 }: Props = $props()
 
@@ -45,6 +47,10 @@ const PUSH = 2.8
 const RIPPLE_SPEED = 0.05
 const RIPPLE_LIFE = 900
 const RIPPLE_BAND = 2.5
+const WAVE_SPEED = 0.0024
+const WAVE_LENGTH = 0.42
+const WAVE_SHARPNESS = 4
+const WAVE_GLOW = 0.55
 
 let host = $state<HTMLDivElement>()
 let canvas = $state<HTMLCanvasElement>()
@@ -110,6 +116,13 @@ onMount(() => {
     return { heat, fx, fy }
   }
 
+  const waveGlow = (x: number, y: number, now: number, cell: number) => {
+    const distance = Math.hypot(x - width / 2, y - height / 2) / cell
+    const crest = (Math.sin(distance * WAVE_LENGTH - now * WAVE_SPEED) + 1) / 2
+
+    return crest ** WAVE_SHARPNESS * WAVE_GLOW
+  }
+
   const draw = (now: number) => {
     if (disposed || width === 0 || height === 0) {
       return false
@@ -156,12 +169,16 @@ onMount(() => {
         busy = true
       }
 
-      const level = Math.min(RAMP.length - 1, p.level + Math.round(heat * 3))
+      const shine = Math.max(
+        heat,
+        wave && !still ? waveGlow(x, y, now, cellWidth) : 0,
+      )
+      const level = Math.min(RAMP.length - 1, p.level + Math.round(shine * 3))
 
       ctx.globalAlpha = scrambled ? 0.6 : 1
       ctx.fillStyle = scrambled
         ? colors.noise
-        : heat > 0.45
+        : shine > 0.45
           ? colors.flash
           : colors.tint || p.color
       ctx.fillText(
@@ -173,7 +190,7 @@ onMount(() => {
 
     ctx.globalAlpha = 1
 
-    return busy || pointer !== null || ripples.length > 0
+    return busy || pointer !== null || ripples.length > 0 || (wave && !still)
   }
 
   const tick = (now: number) => {

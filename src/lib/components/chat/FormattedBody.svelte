@@ -26,6 +26,8 @@ let { nodes }: { nodes: FormattedNode[] } = $props()
 {#each nodes as node}
   {#if node.type === "text"}
     {node.text}
+  {:else if node.type === "room-mention"}
+    <span class="rounded-sm bg-warning/15 px-0.5 font-medium text-warning">@room</span>
   {:else if node.tag === "a"}
     <MessageLink href={node.href} children={node.children} />
   {:else if node.tag === "br"}

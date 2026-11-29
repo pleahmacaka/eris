@@ -137,10 +137,7 @@ describe("probeAuth", () => {
 
       return url.endsWith("/v3/login")
         ? json({
-            flows: [
-              { type: "m.login.password" },
-              { type: "m.login.sso", oauth_aware_preferred: true },
-            ],
+            flows: [{ type: "m.login.password" }, { type: "m.login.sso" }],
           })
         : undefined
     })
@@ -149,7 +146,6 @@ describe("probeAuth", () => {
 
     expect(options.oauth?.issuer).toBe(ISSUER)
     expect(options.password).toBe(true)
-    expect(options.preferRedirect).toBe(true)
   })
 
   test("lists legacy SSO identity providers", async () => {
@@ -161,7 +157,8 @@ describe("probeAuth", () => {
               {
                 type: "m.login.sso",
                 identity_providers: [
-                  { id: "oidc-github", name: "GitHub" },
+                  { id: "oidc-github", name: "GitHub", brand: "github" },
+                  { id: "oidc-corp", name: "Corp" },
                   { id: 3 },
                 ],
               },
@@ -172,9 +169,11 @@ describe("probeAuth", () => {
 
     expect(await probeAuth(HOMESERVER)).toEqual({
       oauth: null,
-      sso: [{ id: "oidc-github", name: "GitHub" }],
+      sso: [
+        { id: "oidc-github", name: "GitHub", brand: "github" },
+        { id: "oidc-corp", name: "Corp", brand: null },
+      ],
       password: true,
-      preferRedirect: false,
     })
   })
 })

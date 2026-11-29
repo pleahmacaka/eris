@@ -173,6 +173,7 @@ describe("matrix.to links", () => {
       roomId: "!lobby:example.org",
       alias: null,
       via: ["example.org", "other.org"],
+      eventId: "$event",
     })
   })
 

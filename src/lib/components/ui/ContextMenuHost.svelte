@@ -210,8 +210,8 @@ beforeNavigate(() => contextMenuStore.close())
       aria-label={i18n.t("menu.label")}
       aria-activedescendant={active < 0 ? undefined : itemId(active)}
       class={[
-        "fixed z-60 flex min-w-48 max-w-80 flex-col overflow-y-auto rounded-field border p-1",
-        "border-base-content/10 bg-base-300 text-sm shadow-xl outline-none",
+        "menu-surface fixed z-60 flex min-w-48 max-w-80 flex-col overflow-y-auto rounded-field p-1",
+        "text-sm outline-none",
       ]}
       onkeydown={onKeyDown}
       onfocusout={onFocusOut}

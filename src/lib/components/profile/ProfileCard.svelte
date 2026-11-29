@@ -1,6 +1,7 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
 import { scale } from "svelte/transition"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import CopyButton from "#lib/components/ui/CopyButton.svelte"
 import PresenceDot from "#lib/components/ui/PresenceDot.svelte"
@@ -8,8 +9,9 @@ import { i18n } from "#lib/i18n/i18n.svelte.js"
 import type { Message } from "#lib/i18n/translate.js"
 import { errorCode, roomError } from "#lib/matrix/errors.js"
 import { PRESENCE_LABEL } from "#lib/matrix/friends.js"
+import { userPermalink } from "#lib/matrix/links.js"
 import { ROLE_LABEL, roleFor } from "#lib/matrix/members.js"
-import { describeUser } from "#lib/matrix/profile.js"
+import { describeUser, mutualSpaceIds } from "#lib/matrix/profile.js"
 import { duration, QUICK_MS } from "#lib/motion/durations.js"
 import { channelsPath, SETTINGS_PATH } from "#lib/routes.js"
 import { placeBeside } from "#lib/shell/popover.js"
@@ -21,9 +23,12 @@ import { afterNavigate, goto } from "$app/navigation"
 const GAP_PX = 8
 
 let card = $state<HTMLDivElement>()
+let width = $state(0)
+let height = $state(0)
 let position = $state({ left: 0, top: 0 })
 let busy = $state(false)
 let error = $state<Message | null>(null)
+let mutualIds = $state.raw<ReadonlySet<string>>(new Set())
 
 const target = $derived(profileCardStore.target)
 const client = $derived(sessionStore.client)
@@ -35,6 +40,9 @@ const user = $derived(
 const self = $derived(target?.userId === sessionStore.session?.userId)
 const friend = $derived(
   chatStore.friends.find(item => item.userId === target?.userId),
+)
+const mutualSpaces = $derived(
+  chatStore.spaces.filter(space => mutualIds.has(space.id)),
 )
 
 const close = () => profileCardStore.close()
@@ -97,15 +105,42 @@ const onKeyDown = (event: KeyboardEvent) => {
 afterNavigate(close)
 
 $effect(() => {
-  if (card && target) {
+  if (target && height > 0) {
     position = placeBeside(
       target.anchor,
-      { width: card.offsetWidth, height: card.offsetHeight },
+      { width, height },
       { width: innerWidth, height: innerHeight },
       GAP_PX,
     )
+  }
+})
+
+$effect(() => {
+  if (card && target) {
     error = null
     card.focus()
+  }
+})
+
+$effect(() => {
+  const userId = target?.userId
+
+  mutualIds = new Set()
+
+  if (!client || !userId || self) {
+    return
+  }
+
+  let current = true
+
+  void mutualSpaceIds(client, userId).then(ids => {
+    if (current) {
+      mutualIds = ids
+    }
+  })
+
+  return () => {
+    current = false
   }
 })
 </script>
@@ -115,12 +150,13 @@ $effect(() => {
 {#if user}
   <div
     bind:this={card}
+    bind:offsetWidth={width}
+    bind:offsetHeight={height}
     role="dialog"
     aria-label={i18n.t("chat.message.authorProfile", { name: user.name })}
     tabindex="-1"
     class={[
-      "fixed z-50 w-75 overflow-hidden rounded-box border outline-none",
-      "border-base-content/10 bg-base-200 shadow-xl",
+      "menu-surface fixed z-50 w-75 overflow-hidden rounded-box outline-none",
     ]}
     style:left="{position.left}px"
     style:top="{position.top}px"
@@ -135,10 +171,15 @@ $effect(() => {
       </span>
 
       <div class="flex flex-col gap-0.5">
-        <p class="truncate font-bold text-xl" title={user.name}>{user.name}</p>
+        <p class="truncate font-bold text-xl" {@attach tooltip(user.name)}>{user.name}</p>
         <p class="flex items-center gap-1 text-muted text-sm">
-          <span class="min-w-0 truncate" title={user.userId}>{user.userId}</span>
+          <span class="min-w-0 select-text truncate" {@attach tooltip(user.userId)}>{user.userId}</span>
           <CopyButton text={user.userId} label={i18n.t("menu.user.copyId")} />
+          <CopyButton
+            text={userPermalink(user.userId)}
+            label={i18n.t("profile.copyLink")}
+            icon="lucide:link"
+          />
         </p>
         {#if user.presence}
           <p class="text-base-content/80 text-sm">{i18n.t(PRESENCE_LABEL(user.presence))}</p>
@@ -151,6 +192,25 @@ $effect(() => {
           <span class="badge badge-ghost badge-sm">
             {i18n.t(ROLE_LABEL[roleFor(user.powerLevel)])}
           </span>
+        </div>
+      {/if}
+
+      {#if mutualSpaces.length > 0}
+        <div class="flex flex-col gap-1.5 border-base-content/10 border-t pt-3">
+          <p class="font-semibold text-subtle text-xs">{i18n.t("profile.mutualServers")}</p>
+          <ul class="-mx-2 flex max-h-40 flex-col overflow-y-auto">
+            {#each mutualSpaces as space (space.id)}
+              <li>
+                <a
+                  href={channelsPath({ spaceId: space.id, roomId: null })}
+                  class="btn btn-ghost btn-sm w-full justify-start gap-2 px-2 font-normal"
+                >
+                  <Avatar name={space.name} mxc={space.avatarUrl} size="xs" />
+                  <span class="truncate">{space.name}</span>
+                </a>
+              </li>
+            {/each}
+          </ul>
         </div>
       {/if}
 
@@ -196,7 +256,7 @@ $effect(() => {
               type="button"
               class="btn btn-square btn-sm"
               aria-label={i18n.t("friends.add.title")}
-              title={i18n.t("friends.add.title")}
+              {@attach tooltip(i18n.t("friends.add.title"))}
               disabled={busy}
               onclick={() => addFriend(user.userId)}
             >

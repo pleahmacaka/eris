@@ -13,10 +13,15 @@ const ACCEPT_POLL: Duration = Duration::from_millis(200);
 const READ_LIMIT: Duration = Duration::from_secs(5);
 
 #[tauri::command]
-pub fn oauth_loopback_start(app: AppHandle, title: String, body: String) -> Result<u16, String> {
+pub fn oauth_loopback_start(
+  app: AppHandle,
+  title: String,
+  body: String,
+  lang: String,
+) -> Result<u16, String> {
   let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(|error| error.to_string())?;
   let port = listener.local_addr().map_err(|error| error.to_string())?.port();
-  let page = render_page(&title, &body);
+  let page = render_page(&title, &body, &lang);
 
   thread::spawn(move || {
     if let Some(url) = serve_once(&listener, port, &page, Instant::now() + WAIT_LIMIT)
@@ -94,13 +99,13 @@ fn escape(text: &str) -> String {
     .replace('"', "&quot;")
 }
 
-fn render_page(title: &str, body: &str) -> String {
-  let title = escape(title);
-  let body = escape(body);
+const PAGE_TEMPLATE: &str = include_str!("loopback.html");
 
-  format!(
-    "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>{title}</title><style>body{{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#0f0f12;color:#ececf1}}main{{max-width:28rem;padding:2rem;border:1px solid #ffffff1a;border-radius:1rem;text-align:center}}h1{{margin:0 0 .5rem;font-size:1.5rem}}p{{margin:0;color:#a1a1aa}}</style></head><body><main><h1>{title}</h1><p>{body}</p></main></body></html>"
-  )
+fn render_page(title: &str, body: &str, lang: &str) -> String {
+  PAGE_TEMPLATE
+    .replace("{lang}", &escape(lang))
+    .replace("{title}", &escape(title))
+    .replace("{body}", &escape(body))
 }
 
 #[cfg(test)]
@@ -122,7 +127,7 @@ mod tests {
   fn returns_the_callback_url_and_serves_the_page() {
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let port = listener.local_addr().unwrap().port();
-    let page = render_page("Done <ok>", "Close this tab");
+    let page = render_page("Done <ok>", "Close this tab", "en");
     let server = thread::spawn(move || {
       serve_once(&listener, port, &page, Instant::now() + Duration::from_secs(10))
     });

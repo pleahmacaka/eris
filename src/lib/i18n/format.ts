@@ -22,10 +22,15 @@ const relativeUnit = (seconds: number) =>
   RELATIVE_UNITS.find(([, size]) => Math.abs(seconds) >= size) ??
   RELATIVE_UNITS[RELATIVE_UNITS.length - 1]
 
+const SIZE_STEP = 1024
+
 const sizeExponent = (bytes: number) =>
-  bytes < 1000
+  bytes < SIZE_STEP
     ? 0
-    : Math.min(Math.floor(Math.log10(bytes) / 3), SIZE_UNITS.length - 1)
+    : Math.min(
+        Math.floor(Math.log(bytes) / Math.log(SIZE_STEP)),
+        SIZE_UNITS.length - 1,
+      )
 
 export const createFormatters = (locale: LocaleTag) => {
   const numbers = new Intl.NumberFormat(locale)
@@ -61,7 +66,7 @@ export const createFormatters = (locale: LocaleTag) => {
         unit: SIZE_UNITS[exponent],
         unitDisplay: "short",
         maximumFractionDigits: exponent === 0 ? 0 : 1,
-      }).format(bytes / 1000 ** exponent)
+      }).format(bytes / SIZE_STEP ** exponent)
     },
   }
 }

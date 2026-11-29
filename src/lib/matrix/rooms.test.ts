@@ -29,6 +29,7 @@ const room = (overrides: Partial<RoomDigest>): RoomDigest => ({
   unread: 0,
   isDm: false,
   joinedCount: 2,
+  muted: false,
   inviter: null,
   kind: "text",
   topic: "",

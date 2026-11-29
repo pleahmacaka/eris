@@ -22,7 +22,7 @@ const scrollIntoView = (node: HTMLElement) => {
   aria-label={i18n.t("chat.mention.suggestions")}
   class={[
     "absolute inset-x-0 bottom-full z-10 mb-2 flex max-h-72 flex-col overflow-y-auto",
-    "rounded-box border border-base-content/10 bg-base-200 p-1 shadow-lg",
+    "menu-surface rounded-box p-1",
   ]}
 >
   {#each options as option, index (option.key)}

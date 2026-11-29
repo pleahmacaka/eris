@@ -8,7 +8,7 @@ import { CALLBACK_PATH } from "#lib/routes.js"
 export const ANDROID_REDIRECT = "com.arixlab.eris:/callback"
 export const LOOPBACK_REGISTERED = "http://127.0.0.1/callback"
 
-export type LoopbackPage = { title: string; body: string }
+export type LoopbackPage = { title: string; body: string; lang: string }
 
 export type AuthRedirect = {
   target: RedirectTarget

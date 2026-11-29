@@ -31,6 +31,9 @@ export const roomPermalink = (roomIdOrAlias: string, via: string[] = []) =>
     roomIdOrAlias.startsWith("#") ? "" : viaQuery(via)
   }`
 
+export const userPermalink = (userId: string) =>
+  `${MATRIX_TO}${encodeURIComponent(userId)}`
+
 export const eventPermalink = (
   roomId: string,
   eventId: string,

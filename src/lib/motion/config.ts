@@ -17,7 +17,7 @@ export const motionConfig: SsgoiConfig = {
     const settings = {
       from: SHELL_SCOPE,
       to: SETTINGS_PATH,
-      transition: sheet({ type: "scale" }),
+      transition: sheet(),
     }
 
     return isMobile

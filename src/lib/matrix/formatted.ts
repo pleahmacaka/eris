@@ -1,5 +1,9 @@
+import { find } from "linkifyjs"
+import { ROOM_MENTION_LABEL } from "./mentions"
+
 export type FormattedNode =
   | { type: "text"; text: string }
+  | { type: "room-mention" }
   | {
       type: "element"
       tag: string
@@ -283,5 +287,96 @@ export const parseFormattedBody = (html: string): FormattedNode[] => {
 
 export const plainText = (nodes: FormattedNode[]): string =>
   nodes
-    .map(node => (node.type === "text" ? node.text : plainText(node.children)))
+    .map(node => {
+      if (node.type === "text") {
+        return node.text
+      }
+
+      return node.type === "room-mention"
+        ? ROOM_MENTION_LABEL
+        : plainText(node.children)
+    })
     .join("")
+
+const UNLINKED_TAGS = new Set(["a", "code", "pre"])
+
+const TRAILING = ".,!?;:)]}'\""
+
+const textNode = (text: string): FormattedNode[] =>
+  text === "" ? [] : [{ type: "text", text }]
+
+const link = (href: string, text: string): FormattedNode => ({
+  type: "element",
+  tag: "a",
+  href,
+  children: [{ type: "text", text }],
+})
+
+const withoutTrailing = (token: string) => {
+  let end = token.length
+
+  while (end > 0 && TRAILING.includes(token.charAt(end - 1))) {
+    end -= 1
+  }
+
+  return token.slice(0, end)
+}
+
+const isUserId = (token: string) => {
+  const colon = token.indexOf(":")
+
+  return (
+    token.startsWith("@") &&
+    colon > 1 &&
+    colon < token.length - 1 &&
+    !token.includes("/")
+  )
+}
+
+const mentionNodes = (text: string): FormattedNode[] =>
+  text.split(/(\s+)/).flatMap(part => {
+    const token = withoutTrailing(part)
+    const rest = textNode(part.slice(token.length))
+
+    if (token === ROOM_MENTION_LABEL) {
+      return [{ type: "room-mention" as const }, ...rest]
+    }
+
+    return isUserId(token)
+      ? [link(`https://matrix.to/#/${token}`, token), ...rest]
+      : textNode(part)
+  })
+
+const linkifyText = (text: string): FormattedNode[] => {
+  const nodes: FormattedNode[] = []
+  let index = 0
+
+  for (const found of find(text, "url")) {
+    const scheme = found.value
+      .slice(0, found.value.indexOf("://"))
+      .toLowerCase()
+
+    if (scheme !== "https" && scheme !== "http") {
+      continue
+    }
+
+    nodes.push(...mentionNodes(text.slice(index, found.start)))
+    nodes.push(link(found.href, found.value))
+    index = found.end
+  }
+
+  nodes.push(...mentionNodes(text.slice(index)))
+
+  return nodes
+}
+
+export const linkify = (nodes: FormattedNode[]): FormattedNode[] =>
+  nodes.flatMap(node => {
+    if (node.type === "text") {
+      return linkifyText(node.text)
+    }
+
+    return node.type === "element" && !UNLINKED_TAGS.has(node.tag)
+      ? [{ ...node, children: linkify(node.children) }]
+      : [node]
+  })

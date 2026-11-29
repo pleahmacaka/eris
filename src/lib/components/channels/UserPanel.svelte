@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import AudioToggle from "#lib/components/call/AudioToggle.svelte"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import PresenceDot from "#lib/components/ui/PresenceDot.svelte"
@@ -27,7 +28,7 @@ const status = $derived(
       "flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-field p-1 text-start",
       "hover:bg-base-content/5",
     ]}
-    title={userId}
+    {@attach tooltip(userId)}
     onclick={event => profileCardStore.open(userId, event.currentTarget)}
   >
     <span class="relative shrink-0">
@@ -66,7 +67,7 @@ const status = $derived(
       type="button"
       class="btn btn-ghost btn-square btn-sm"
       aria-label={i18n.t("settings.title")}
-      title={i18n.t("settings.title")}
+      {@attach tooltip(i18n.t("settings.title"))}
       onclick={() => goto(SETTINGS_PATH)}
     >
       <Icon icon="lucide:settings" class="size-4.5" />

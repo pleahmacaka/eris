@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import type { MessageKey } from "#lib/i18n/catalogs.js"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
@@ -100,7 +101,7 @@ const request = async (event: SubmitEvent) => {
       href={HOME_PATH}
       class="btn btn-ghost btn-square btn-sm md:hidden"
       aria-label={i18n.t("ui.back")}
-      title={i18n.t("ui.back")}
+      {@attach tooltip(i18n.t("ui.back"))}
     >
       <Icon icon="lucide:arrow-left" class="size-5 rtl:-scale-x-100" />
     </a>
@@ -109,12 +110,13 @@ const request = async (event: SubmitEvent) => {
       {i18n.t("channels.friends")}
     </span>
     <span class="hidden h-5 border-base-content/10 border-s md:block"></span>
-    <nav class="flex items-center gap-1" aria-label={i18n.t("friends.filter")}>
+    <div class="tabs tabs-box tabs-sm" role="tablist" aria-label={i18n.t("friends.filter")}>
       {#each TABS as item (item)}
         <button
           type="button"
-          class={["btn btn-ghost btn-sm", tab === item && "btn-active"]}
-          aria-pressed={tab === item}
+          role="tab"
+          class={["tab gap-1.5", tab === item && "tab-active"]}
+          aria-selected={tab === item}
           onclick={() => {
             tab = item
           }}
@@ -125,18 +127,19 @@ const request = async (event: SubmitEvent) => {
           {/if}
         </button>
       {/each}
-      <button
-        type="button"
-        class={["btn btn-sm", tab === "add" ? "btn-ghost text-success" : "btn-success"]}
-        aria-pressed={tab === "add"}
-        onclick={() => {
-          tab = "add"
-          notice = null
-        }}
-      >
-        {i18n.t("friends.add.title")}
-      </button>
-    </nav>
+    </div>
+    <button
+      type="button"
+      class={["btn btn-sm ms-auto", tab === "add" ? "btn-active" : "btn-primary"]}
+      aria-pressed={tab === "add"}
+      onclick={() => {
+        tab = "add"
+        notice = null
+      }}
+    >
+      <Icon icon="lucide:user-plus" class="size-4" />
+      <span class="max-sm:hidden">{i18n.t("friends.add.title")}</span>
+    </button>
   </header>
 
   {#if tab === "add"}
@@ -163,12 +166,11 @@ const request = async (event: SubmitEvent) => {
           {i18n.t("friends.add.send")}
         </button>
       </div>
-      <p
-        class={["min-h-5 text-sm", notice?.ok ? "text-success" : "text-error"]}
-        role="status"
-      >
-        {notice ? i18n.text(notice.message) : ""}
-      </p>
+      {#if notice}
+        <p class={["text-sm", notice.ok ? "text-success" : "text-error"]} role="status">
+          {i18n.text(notice.message)}
+        </p>
+      {/if}
     </form>
   {:else}
     <div class="flex min-h-0 flex-1 flex-col px-6 pt-4">
@@ -177,7 +179,7 @@ const request = async (event: SubmitEvent) => {
         <input bind:this={search} type="search" placeholder={i18n.t("ui.search")} bind:value={query} />
       </label>
       <p class="pt-5 pb-2 font-semibold text-subtle text-xs">
-        {i18n.t("friends.header", { tab, count: listed.length })}
+        {i18n.t("friends.count", { count: listed.length })}
       </p>
 
       {#if listed.length === 0}
@@ -203,7 +205,7 @@ const request = async (event: SubmitEvent) => {
                   ></span>
                 </span>
                 <span class="flex min-w-0 flex-1 flex-col">
-                  <span class="truncate font-semibold text-sm" title={friend.userId}>
+                  <span class="truncate font-semibold text-sm" {@attach tooltip(friend.userId)}>
                     {friend.name}
                   </span>
                   <span class="truncate text-subtle text-xs">
@@ -219,7 +221,7 @@ const request = async (event: SubmitEvent) => {
                     type="button"
                     class="btn btn-circle btn-sm"
                     aria-label={i18n.t("menu.invite.accept")}
-                    title={i18n.t("menu.invite.accept")}
+                    {@attach tooltip(i18n.t("menu.invite.accept"))}
                     onclick={() => respond(friend, true)}
                   >
                     <Icon icon="lucide:check" class="size-4 text-success" />
@@ -228,7 +230,7 @@ const request = async (event: SubmitEvent) => {
                     type="button"
                     class="btn btn-circle btn-sm"
                     aria-label={i18n.t("menu.invite.decline")}
-                    title={i18n.t("menu.invite.decline")}
+                    {@attach tooltip(i18n.t("menu.invite.decline"))}
                     onclick={() => respond(friend, false)}
                   >
                     <Icon icon="lucide:x" class="size-4 text-error" />
@@ -238,7 +240,7 @@ const request = async (event: SubmitEvent) => {
                     type="button"
                     class="btn btn-circle btn-sm"
                     aria-label={i18n.t("menu.user.message")}
-                    title={i18n.t("menu.user.message")}
+                    {@attach tooltip(i18n.t("menu.user.message"))}
                     onclick={() => openDm(friend)}
                   >
                     <Icon icon="lucide:message-circle" class="size-4" />

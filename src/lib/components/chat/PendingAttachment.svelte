@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 
 type Props = {
   name: string
@@ -22,12 +23,12 @@ import { i18n } from "#lib/i18n/i18n.svelte.js"
   ]}
 >
   {#if preview}
-    <img src={preview} alt={name} title={name} class="size-16 object-cover" />
+    <img src={preview} alt={name} {@attach tooltip(name)} class="size-16 object-cover" />
   {:else}
     <div class="flex w-48 items-center gap-2 pe-8 ps-3">
       <Icon icon="lucide:file" class="size-6 shrink-0 text-muted" />
       <div class="min-w-0">
-        <p class="truncate text-sm" title={name}>{name}</p>
+        <p class="truncate text-sm" {@attach tooltip(name)}>{name}</p>
         <p class="text-muted text-xs">{i18n.format.fileSize(size)}</p>
       </div>
     </div>
@@ -45,7 +46,7 @@ import { i18n } from "#lib/i18n/i18n.svelte.js"
       type="button"
       class="btn btn-circle btn-xs absolute top-1 end-1"
       aria-label={i18n.t("chat.attachment.removeNamed", { name })}
-      title={i18n.t("chat.attachment.remove")}
+      {@attach tooltip(i18n.t("chat.attachment.remove"))}
       onclick={onremove}
     >
       <Icon icon="lucide:x" class="size-3" />

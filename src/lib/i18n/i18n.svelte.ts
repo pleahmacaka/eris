@@ -1,3 +1,5 @@
+import { tick } from "svelte"
+import { scrambleText } from "#lib/motion/scramble.js"
 import { type Catalog, loadCatalog, sourceCatalog } from "./catalogs"
 import { loadLocaleFonts } from "./fonts"
 import { createFormatters } from "./format"
@@ -55,8 +57,17 @@ class I18nStore {
       loadLocaleFonts(tag),
     ])
 
-    if (tag === this.wanted) {
-      this.#apply(tag, catalog)
+    if (tag !== this.wanted) {
+      return
+    }
+
+    const changed = this.ready && tag !== this.locale
+
+    this.#apply(tag, catalog)
+
+    if (changed) {
+      await tick()
+      scrambleText()
     }
   }
 

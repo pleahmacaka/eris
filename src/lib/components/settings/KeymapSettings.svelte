@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import KeyCaps from "#lib/components/keymap/KeyCaps.svelte"
 import SettingsCard from "#lib/components/settings/SettingsCard.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
@@ -101,7 +102,7 @@ const resetAll = () => {
     <p class="text-muted text-sm">{i18n.t("keymap.hint")}</p>
     <button
       type="button"
-      class="btn btn-ghost btn-sm shrink-0"
+      class="btn btn-sm shrink-0"
       disabled={!keymapStore.customized}
       onclick={resetAll}
     >
@@ -151,7 +152,7 @@ const resetAll = () => {
                 type="button"
                 class={["btn btn-ghost btn-square btn-sm", !slot.custom && "invisible max-sm:hidden"]}
                 aria-label={i18n.t("keymap.resetNamed", { action: i18n.t(action.label) })}
-                title={i18n.t("keymap.reset")}
+                {@attach tooltip(i18n.t("keymap.reset"))}
                 onclick={() => reset(action.id)}
               >
                 <Icon icon="lucide:rotate-ccw" class="size-4" />

@@ -1,10 +1,12 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Backdrop from "#lib/components/chat/Backdrop.svelte"
 import AppearanceSettings from "#lib/components/settings/AppearanceSettings.svelte"
 import KeymapSettings from "#lib/components/settings/KeymapSettings.svelte"
 import LanguageSettings from "#lib/components/settings/LanguageSettings.svelte"
 import ProfileSettings from "#lib/components/settings/ProfileSettings.svelte"
+import SafetySettings from "#lib/components/settings/SafetySettings.svelte"
 import VoiceSettings from "#lib/components/settings/VoiceSettings.svelte"
 import type { MessageKey } from "#lib/i18n/catalogs.js"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
@@ -20,6 +22,7 @@ type Section =
   | "appearance"
   | "language"
   | "keymap"
+  | "safety"
   | "window"
   | "session"
 
@@ -46,6 +49,7 @@ const groups = $derived<Entry[][]>([
       icon: "lucide:languages",
     },
     { id: "keymap", label: "keymap.title", icon: "lucide:keyboard" },
+    { id: "safety", label: "settings.safety.title", icon: "lucide:shield" },
     ...(titleBarStore.supported
       ? [
           {
@@ -88,7 +92,7 @@ const close = () => {
         type="button"
         class="btn btn-ghost btn-square btn-sm"
         aria-label={i18n.t("ui.close")}
-        title={i18n.t("ui.close")}
+        {@attach tooltip(i18n.t("ui.close"))}
         onclick={close}
       >
         <Icon icon="lucide:x" class="size-5" />
@@ -139,7 +143,7 @@ const close = () => {
         type="button"
         class="btn btn-ghost btn-square btn-sm"
         aria-label={i18n.t("ui.back")}
-        title={i18n.t("ui.back")}
+        {@attach tooltip(i18n.t("ui.back"))}
         onclick={() => (chosen = null)}
       >
         <Icon icon="lucide:arrow-left" class="size-5 rtl:-scale-x-100" />
@@ -158,6 +162,8 @@ const close = () => {
           <LanguageSettings />
         {:else if active === "keymap"}
           <KeymapSettings />
+        {:else if active === "safety"}
+          <SafetySettings />
         {:else if active === "window"}
           <section class="flex flex-col gap-3 rounded-box border border-base-content/10 bg-base-100/50 p-6">
             <h2 class="font-bold">{i18n.t("settings.window.title")}</h2>

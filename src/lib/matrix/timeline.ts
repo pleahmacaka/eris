@@ -5,6 +5,7 @@ import { formattedBodyOf, mentionsUser } from "./mentions"
 
 export type EventDigest = {
   id: string
+  key?: string
   type: string
   senderId: string
   senderName: string
@@ -22,6 +23,7 @@ export type EventDigest = {
 export type MessageItem = {
   kind: "message"
   id: string
+  key: string
   senderId: string
   senderName: string
   senderAvatarUrl: string | null
@@ -167,6 +169,7 @@ export const toTimelineItem = (
     return {
       kind: "message",
       id: event.id,
+      key: event.key ?? event.id,
       senderId: event.senderId,
       senderName: event.senderName,
       senderAvatarUrl: event.senderAvatarUrl,

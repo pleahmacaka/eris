@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import type { Message } from "#lib/i18n/translate.js"
@@ -76,7 +77,7 @@ const pick = (event: Event & { currentTarget: HTMLInputElement }) => {
       !filled && "border-2 border-base-content/30 border-dashed hover:border-primary",
     ]}
     aria-label={label}
-    title={label}
+    {@attach tooltip(label)}
     {disabled}
     onclick={() => input?.click()}
   >

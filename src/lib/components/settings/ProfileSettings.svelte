@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import CopyButton from "#lib/components/ui/CopyButton.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
@@ -130,11 +131,11 @@ $effect(() => clearPick)
         {/if}
       </span>
       <div class="min-w-0 flex-1 pb-1">
-        <h2 class="truncate font-bold text-xl" title={sessionStore.displayName}>
+        <h2 class="truncate font-bold text-xl" {@attach tooltip(sessionStore.displayName)}>
           {sessionStore.displayName}
         </h2>
         <p class="flex items-center gap-1 text-muted text-sm">
-          <span class="min-w-0 truncate" title={session?.userId}>{session?.userId}</span>
+          <span class="min-w-0 select-text truncate" {@attach tooltip(session?.userId)}>{session?.userId}</span>
           <CopyButton text={session?.userId ?? ""} label={i18n.t("menu.user.copyId")} />
         </p>
       </div>
@@ -232,9 +233,9 @@ $effect(() => clearPick)
       ]}
     >
       <dt class="text-subtle">{i18n.t("profile.homeserver")}</dt>
-      <dd class="min-w-0 truncate" title={session?.homeserver}>{session?.homeserver}</dd>
+      <dd class="min-w-0 truncate" {@attach tooltip(session?.homeserver)}>{session?.homeserver}</dd>
       <dt class="text-subtle">{i18n.t("profile.deviceId")}</dt>
-      <dd class="min-w-0 truncate" title={session?.deviceId}>{session?.deviceId}</dd>
+      <dd class="min-w-0 truncate" {@attach tooltip(session?.deviceId)}>{session?.deviceId}</dd>
     </dl>
   </div>
 </section>

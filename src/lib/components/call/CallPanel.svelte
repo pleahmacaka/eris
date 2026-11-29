@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import AudioToggle from "#lib/components/call/AudioToggle.svelte"
 import RemoteAudio from "#lib/components/call/RemoteAudio.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
@@ -33,7 +34,7 @@ import { callStore } from "#lib/store/call.svelte.js"
         />
       </span>
       <div class="min-w-0 flex-1">
-        <p class="truncate font-bold" title={callStore.peerName}>
+        <p class="truncate font-bold" {@attach tooltip(callStore.peerName)}>
           {callStore.peerName}
         </p>
         <p class="flex gap-2 text-muted text-sm">
@@ -49,7 +50,7 @@ import { callStore } from "#lib/store/call.svelte.js"
             type="button"
             class="btn btn-error btn-square btn-sm"
             aria-label={i18n.t("call.decline")}
-            title={i18n.t("call.decline")}
+            {@attach tooltip(i18n.t("call.decline"))}
             onclick={() => callStore.reject()}
           >
             <Icon icon="lucide:phone-off" class="size-4.5" />
@@ -58,7 +59,7 @@ import { callStore } from "#lib/store/call.svelte.js"
             type="button"
             class="btn btn-success btn-square btn-sm"
             aria-label={i18n.t("call.answer")}
-            title={i18n.t("call.answer")}
+            {@attach tooltip(i18n.t("call.answer"))}
             onclick={() => callStore.answer()}
           >
             <Icon icon="lucide:phone" class="size-4.5" />
@@ -68,7 +69,7 @@ import { callStore } from "#lib/store/call.svelte.js"
             type="button"
             class="btn btn-ghost btn-square btn-sm"
             aria-label={i18n.t("ui.close")}
-            title={i18n.t("ui.close")}
+            {@attach tooltip(i18n.t("ui.close"))}
             onclick={() => callStore.dismiss()}
           >
             <Icon icon="lucide:x" class="size-4.5" />
@@ -83,7 +84,7 @@ import { callStore } from "#lib/store/call.svelte.js"
             type="button"
             class="btn btn-error btn-square btn-sm"
             aria-label={i18n.t("call.hangup")}
-            title={i18n.t("call.hangup")}
+            {@attach tooltip(i18n.t("call.hangup"))}
             onclick={() => callStore.hangup()}
           >
             <Icon icon="lucide:phone-off" class="size-4.5" />

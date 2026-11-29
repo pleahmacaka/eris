@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import { saveBlob } from "#lib/media/download.js"
 import { mediaStore } from "#lib/store/media.svelte.js"
@@ -55,7 +56,7 @@ $effect(() => {
 >
   <div class="flex size-full flex-col gap-3 p-4">
     <div class="flex shrink-0 items-center gap-2">
-      <p class="min-w-0 flex-1 truncate font-semibold text-sm" title={name}>{name}</p>
+      <p class="min-w-0 flex-1 truncate font-semibold text-sm" {@attach tooltip(name)}>{name}</p>
       {#if failed}
         <p class="text-error text-sm" role="alert">
           {i18n.t("chat.lightbox.loadFailed")}
@@ -65,7 +66,7 @@ $effect(() => {
         type="button"
         class="btn btn-ghost btn-square btn-sm"
         aria-label={i18n.t("chat.attachment.download")}
-        title={i18n.t("chat.attachment.download")}
+        {@attach tooltip(i18n.t("chat.attachment.download"))}
         disabled={!original}
         onclick={() => original && saveBlob(original.blob, name)}
       >
@@ -75,7 +76,7 @@ $effect(() => {
         type="button"
         class="btn btn-ghost btn-square btn-sm"
         aria-label={i18n.t("ui.close")}
-        title={i18n.t("ui.close")}
+        {@attach tooltip(i18n.t("ui.close"))}
         onclick={onclose}
       >
         <Icon icon="lucide:x" class="size-5" />

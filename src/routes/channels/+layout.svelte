@@ -9,11 +9,12 @@ import ShellShortcuts from "#lib/components/keymap/ShellShortcuts.svelte"
 import ServerRail from "#lib/components/rail/ServerRail.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import { duration, QUICK_MS, SHEET_MS } from "#lib/motion/durations.js"
-import { parseChannelsPath, parseHomeView } from "#lib/routes.js"
+import { parseChannelsPath, parseHomeView, SETTINGS_PATH } from "#lib/routes.js"
 import { CHAT_MIN_WIDTH, SIDEBARS, type Sidebar } from "#lib/shell/sidebar.js"
 import { chatStore } from "#lib/store/chat.svelte.js"
 import { layoutStore } from "#lib/store/layout.svelte.js"
 import { sessionStore } from "#lib/store/session.svelte.js"
+import { preloadCode } from "$app/navigation"
 import { page } from "$app/state"
 
 let { children }: { children: Snippet } = $props()
@@ -50,7 +51,18 @@ const settle = () => {
   }
 }
 
+const PRELOAD_DELAY_MS = 1500
+
 $effect(() => untrack(() => layoutStore.watch()))
+
+$effect(() => {
+  const timer = setTimeout(
+    () => void preloadCode(SETTINGS_PATH),
+    PRELOAD_DELAY_MS,
+  )
+
+  return () => clearTimeout(timer)
+})
 
 $effect(() => {
   if (!client) {

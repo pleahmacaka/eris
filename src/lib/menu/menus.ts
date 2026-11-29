@@ -149,6 +149,7 @@ export type RoomMenuState = {
   callReady: boolean
   canInvite: boolean
   canManage: boolean
+  muted: boolean
 }
 
 export type RoomMenuActions = {
@@ -160,7 +161,15 @@ export type RoomMenuActions = {
   settings: Run
   leave: Run
   copyId: Run
+  mute: Run
 }
+
+const muteItem = (muted: boolean, run: Run): MenuItem => ({
+  id: "mute",
+  label: { key: muted ? "menu.notify.unmute" : "menu.notify.mute" },
+  icon: muted ? "lucide:bell" : "lucide:bell-off",
+  run,
+})
 
 const callItems = (
   state: RoomMenuState,
@@ -232,6 +241,7 @@ export const roomMenu = (
         disabled: !state.unread,
         run: actions.markRead,
       },
+      muteItem(state.muted, actions.mute),
     ],
     [
       ...when(state.canInvite, {
@@ -261,9 +271,14 @@ export const roomMenu = (
   ]
 }
 
-export type DmMenuState = { unread: boolean; peer: boolean }
+export type DmMenuState = { unread: boolean; peer: boolean; muted: boolean }
 
-export type DmMenuActions = { markRead: Run; leave: Run; copyUserId: Run }
+export type DmMenuActions = {
+  markRead: Run
+  leave: Run
+  copyUserId: Run
+  mute: Run
+}
 
 export const dmMenu = (
   state: DmMenuState,
@@ -277,6 +292,7 @@ export const dmMenu = (
       disabled: !state.unread,
       run: actions.markRead,
     },
+    muteItem(state.muted, actions.mute),
   ],
   [
     {

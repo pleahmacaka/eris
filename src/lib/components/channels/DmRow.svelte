@@ -1,6 +1,8 @@
 <script lang="ts">
+import Icon from "@iconify/svelte"
 import { fade } from "svelte/transition"
 import { contextMenu } from "#lib/attachments/contextMenu.js"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import { type RoomDigest, roomPreview } from "#lib/matrix/rooms.js"
@@ -17,6 +19,7 @@ const message = $derived(
   roomPreview(room.lastEvent, sessionStore.session?.userId ?? ""),
 )
 const preview = $derived(message === null ? "" : i18n.text(message))
+const group = $derived(room.joinedCount > 2)
 </script>
 
 <button
@@ -26,7 +29,9 @@ const preview = $derived(message === null ? "" : i18n.text(message))
     "text-start",
     selected
       ? "bg-base-content/10 text-base-content"
-      : "text-muted hover:bg-base-content/5 hover:text-base-content",
+      : room.muted
+        ? "text-subtle hover:bg-base-content/5 hover:text-base-content"
+        : "text-muted hover:bg-base-content/5 hover:text-base-content",
   ]}
   aria-current={selected ? "page" : undefined}
   onclick={onselect}
@@ -40,16 +45,23 @@ const preview = $derived(message === null ? "" : i18n.text(message))
         "truncate font-medium text-[0.9375rem] leading-5",
         room.unread > 0 && "font-semibold text-base-content",
       ]}
-      title={room.name}
+      {@attach tooltip(room.name)}
     >
       {room.name}
     </span>
-    {#if listPrefsStore.dmPreview && preview !== ""}
-      <span class="truncate text-subtle text-xs leading-4" title={preview}>
+    {#if group}
+      <span class="truncate text-subtle text-xs leading-4">
+        {i18n.t("channels.dm.members", { count: room.joinedCount })}
+      </span>
+    {:else if listPrefsStore.dmPreview && preview !== ""}
+      <span class="truncate text-subtle text-xs leading-4" {@attach tooltip(preview)}>
         {preview}
       </span>
     {/if}
   </span>
+  {#if room.muted}
+    <Icon icon="lucide:bell-off" class="size-3.5 shrink-0 opacity-70" />
+  {/if}
   {#if room.unread > 0 && !selected}
     <span class="badge badge-primary badge-xs whitespace-nowrap tabular-nums">
       {room.unread > 99

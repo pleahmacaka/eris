@@ -1,58 +1,58 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { untrack } from "svelte"
+import Avatar from "#lib/components/ui/Avatar.svelte"
 import Dialog from "#lib/components/ui/Dialog.svelte"
 import IconPicker from "#lib/components/ui/IconPicker.svelte"
 import type { MessageKey } from "#lib/i18n/catalogs.js"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import type { Message } from "#lib/i18n/translate.js"
 import { errorCode, roomError } from "#lib/matrix/errors.js"
-import { parseRoomAddress } from "#lib/matrix/spaces.js"
+import { parseRoomAddress, type RoomAddress } from "#lib/matrix/spaces.js"
 import { type ChannelsRoute, channelsPath } from "#lib/routes.js"
-import { chatStore } from "#lib/store/chat.svelte.js"
+import { chatStore, type PublicSpace } from "#lib/store/chat.svelte.js"
 import { sessionStore } from "#lib/store/session.svelte.js"
 import { goto } from "$app/navigation"
 
-let { open, onclose }: { open: boolean; onclose: () => void } = $props()
+type Step = "main" | "create" | "explore"
 
-type Step = "choose" | "create" | "join"
+type Props = { open: boolean; start?: Step; onclose: () => void }
+
+let { open, start = "main", onclose }: Props = $props()
 
 const TITLE: Record<Step, MessageKey> = {
-  choose: "rail.addServer",
+  main: "rail.addServer",
   create: "rail.server.createTitle",
-  join: "rail.server.joinTitle",
+  explore: "rail.server.exploreTitle",
 }
 
-const SUBTITLE: Record<Step, MessageKey> = {
-  choose: "rail.server.chooseHint",
-  create: "rail.server.createHint",
-  join: "rail.server.joinHint",
-}
+const SEARCH_DELAY_MS = 300
 
-const CHOICES: { step: Step; label: MessageKey; icon: string }[] = [
-  { step: "create", label: "rail.server.createChoice", icon: "lucide:plus" },
-  { step: "join", label: "rail.server.joinChoice", icon: "lucide:link" },
-]
-
-let step = $state<Step>("choose")
+let step = $state<Step>("main")
 let name = $state("")
 let icon = $state<File | null>(null)
 let address = $state("")
-let busy = $state(false)
+let query = $state("")
+let spaces = $state.raw<PublicSpace[] | null>(null)
+let busy = $state<string | null>(null)
 let error = $state<Message | null>(null)
 
-const parsed = $derived(parseRoomAddress(address))
-const valid = $derived(step === "create" ? name.trim() !== "" : parsed !== null)
-const hint = $derived(
-  step === "join" && address.trim() !== "" && parsed === null
-    ? i18n.t("rail.server.addressInvalid")
-    : "",
-)
+$effect(() => {
+  if (open) {
+    step = untrack(() => start)
+  }
+})
 
-const enter = (next: Step) => {
+const parsed = $derived(parseRoomAddress(address))
+const invalid = $derived(address.trim() !== "" && parsed === null)
+
+const focus = (node: HTMLElement) => {
+  node.focus()
+}
+
+const go = (next: Step) => {
   if (next === "create" && name === "") {
-    name = i18n.t("rail.server.defaultName", {
-      name: sessionStore.displayName,
-    })
+    name = i18n.t("rail.server.defaultName", { name: sessionStore.displayName })
   }
 
   error = null
@@ -61,21 +61,45 @@ const enter = (next: Step) => {
 
 const close = () => {
   onclose()
-  step = "choose"
+  step = "main"
   name = ""
   icon = null
   address = ""
+  query = ""
+  spaces = null
   error = null
 }
 
-const create = async (): Promise<ChannelsRoute | null> => {
-  const spaceId = await chatStore.createServer(name.trim(), icon)
+const run = async (
+  key: string,
+  action: () => Promise<ChannelsRoute | null>,
+) => {
+  if (busy !== null) {
+    return
+  }
 
-  return spaceId ? { spaceId, roomId: null } : null
+  busy = key
+  error = null
+
+  try {
+    const target = await action()
+
+    close()
+
+    if (target) {
+      await goto(channelsPath(target))
+    }
+  } catch (cause) {
+    error = roomError(errorCode(cause))
+  } finally {
+    busy = null
+  }
 }
 
-const join = async (): Promise<ChannelsRoute | null> => {
-  const joined = parsed ? await chatStore.joinSpace(parsed) : null
+const joinAddress = async (
+  target: RoomAddress,
+): Promise<ChannelsRoute | null> => {
+  const joined = await chatStore.joinSpace(target)
 
   if (!joined) {
     return null
@@ -86,107 +110,199 @@ const join = async (): Promise<ChannelsRoute | null> => {
     : { spaceId: null, roomId: joined.id }
 }
 
-const submit = async (event: SubmitEvent) => {
+const submitJoin = (event: SubmitEvent) => {
   event.preventDefault()
 
-  if (!valid || busy) {
+  const target = parsed
+
+  if (target) {
+    void run("join", () => joinAddress(target))
+  }
+}
+
+const submitCreate = (event: SubmitEvent) => {
+  event.preventDefault()
+
+  if (name.trim() !== "") {
+    void run("create", async () => {
+      const spaceId = await chatStore.createServer(name.trim(), icon)
+
+      return spaceId ? { spaceId, roomId: null } : null
+    })
+  }
+}
+
+const enterSpace = (space: PublicSpace) =>
+  run(space.id, () =>
+    space.joined
+      ? Promise.resolve({ spaceId: space.id, roomId: null })
+      : joinAddress({ target: space.id, via: [] }),
+  )
+
+$effect(() => {
+  if (step !== "explore") {
     return
   }
 
-  busy = true
-  error = null
+  const term = query
+  const timer = setTimeout(async () => {
+    try {
+      const found = await chatStore.exploreSpaces(term)
 
-  try {
-    const target = await (step === "create" ? create() : join())
-
-    close()
-
-    if (target) {
-      await goto(channelsPath(target))
+      if (term === query) {
+        spaces = found
+      }
+    } catch (cause) {
+      error = roomError(errorCode(cause))
+      spaces = []
     }
-  } catch (cause) {
-    error = roomError(errorCode(cause))
-  } finally {
-    busy = false
-  }
-}
+  }, SEARCH_DELAY_MS)
+
+  return () => clearTimeout(timer)
+})
 </script>
 
-<Dialog {open} title={i18n.t(TITLE[step])} align="center" onclose={close}>
-  <p class="text-center text-muted text-sm">{i18n.t(SUBTITLE[step])}</p>
+{#snippet back()}
+  <button
+    type="button"
+    class="btn btn-ghost btn-sm self-start gap-1.5 px-2"
+    disabled={busy !== null}
+    onclick={() => go("main")}
+  >
+    <Icon icon="lucide:arrow-left" class="size-4 rtl:-scale-x-100" />
+    {i18n.t("ui.goBack")}
+  </button>
+{/snippet}
 
-  {#if step === "choose"}
-    <div class="flex flex-col gap-2">
-      {#each CHOICES as choice (choice.step)}
+<Dialog {open} title={i18n.t(TITLE[step])} size={step === "explore" ? "medium" : "compact"} onclose={close}>
+  {#if step === "main"}
+    <form class="flex flex-col gap-2" onsubmit={submitJoin}>
+      <p class="text-muted text-sm">{i18n.t("rail.server.joinHint")}</p>
+      <div class="join w-full">
+        <input
+          class="input join-item w-full"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-label={i18n.t("rail.server.address")}
+          placeholder={i18n.t("rail.server.addressPlaceholder")}
+          readonly={busy !== null}
+          bind:value={address}
+          {@attach focus}
+        />
         <button
-          type="button"
-          class={[
-            "flex cursor-pointer items-center gap-3 rounded-field border border-base-content/10",
-            "px-3 py-3 text-start hover:border-primary hover:bg-primary/5",
-          ]}
-          onclick={() => enter(choice.step)}
+          type="submit"
+          class="btn btn-primary btn-square join-item"
+          aria-label={i18n.t("rail.server.join")}
+          disabled={parsed === null || busy !== null}
         >
-          <span
-            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary"
-          >
-            <Icon icon={choice.icon} class="size-5" />
-          </span>
-          <span class="min-w-0 flex-1 font-semibold">{i18n.t(choice.label)}</span>
-          <Icon icon="lucide:chevron-right" class="size-4 text-subtle rtl:-scale-x-100" />
+          {#if busy === "join"}
+            <span class="loading loading-spinner loading-sm"></span>
+          {:else}
+            <Icon icon="lucide:arrow-right" class="size-5 rtl:-scale-x-100" />
+          {/if}
         </button>
-      {/each}
-    </div>
-  {:else}
-    <form id="server-form" class="flex flex-col gap-3" onsubmit={submit}>
-      {#if step === "create"}
-        <IconPicker bind:file={icon} {name} label={i18n.t("rail.server.iconPick")} disabled={busy} />
+      </div>
+      {#if error || invalid}
+        <p class="text-error text-xs" role="alert">
+          {error ? i18n.text(error) : i18n.t("rail.server.addressInvalid")}
+        </p>
       {/if}
-      <fieldset class="fieldset gap-2" disabled={busy}>
-        {#if step === "create"}
-          <label class="fieldset-label" for="server-name">{i18n.t("rail.server.name")}</label>
-          <input
-            id="server-name"
-            class="input w-full"
-            autocomplete="off"
-            required
-            bind:value={name}
-          />
-        {:else}
-          <label class="fieldset-label" for="server-address">{i18n.t("rail.server.address")}</label>
-          <input
-            id="server-address"
-            class="input w-full"
-            autocomplete="off"
-            autocapitalize="none"
-            spellcheck="false"
-            placeholder={i18n.t("rail.server.addressPlaceholder")}
-            required
-            bind:value={address}
-          />
-        {/if}
-      </fieldset>
-      <p class="min-h-5 text-error text-xs" role="alert">{error ? i18n.text(error) : hint}</p>
     </form>
-  {/if}
 
-  {#snippet actions()}
-    {#if step === "choose"}
-      <button type="button" class="btn btn-ghost" onclick={close}>{i18n.t("ui.close")}</button>
-    {:else}
-      <button
-        type="button"
-        class="btn btn-ghost me-auto"
-        disabled={busy}
-        onclick={() => enter("choose")}
-      >
-        {i18n.t("ui.goBack")}
+    <div class="divider my-0 text-muted text-sm">{i18n.t("auth.or")}</div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" class="btn" onclick={() => go("explore")}>
+        <Icon icon="lucide:compass" class="size-4" />
+        {i18n.t("rail.server.exploreChoice")}
       </button>
-      <button type="submit" form="server-form" class="btn btn-primary" disabled={!valid || busy}>
-        {#if busy}
-          <span class="loading loading-spinner loading-xs"></span>
+      <button type="button" class="btn" onclick={() => go("create")}>
+        <Icon icon="lucide:plus" class="size-4" />
+        {i18n.t("rail.server.createChoice")}
+      </button>
+    </div>
+  {:else if step === "create"}
+    <form class="flex flex-col gap-3" onsubmit={submitCreate}>
+      {@render back()}
+      <IconPicker bind:file={icon} {name} label={i18n.t("rail.server.iconPick")} disabled={busy !== null} />
+      <input
+        class="input w-full"
+        autocomplete="off"
+        aria-label={i18n.t("rail.server.name")}
+        placeholder={i18n.t("rail.server.name")}
+        readonly={busy !== null}
+        bind:value={name}
+        {@attach focus}
+      />
+      {#if error}
+        <p class="text-error text-xs" role="alert">{i18n.text(error)}</p>
+      {/if}
+      <button type="submit" class="btn btn-primary" disabled={name.trim() === "" || busy !== null}>
+        {#if busy === "create"}
+          <span class="loading loading-spinner loading-sm"></span>
+        {:else}
+          {i18n.t("ui.create")}
         {/if}
-        {i18n.t(step === "create" ? "ui.create" : "rail.server.join")}
       </button>
-    {/if}
-  {/snippet}
+    </form>
+  {:else}
+    <div class="flex flex-col gap-3">
+      {@render back()}
+      <label class="input w-full">
+        <Icon icon="lucide:search" class="size-4 shrink-0 text-muted" />
+        <input
+          type="search"
+          aria-label={i18n.t("rail.server.exploreSearch")}
+          placeholder={i18n.t("rail.server.exploreSearch")}
+          bind:value={query}
+          {@attach focus}
+        />
+      </label>
+
+      {#if error}
+        <p class="text-error text-xs" role="alert">{i18n.text(error)}</p>
+      {/if}
+
+      {#if spaces === null}
+        <div class="flex justify-center py-10">
+          <span class="loading loading-spinner text-muted"></span>
+        </div>
+      {:else if spaces.length === 0}
+        <p class="py-10 text-center text-muted text-sm">{i18n.t("ui.noResults")}</p>
+      {:else}
+        <ul class="flex max-h-96 flex-col gap-1 overflow-y-auto">
+          {#each spaces as space (space.id)}
+            <li class="flex items-center gap-3 rounded-field px-2 py-2 hover:bg-base-content/5">
+              <Avatar name={space.name} mxc={space.avatarUrl} size="sm" />
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="flex min-w-0 items-center gap-2">
+                  <span class="truncate font-semibold text-sm">{space.name}</span>
+                  <span class="flex shrink-0 items-center gap-1 text-muted text-xs tabular-nums">
+                    <Icon icon="lucide:users" class="size-3" />
+                    {i18n.format.number(space.members)}
+                  </span>
+                </span>
+                {#if space.topic}
+                  <span class="truncate text-muted text-xs">{space.topic}</span>
+                {/if}
+              </span>
+              <button
+                type="button"
+                class={["btn btn-sm shrink-0", space.joined ? "btn-ghost" : "btn-primary"]}
+                disabled={busy !== null}
+                onclick={() => enterSpace(space)}
+              >
+                {#if busy === space.id}
+                  <span class="loading loading-spinner loading-xs"></span>
+                {:else}
+                  {i18n.t(space.joined ? "rail.server.open" : "rail.server.join")}
+                {/if}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+  {/if}
 </Dialog>

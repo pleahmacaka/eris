@@ -56,7 +56,7 @@ const leave = (node: HTMLElement) =>
   {#if open}
     <div
       class={[
-        "modal-box rounded-box border border-base-content/10 bg-base-100",
+        "modal-box menu-surface rounded-box",
         size === "medium" && "max-w-2xl",
         size === "wide" && "flex h-176 max-w-4xl flex-col",
       ]}

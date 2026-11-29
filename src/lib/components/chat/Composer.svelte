@@ -3,6 +3,8 @@ import Icon from "@iconify/svelte"
 import { tick } from "svelte"
 import { composerField } from "#lib/attachments/composerField.js"
 import { keepKeyboard } from "#lib/attachments/keepKeyboard.js"
+import { tooltip } from "#lib/attachments/tooltip.js"
+import EmojiButton from "#lib/components/chat/EmojiButton.svelte"
 import MentionMenu from "#lib/components/chat/MentionMenu.svelte"
 import PendingAttachment from "#lib/components/chat/PendingAttachment.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
@@ -142,21 +144,35 @@ const send = async () => {
   }
 
   const body = text.trim()
+  const sentPicks = picks
+  const spansSent = findMentions(body, [...picks, ...mentions.known])
 
   sending = true
   notice = null
+  text = ""
+  picks = []
 
-  if (
-    body === "" ||
-    (await onsend(body, findMentions(body, [...picks, ...mentions.known])))
-  ) {
-    text = ""
-    picks = []
+  if (body === "" || (await onsend(body, spansSent))) {
     await sendAttachments()
+  } else if (text === "") {
+    text = body
+    picks = sentPicks
   }
 
   sending = false
   field?.focus()
+}
+
+const insertEmoji = async (emoji: string) => {
+  const start = field?.selectionStart ?? text.length
+  const end = field?.selectionEnd ?? text.length
+  const position = start + emoji.length
+
+  text = `${text.slice(0, start)}${emoji}${text.slice(end)}`
+  await tick()
+  field?.setSelectionRange(position, position)
+  field?.focus()
+  syncCaret()
 }
 
 const syncCaret = () => {
@@ -345,12 +361,12 @@ $effect(() => () => {
       <p class="px-3 pt-2 text-error text-xs" role="alert">{i18n.text(notice)}</p>
     {/if}
 
-    <div class="flex items-end gap-1 p-1.5">
+    <div class="flex items-end gap-1 px-2 py-1.5">
       <button
         type="button"
         class="btn btn-ghost btn-circle btn-sm"
         aria-label={i18n.t("chat.composer.attach")}
-        title={i18n.t("chat.composer.attach")}
+        {@attach tooltip(i18n.t("chat.composer.attach"))}
         disabled={sending}
         onclick={() => picker?.click()}
       >
@@ -389,14 +405,15 @@ $effect(() => () => {
           }}
         ></textarea>
       </div>
+      <EmojiButton onpick={insertEmoji} />
       <button
         type="submit"
         class="btn btn-ghost btn-circle btn-sm text-primary"
         aria-label={i18n.t("chat.composer.send")}
-        title={i18n.t("chat.composer.send")}
+        {@attach tooltip(i18n.t("chat.composer.send"))}
         disabled={!canSend}
       >
-        <Icon icon="lucide:send" class="size-5" />
+        <Icon icon="lucide:send-horizontal" class="size-5 rtl:-scale-x-100" />
       </button>
     </div>
   </div>

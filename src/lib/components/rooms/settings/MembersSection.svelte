@@ -1,5 +1,6 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
 import type { Message } from "#lib/i18n/translate.js"
@@ -68,8 +69,8 @@ const unban = async (member: AdminMember) => {
 {#snippet identity(member: AdminMember)}
   <Avatar name={member.name} mxc={member.avatarUrl} size="sm" />
   <div class="min-w-0 flex-1">
-    <p class="truncate font-medium text-sm" title={member.name}>{member.name}</p>
-    <p class="truncate text-subtle text-xs" title={member.userId}>{member.userId}</p>
+    <p class="truncate font-medium text-sm" {@attach tooltip(member.name)}>{member.name}</p>
+    <p class="truncate text-subtle text-xs" {@attach tooltip(member.userId)}>{member.userId}</p>
   </div>
 {/snippet}
 
@@ -112,7 +113,7 @@ const unban = async (member: AdminMember) => {
                 type="button"
                 class="btn btn-ghost btn-square btn-xs"
                 aria-label={i18n.t("rooms.members.changeRoleNamed", { name: member.name })}
-                title={i18n.t("menu.user.changeRole")}
+                {@attach tooltip(i18n.t("menu.user.changeRole"))}
                 onclick={() => changeRole(member)}
               >
                 <Icon icon="lucide:shield" class="size-4" />
@@ -123,7 +124,7 @@ const unban = async (member: AdminMember) => {
                 type="button"
                 class="btn btn-ghost btn-square btn-xs text-error"
                 aria-label={i18n.t("rooms.members.kickNamed", { name: member.name })}
-                title={i18n.t("menu.user.kick")}
+                {@attach tooltip(i18n.t("menu.user.kick"))}
                 onclick={() => confirmModeration("kick", view.room, member)}
               >
                 <Icon icon="lucide:user-minus" class="size-4" />
@@ -134,7 +135,7 @@ const unban = async (member: AdminMember) => {
                 type="button"
                 class="btn btn-ghost btn-square btn-xs text-error"
                 aria-label={i18n.t("rooms.members.banNamed", { name: member.name })}
-                title={i18n.t("menu.user.ban")}
+                {@attach tooltip(i18n.t("menu.user.ban"))}
                 onclick={() => confirmModeration("ban", view.room, member)}
               >
                 <Icon icon="lucide:ban" class="size-4" />

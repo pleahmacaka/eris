@@ -1,5 +1,6 @@
 <script lang="ts">
 import { contextMenu } from "#lib/attachments/contextMenu.js"
+import { tooltip } from "#lib/attachments/tooltip.js"
 import Avatar from "#lib/components/ui/Avatar.svelte"
 import PresenceDot from "#lib/components/ui/PresenceDot.svelte"
 import { i18n } from "#lib/i18n/i18n.svelte.js"
@@ -28,7 +29,7 @@ import { profileCardStore } from "#lib/store/profileCard.svelte.js"
               "hover:bg-base-content/5",
               !isOnline(member.presence) && "opacity-50",
             ]}
-            title={member.userId}
+            {@attach tooltip(member.userId)}
             onclick={event => profileCardStore.open(member.userId, event.currentTarget)}
             {@attach contextMenu(() => userSections(member, true))}
           >

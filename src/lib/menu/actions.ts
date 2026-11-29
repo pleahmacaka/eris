@@ -2,6 +2,7 @@ import type { MatrixClient, Room } from "matrix-js-sdk"
 import { mentionInComposer } from "#lib/attachments/composerField.js"
 import type { MessageKey } from "#lib/i18n/catalogs.js"
 import { actionError, errorCode } from "#lib/matrix/errors.js"
+import { isMuted, setMuted } from "#lib/matrix/notifications.js"
 import {
   canChangeLevel,
   canManage,
@@ -70,6 +71,26 @@ const leaveView = async (roomId: string) => {
   }
 }
 
+const exclusiveChannels = (client: MatrixClient, spaceId: string) => {
+  const shared = new Set(
+    client
+      .getRooms()
+      .filter(
+        room =>
+          room.isSpaceRoom() &&
+          room.roomId !== spaceId &&
+          room.getMyMembership() === "join",
+      )
+      .flatMap(room => spaceChildIds(client, room.roomId)),
+  )
+
+  return spaceChildIds(client, spaceId).filter(
+    roomId =>
+      client.getRoom(roomId)?.getMyMembership() === "join" &&
+      !shared.has(roomId),
+  )
+}
+
 const confirmLeave = (target: RoomTarget, kind: LeaveKind) => {
   promptStore.confirming = {
     title:
@@ -82,11 +103,25 @@ const confirmLeave = (target: RoomTarget, kind: LeaveKind) => {
     },
     action: { key: "menu.confirm.leave.action" },
     run: async () => {
-      if (groupCallStore.roomId === target.roomId) {
+      const client = sessionStore.client
+
+      if (!client) {
+        return
+      }
+
+      const rooms =
+        kind === "server"
+          ? [...exclusiveChannels(client, target.roomId), target.roomId]
+          : [target.roomId]
+
+      if (groupCallStore.roomId && rooms.includes(groupCallStore.roomId)) {
         await groupCallStore.leave()
       }
 
-      await sessionStore.client?.leave(target.roomId)
+      for (const roomId of rooms) {
+        await client.leave(roomId)
+      }
+
       await leaveView(target.roomId)
     },
   }
@@ -131,9 +166,13 @@ const roomTargetMenu = (
   const me = client.getUserId() ?? ""
   const room = client.getRoom(target.roomId)
   const ref = { roomId: target.roomId, name: target.name }
+  const muted =
+    target.readIds.length > 0 &&
+    target.readIds.every(roomId => isMuted(client, roomId))
 
   return roomMenu(
     {
+      muted,
       kind: target.kind,
       voice: target.voice,
       joined: target.joined,
@@ -159,6 +198,7 @@ const roomTargetMenu = (
       },
       leave: () => confirmLeave(ref, target.kind),
       copyId: () => copyText(target.roomId),
+      mute: guarded(() => setMuted(client, target.readIds, !muted)),
     },
   )
 }
@@ -220,8 +260,9 @@ export const dmSections = (
   const peer = dmPeerId(client, room.id)
 
   return dmMenu(
-    { unread: room.unread > 0, peer: peer !== null },
+    { unread: room.unread > 0, peer: peer !== null, muted: room.muted },
     {
+      mute: guarded(() => setMuted(client, [room.id], !room.muted)),
       markRead: guarded(() => markRoomsRead(client, [room.id])),
       leave: () => confirmLeave({ roomId: room.id, name: room.name }, "dm"),
       copyUserId: () => copyText(peer ?? ""),
