@@ -1,9 +1,9 @@
 import { alternates, localeUrl } from "#lib/i18n/alternates.js"
 import { LOCALES } from "#lib/i18n/locales.js"
-import { DEMO_PATH } from "#lib/landing/content.js"
+import { PAGES } from "#lib/landing/content.js"
 import type { RequestHandler } from "./$types"
 
-const PATHS = ["", DEMO_PATH]
+const PATHS = ["", ...PAGES.map(page => page.path)]
 
 export const prerender = true
 

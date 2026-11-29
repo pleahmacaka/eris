@@ -4,9 +4,11 @@ import Dropdown from "#lib/components/ui/Dropdown.svelte"
 import { LOCALES, type LocaleInfo } from "#lib/i18n/locales.js"
 import { rememberLocale } from "#lib/i18n/preference.js"
 
-type Props = { current: LocaleInfo; label: string }
+type Props = { current: LocaleInfo; label: string; path?: string }
 
-let { current, label }: Props = $props()
+let { current, label, path = "" }: Props = $props()
+
+const up = $derived("../".repeat(path.split("/").filter(Boolean).length + 1))
 </script>
 
 <Dropdown id="language-menu">
@@ -24,7 +26,7 @@ let { current, label }: Props = $props()
     {#each LOCALES as locale (locale.tag)}
       <li>
         <a
-          href="../{locale.tag}/"
+          href="{up}{locale.tag}/{path}"
           hreflang={locale.tag}
           lang={locale.tag}
           aria-current={locale.tag === current.tag ? "page" : undefined}

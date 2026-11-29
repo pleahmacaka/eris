@@ -20,7 +20,7 @@ let { t }: { t: Copy } = $props()
   <div
     class={[
       "mx-auto grid w-full max-w-6xl flex-1 items-center gap-x-12 gap-y-6",
-      "px-6 pt-24 pb-24 lg:grid-cols-2",
+      "px-6 pt-36 pb-24 md:pt-24 lg:grid-cols-2",
     ]}
   >
     <AsciiArt

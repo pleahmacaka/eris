@@ -8,6 +8,7 @@ import Header from "#lib/components/landing/Header.svelte"
 import Hero from "#lib/components/landing/Hero.svelte"
 import Network from "#lib/components/landing/Network.svelte"
 import Showcase from "#lib/components/landing/Showcase.svelte"
+import SkipLink from "#lib/components/landing/SkipLink.svelte"
 import Themes from "#lib/components/landing/Themes.svelte"
 import Head from "#lib/components/seo/Head.svelte"
 import ThemePreviewBar from "#lib/components/theme/ThemePreviewBar.svelte"
@@ -20,15 +21,7 @@ const t = $derived(data.copy)
 
 <Head meta={t.meta} seo={data.seo} />
 
-<a
-  class={[
-    "btn btn-primary btn-sm sr-only",
-    "focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50",
-  ]}
-  href="#content"
->
-  {t.nav.skip}
-</a>
+<SkipLink label={t.nav.skip} />
 
 <Header locale={data.locale} t={t.nav} />
 
@@ -37,7 +30,7 @@ const t = $derived(data.copy)
   <Showcase t={t.showcase} />
   <Themes t={t.themes} />
   <Download {t} />
-  <Network t={t.network} />
+  <Network t={t.network} about={t.nav.about} />
   <Cta {t} />
 </main>
 

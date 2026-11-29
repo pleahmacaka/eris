@@ -1,11 +1,12 @@
 <script lang="ts">
 import Icon from "@iconify/svelte"
 import Logo from "#lib/components/brand/Logo.svelte"
+import { MATRIX_PATH } from "#lib/landing/content.js"
 import { NETWORK_ICONS } from "#lib/landing/icons.js"
 import type { Copy } from "#lib/server/copy.js"
 import Section from "./Section.svelte"
 
-let { t }: { t: Copy["network"] } = $props()
+let { t, about }: { t: Copy["network"]; about: string } = $props()
 
 const NODE = [
   "flex w-20 flex-col items-center gap-3 text-center text-xs",
@@ -69,4 +70,9 @@ const LINK = "mt-8 h-0.25 min-w-2 flex-1 bg-base-content/20"
       {/each}
     </ul>
   </div>
+
+  <a class="btn btn-ghost btn-sm mt-3 w-fit" href={MATRIX_PATH}>
+    {about}
+    <Icon icon="lucide:arrow-right" class="size-4 rtl:-scale-x-100" />
+  </a>
 </Section>

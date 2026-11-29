@@ -6,7 +6,13 @@ import {
   themeName,
 } from "#lib/brand/themeFamilies.js"
 import type { LocaleTag } from "#lib/i18n/locales.js"
-import { INSTALLERS, NETWORK_IDS, SCREEN_IDS } from "#lib/landing/content.js"
+import {
+  ABOUT_IDS,
+  INSTALLERS,
+  NETWORK_IDS,
+  SCREEN_IDS,
+  START_IDS,
+} from "#lib/landing/content.js"
 import type { Catalog } from "./i18n/catalogs"
 import { createTranslator } from "./i18n/translate"
 import { buildMockCopy } from "./mock"
@@ -25,10 +31,14 @@ export const buildCopy = (locale: LocaleTag, catalog: Catalog) => {
       skip: t("nav.skip"),
       language: t("nav.language"),
       source: t("nav.source"),
+      main: t("nav.main"),
       preview: t("nav.preview"),
       themes: t("nav.themes"),
       download: t("nav.download"),
       matrix: t("nav.matrix"),
+      about: t("nav.about"),
+      demo: t("nav.demo"),
+      home: t("demo.home"),
     },
 
     hero: {
@@ -117,6 +127,10 @@ export const buildCopy = (locale: LocaleTag, catalog: Catalog) => {
     },
 
     download: {
+      meta: {
+        title: t("download.title"),
+        description: t("download.body"),
+      },
       title: t("download.title"),
       body: t("download.body"),
     },
@@ -130,6 +144,40 @@ export const buildCopy = (locale: LocaleTag, catalog: Catalog) => {
         title: t(`matrix.${id}.title`),
         body: t(`matrix.${id}.body`),
       })),
+    },
+
+    about: {
+      meta: {
+        title: t("about.meta.title"),
+        description: t("about.meta.description"),
+      },
+      title: t("about.title"),
+      lead: t("about.lead"),
+      room: t("about.diagram.room"),
+      how: {
+        title: t("about.how.title"),
+        body: t("about.how.body"),
+        items: ABOUT_IDS.map(id => ({
+          id,
+          title: t(`about.how.${id}.title`),
+          body: t(`about.how.${id}.body`),
+        })),
+      },
+      org: {
+        title: t("about.org.title"),
+        body: t("about.org.body"),
+        note: t("about.org.note"),
+        visit: t("about.org.visit"),
+      },
+      start: {
+        title: t("about.start.title"),
+        download: t("about.start.download"),
+        steps: START_IDS.map(id => ({
+          id,
+          title: t(`about.start.${id}.title`),
+          body: t(`about.start.${id}.body`),
+        })),
+      },
     },
 
     cta: {

@@ -5,16 +5,20 @@ import AsciiArt from "#lib/components/brand/AsciiArt.svelte"
 import Wordmark from "#lib/components/brand/Wordmark.svelte"
 import { LOCALES, type LocaleInfo } from "#lib/i18n/locales.js"
 import { rememberLocale } from "#lib/i18n/preference.js"
-import { REPO } from "#lib/landing/content.js"
+import { pageLinks, REPO } from "#lib/landing/content.js"
 import type { Copy } from "#lib/server/copy.js"
 
-let { locale, t }: { locale: LocaleInfo; t: Copy } = $props()
+type Props = { locale: LocaleInfo; t: Copy; path?: string }
+
+let { locale, t, path = "" }: Props = $props()
+
+const home = $derived(path === "" ? "" : "../")
 
 const sections = $derived([
-  { href: "#preview", label: t.nav.preview },
-  { href: "#themes", label: t.nav.themes },
-  { href: "#download", label: t.nav.download },
-  { href: "#matrix", label: t.nav.matrix },
+  { href: `${home}#preview`, label: t.nav.preview },
+  { href: `${home}#themes`, label: t.nav.themes },
+  { href: `${home}#matrix`, label: t.nav.matrix },
+  ...pageLinks(t.nav, path),
 ])
 </script>
 
@@ -63,7 +67,7 @@ const sections = $derived([
                   ? "font-medium"
                   : "text-base-content/70",
               ]}
-              href="../{item.tag}/"
+              href="../{home}{item.tag}/{path}"
               hreflang={item.tag}
               lang={item.tag}
               aria-current={item.tag === locale.tag ? "page" : undefined}
