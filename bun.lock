@@ -10,7 +10,7 @@
     },
     "apps/atrix": {
       "name": "@atrix/app",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "dependencies": {
         "@atrix/ai": "workspace:*",
         "@atrix/core": "workspace:*",
