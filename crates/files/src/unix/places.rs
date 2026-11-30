@@ -76,7 +76,9 @@ fn shown(mount: &Path) -> bool {
 }
 
 fn list_drives() -> Vec<Drive> {
-    let disks = Disks::new_with_refreshed_list();
+    let Ok(disks) = Disks::new_with_refreshed_list() else {
+        return Vec::new();
+    };
 
     let mut drives: Vec<Drive> = disks
         .list()
