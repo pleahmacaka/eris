@@ -1,6 +1,9 @@
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::{AppHandle, Manager, Runtime, WindowEvent};
 
+mod engine;
+mod frame;
+mod input;
 mod pty;
 mod serial;
 mod shells;
@@ -29,6 +32,13 @@ pub fn init<R: Runtime>(route: &str) -> TauriPlugin<R> {
             pty::kill,
             pty::attach,
             pty::detach,
+            pty::input,
+            pty::pointer,
+            pty::scroll,
+            pty::focus,
+            pty::show,
+            pty::theme,
+            pty::copy,
             shells::shells,
             serial::serial_ports,
             windows::take_intent,

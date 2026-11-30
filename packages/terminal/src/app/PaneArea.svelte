@@ -32,7 +32,6 @@ const DROPS: Record<Side | "center", { icon: string; label: () => string }> = {
   center: { icon: "lucide:arrow-left-right", label: m.terminal_drop_center },
 }
 
-const ESC = "\u001b"
 
 let area = $state<HTMLElement>()
 
@@ -107,26 +106,8 @@ $effect(() =>
   }),
 )
 
-// terminal replies (cursor and device reports, focus and mouse events) also arrive through onData
-const isReply = (data: string) => {
-  if (data.startsWith(`${ESC}]`)) {
-    return true
-  }
-
-  if (!data.startsWith(`${ESC}[`)) {
-    return false
-  }
-
-  const body = [...data.slice(2, -1)]
-
-  return (
-    "RcnIOmM".includes(data.at(-1) ?? "") &&
-    body.every(c => "0123456789;?<>".includes(c))
-  )
-}
-
 const share = (tab: Tab, from: number, data: string) => {
-  if (!tab.sync || isReply(data)) {
+  if (!tab.sync) {
     return
   }
 

@@ -33,8 +33,6 @@ const STACK = ["JetBrains Mono Variable", ...FALLBACKS.map(f => f.family)]
   .map(family => `"${family}"`)
   .join(", ")
 
-let engine: Promise<void> | null = null
-
 let fallbacks: Promise<unknown> | null = null
 
 const aliases = new Map<string, Promise<string | null>>()
@@ -60,7 +58,6 @@ const sources = (family: string, weight: number) => {
   return [...local, ...bundled].join(", ")
 }
 
-// ghostty-web takes no font weight, so each weight gets its own family whose bold face sits at 700 or above
 const alias = async (family: string, weight: number) => {
   const name = `terminal-${family}-${weight}`.replaceAll(/[^a-z0-9-]/gi, "-")
   const bold = Math.max(BOLD, weight)
@@ -102,12 +99,4 @@ export const loadFont = async (font: string, weight: number) => {
   await document.fonts.load(`1rem ${stack}`).catch(() => [])
 
   return stack
-}
-
-export const prepare = (font: string, weight: number) => {
-  engine ??= import("ghostty-web").then(ghostty => ghostty.init())
-
-  return Promise.all([engine, loadFont(font, weight)]).then(
-    ([, stack]) => stack,
-  )
 }

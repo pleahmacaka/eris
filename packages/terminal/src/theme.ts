@@ -1,6 +1,34 @@
-import type { ITheme } from "ghostty-web"
+import type { Theme } from "./pty"
 
-type Palette = Record<keyof ITheme, string>
+const ANSI = [
+  "black",
+  "red",
+  "green",
+  "yellow",
+  "blue",
+  "magenta",
+  "cyan",
+  "white",
+  "brightBlack",
+  "brightRed",
+  "brightGreen",
+  "brightYellow",
+  "brightBlue",
+  "brightMagenta",
+  "brightCyan",
+  "brightWhite",
+] as const
+
+type Palette = Record<
+  | (typeof ANSI)[number]
+  | "foreground"
+  | "background"
+  | "cursor"
+  | "cursorAccent"
+  | "selectionBackground"
+  | "selectionForeground",
+  string
+>
 
 type Hues = Record<
   "red" | "green" | "yellow" | "blue" | "magenta" | "cyan",
@@ -56,11 +84,24 @@ const css = (dark: boolean): Palette => {
   }
 }
 
+const paintAll = <K extends string>(
+  colors: Record<K, string>,
+  paint: (color: string) => string,
+) => {
+  const painted = { ...colors }
+
+  for (const key in painted) {
+    painted[key] = paint(painted[key])
+  }
+
+  return painted
+}
+
 const hex = (channel: number) => channel.toString(16).padStart(2, "0")
 
 export const THEME_ATTRIBUTES = ["data-theme", "data-effect", "style"]
 
-export const terminalTheme = (): ITheme => {
+export const terminalTheme = (): Palette => {
   const dark = document.documentElement.dataset.theme !== "atrix-light"
   const probe = document.createElement("span")
   const canvas = document.createElement("canvas")
@@ -87,11 +128,20 @@ export const terminalTheme = (): ITheme => {
     return `#${hex(red)}${hex(green)}${hex(blue)}`
   }
 
-  const theme = Object.fromEntries(
-    Object.entries(css(dark)).map(([key, color]) => [key, resolve(color)]),
-  )
+  const theme = paintAll(css(dark), resolve)
 
   probe.remove()
 
   return theme
 }
+
+const number = (color: string) => Number.parseInt(color.slice(1), 16)
+
+export const enginePalette = (theme: Palette): Theme => ({
+  foreground: number(theme.foreground),
+  background: number(theme.background),
+  cursor: number(theme.cursor),
+  selectionForeground: number(theme.selectionForeground),
+  selectionBackground: number(theme.selectionBackground),
+  ansi: ANSI.map(name => number(theme[name])),
+})

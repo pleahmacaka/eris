@@ -4,11 +4,12 @@ version = "0.1.0"
 publish = false
 description = "Pseudo console sessions for Atrix family apps"
 edition = "2021"
-rust-version = "1.92"
+rust-version = "1.96"
 links = "tauri-plugin-atrix-terminal"
 
 [dependencies]
 atrix-window-kit = { version = "0.1.0", path = "../window-kit" }
+ghostty-vt = { version = "0.9.0", default-features = false }
 portable-pty = "0.9.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"

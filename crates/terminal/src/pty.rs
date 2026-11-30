@@ -1,90 +1,24 @@
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::mpsc::{self, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::mpsc::{self, Sender};
+use std::sync::Mutex;
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use portable_pty::{native_pty_system, ChildKiller, CommandBuilder, MasterPty, PtySize};
 use serde::Deserialize;
-use tauri::ipc::{Channel, InvokeResponseBody, Response};
+use tauri::ipc::Channel;
 use tauri::{Manager, Runtime, State, Window};
 
+use crate::engine::{self, Cell, Command, Theme};
+use crate::frame::Frame;
+use crate::input::{KeyInput, Pointer};
 use crate::{serial, shells};
 
 const READ_CHUNK: usize = 64 * 1024;
-const BATCH_LIMIT: usize = 1024 * 1024;
-const FRAME: Duration = Duration::from_millis(12);
-const REPLAY_LIMIT: usize = 1024 * 1024;
-
-#[derive(Default)]
-struct Sink {
-    output: Option<Channel<InvokeResponseBody>>,
-    exit: Option<Channel<u32>>,
-    buffer: VecDeque<u8>,
-    shown: usize,
-}
-
-impl Sink {
-    fn push(&mut self, batch: Vec<u8>) {
-        self.buffer.extend(&batch);
-
-        if let Some(output) = &self.output {
-            let _ = output.send(InvokeResponseBody::Raw(batch));
-            self.shown = self.buffer.len();
-        }
-
-        self.trim();
-    }
-
-    fn trim(&mut self) {
-        if self.buffer.len() <= REPLAY_LIMIT {
-            return;
-        }
-
-        let excess = self.buffer.len() - REPLAY_LIMIT;
-        let line = self
-            .buffer
-            .iter()
-            .skip(excess)
-            .position(|byte| *byte == b'\n')
-            .map_or(0, |at| at + 1);
-        let cut = excess + line;
-
-        self.buffer.drain(..cut);
-        self.shown = self.shown.saturating_sub(cut);
-    }
-
-    fn attach(&mut self, output: Channel<InvokeResponseBody>, exit: Channel<u32>) -> Vec<u8> {
-        // ConPTY asks for the cursor position at startup, so unseen output must reach a live screen
-        let unseen: Vec<u8> = self.buffer.range(self.shown..).copied().collect();
-
-        if !unseen.is_empty() {
-            let _ = output.send(InvokeResponseBody::Raw(unseen));
-        }
-
-        let history = self.buffer.range(..self.shown).copied().collect();
-
-        self.shown = self.buffer.len();
-        self.output = Some(output);
-        self.exit = Some(exit);
-
-        history
-    }
-
-    fn detach(&mut self, channel: u32) {
-        if self
-            .output
-            .as_ref()
-            .is_some_and(|output| output.id() == channel)
-        {
-            self.output = None;
-            self.exit = None;
-        }
-    }
-}
+const REPLY: Duration = Duration::from_secs(1);
 
 enum Device {
     Pty {
@@ -98,7 +32,7 @@ struct Session {
     window: String,
     device: Device,
     input: Sender<Vec<u8>>,
-    sink: Arc<Mutex<Sink>>,
+    engine: Sender<Command>,
 }
 
 #[derive(Default)]
@@ -110,6 +44,28 @@ pub struct Sessions {
 impl Sessions {
     fn take(&self, id: u32) -> Option<Session> {
         self.open.lock().unwrap().remove(&id)
+    }
+
+    fn engine(&self, id: u32) -> Option<Sender<Command>> {
+        self.open
+            .lock()
+            .unwrap()
+            .get(&id)
+            .map(|session| session.engine.clone())
+    }
+
+    fn send(&self, id: u32, command: Command) {
+        if let Some(engine) = self.engine(id) {
+            let _ = engine.send(command);
+        }
+    }
+
+    fn ask<T>(&self, id: u32, command: impl FnOnce(Sender<T>) -> Command) -> Option<T> {
+        let engine = self.engine(id)?;
+        let (reply, answer) = mpsc::channel();
+
+        engine.send(command(reply)).ok()?;
+        answer.recv_timeout(REPLY).ok()
     }
 
     pub fn hand_over(&self, ids: &[u32], label: &str) {
@@ -177,34 +133,18 @@ fn feed(mut writer: Box<dyn Write + Send>) -> Sender<Vec<u8>> {
     input
 }
 
-fn pump(mut reader: Box<dyn Read + Send>, sink: Arc<Mutex<Sink>>) -> JoinHandle<()> {
-    let (chunks, queue) = mpsc::channel::<Vec<u8>>();
-
+fn pump(mut reader: Box<dyn Read + Send>, engine: Sender<Command>) -> JoinHandle<()> {
     thread::spawn(move || {
         let mut buffer = vec![0; READ_CHUNK];
 
         while let Ok(read) = reader.read(&mut buffer) {
-            if read == 0 || chunks.send(buffer[..read].to_vec()).is_err() {
+            if read == 0
+                || engine
+                    .send(Command::Output(buffer[..read].to_vec()))
+                    .is_err()
+            {
                 break;
             }
-        }
-    });
-
-    thread::spawn(move || {
-        let mut sent = Instant::now() - FRAME;
-
-        while let Ok(mut batch) = queue.recv() {
-            let deadline = sent + FRAME;
-
-            while batch.len() < BATCH_LIMIT {
-                match queue.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
-                    Ok(more) => batch.extend_from_slice(&more),
-                    Err(RecvTimeoutError::Timeout | RecvTimeoutError::Disconnected) => break,
-                }
-            }
-
-            sink.lock().unwrap().push(batch);
-            sent = Instant::now();
         }
     })
 }
@@ -226,20 +166,21 @@ pub fn spawn<R: Runtime>(
     if let Some(port) = serial::parse(&spawn.shell) {
         let opened = serial::open(port)?;
         let open = opened.guard.flag();
-        let (id, sink, pumping) = register(
+        let (id, engine, pumping) = register(
             &window,
             &sessions,
             Device::Serial(opened.guard),
             opened.reader,
             opened.writer,
-        );
+            (spawn.cols, spawn.rows),
+        )?;
         let app = window.app_handle().clone();
 
         thread::spawn(move || {
             let _ = pumping.join();
             let code = if open.load(Ordering::Relaxed) { 1 } else { 0 };
 
-            finish(&app, id, &sink, code);
+            finish(&app, id, &engine, code);
         });
 
         return Ok(id);
@@ -273,7 +214,7 @@ pub fn spawn<R: Runtime>(
     let reader = pair.master.try_clone_reader().map_err(|e| e.to_string())?;
     let writer = pair.master.take_writer().map_err(|e| e.to_string())?;
     let killer = child.clone_killer();
-    let (id, sink, pumping) = register(
+    let (id, engine, pumping) = register(
         &window,
         &sessions,
         Device::Pty {
@@ -282,7 +223,8 @@ pub fn spawn<R: Runtime>(
         },
         reader,
         writer,
-    );
+        (spawn.cols, spawn.rows),
+    )?;
     let app = window.app_handle().clone();
 
     thread::spawn(move || {
@@ -293,7 +235,7 @@ pub fn spawn<R: Runtime>(
 
         let _ = pumping.join();
 
-        finish(&app, id, &sink, code);
+        finish(&app, id, &engine, code);
     });
 
     Ok(id)
@@ -305,29 +247,29 @@ fn register<R: Runtime>(
     device: Device,
     reader: Box<dyn Read + Send>,
     writer: Box<dyn Write + Send>,
-) -> (u32, Arc<Mutex<Sink>>, JoinHandle<()>) {
+    (cols, rows): (u16, u16),
+) -> Result<(u32, Sender<Command>, JoinHandle<()>), String> {
     let id = sessions.next.fetch_add(1, Ordering::Relaxed);
-    let sink = Arc::new(Mutex::new(Sink::default()));
+    let input = feed(writer);
+    let engine = engine::spawn(cols, rows, input.clone())?;
 
     sessions.open.lock().unwrap().insert(
         id,
         Session {
             window: window.label().to_string(),
             device,
-            input: feed(writer),
-            sink: sink.clone(),
+            input,
+            engine: engine.clone(),
         },
     );
 
-    (id, sink.clone(), pump(reader, sink))
+    Ok((id, engine.clone(), pump(reader, engine)))
 }
 
-fn finish<R: Runtime>(app: &tauri::AppHandle<R>, id: u32, sink: &Mutex<Sink>, code: u32) {
+fn finish<R: Runtime>(app: &tauri::AppHandle<R>, id: u32, engine: &Sender<Command>, code: u32) {
     drop(app.state::<Sessions>().take(id));
 
-    if let Some(exit) = &sink.lock().unwrap().exit {
-        let _ = exit.send(code);
-    }
+    let _ = engine.send(Command::Exit(code));
 }
 
 #[tauri::command]
@@ -335,24 +277,27 @@ pub fn attach<R: Runtime>(
     window: Window<R>,
     sessions: State<'_, Sessions>,
     id: u32,
-    output: Channel<InvokeResponseBody>,
+    frames: Channel<Frame>,
     exit: Channel<u32>,
-) -> Result<Response, String> {
+    shown: bool,
+) -> Result<(), String> {
     let mut open = sessions.open.lock().unwrap();
     let session = open.get_mut(&id).ok_or("session ended")?;
 
     session.window = window.label().to_string();
-
-    let history = session.sink.lock().unwrap().attach(output, exit);
-
-    Ok(Response::new(history))
+    session
+        .engine
+        .send(Command::Attach {
+            frames,
+            exit,
+            shown,
+        })
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub fn detach(sessions: State<'_, Sessions>, id: u32, channel: u32) {
-    if let Some(session) = sessions.open.lock().unwrap().get(&id) {
-        session.sink.lock().unwrap().detach(channel);
-    }
+    sessions.send(id, Command::Detach(channel));
 }
 
 #[tauri::command]
@@ -362,15 +307,83 @@ pub fn write(sessions: State<'_, Sessions>, id: u32, data: String) {
     }
 }
 
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Input {
+    Key(KeyInput),
+    Text { text: String },
+    Paste { text: String },
+}
+
+#[tauri::command(async)]
+pub fn input(sessions: State<'_, Sessions>, id: u32, input: Input) -> String {
+    let bytes = sessions
+        .ask(id, |reply| match input {
+            Input::Key(key) => Command::Key(key, reply),
+            Input::Text { text } => Command::Text(text, reply),
+            Input::Paste { text } => Command::Paste(text, reply),
+        })
+        .unwrap_or_default();
+
+    String::from_utf8_lossy(&bytes).into_owned()
+}
+
 #[tauri::command]
-pub fn resize(sessions: State<'_, Sessions>, id: u32, cols: u16, rows: u16) {
-    if let Some(Session {
-        device: Device::Pty { master, .. },
-        ..
-    }) = sessions.open.lock().unwrap().get(&id)
-    {
+pub fn resize(
+    sessions: State<'_, Sessions>,
+    id: u32,
+    cols: u16,
+    rows: u16,
+    cell_width: f64,
+    cell_height: f64,
+) {
+    let open = sessions.open.lock().unwrap();
+    let Some(session) = open.get(&id) else {
+        return;
+    };
+
+    if let Device::Pty { master, .. } = &session.device {
         let _ = master.resize(size(cols, rows));
     }
+
+    let _ = session.engine.send(Command::Resize {
+        cols,
+        rows,
+        cell: Cell {
+            width: cell_width.max(1.0),
+            height: cell_height.max(1.0),
+        },
+    });
+}
+
+#[tauri::command]
+pub fn pointer(sessions: State<'_, Sessions>, id: u32, pointer: Pointer) {
+    sessions.send(id, Command::Pointer(pointer));
+}
+
+#[tauri::command]
+pub fn scroll(sessions: State<'_, Sessions>, id: u32, lines: isize) {
+    sessions.send(id, Command::Scroll(lines));
+}
+
+#[tauri::command]
+pub fn focus(sessions: State<'_, Sessions>, id: u32, focused: bool) {
+    sessions.send(id, Command::Focus(focused));
+}
+
+#[tauri::command]
+pub fn show(sessions: State<'_, Sessions>, id: u32, shown: bool) {
+    sessions.send(id, Command::Shown(shown));
+}
+
+#[tauri::command]
+pub fn theme(sessions: State<'_, Sessions>, id: u32, theme: Theme) {
+    sessions.send(id, Command::Theme(theme));
+}
+
+#[tauri::command(async)]
+pub fn copy(sessions: State<'_, Sessions>, id: u32) -> String {
+    sessions.ask(id, Command::Copy).unwrap_or_default()
 }
 
 #[tauri::command]

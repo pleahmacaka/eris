@@ -307,6 +307,18 @@
           "markdownDescription": "Denies the attach command without any pre-configured scope."
         },
         {
+          "description": "Enables the copy command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-copy",
+          "markdownDescription": "Enables the copy command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the copy command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-copy",
+          "markdownDescription": "Denies the copy command without any pre-configured scope."
+        },
+        {
           "description": "Enables the detach command without any pre-configured scope.",
           "type": "string",
           "const": "allow-detach",
@@ -329,6 +341,30 @@
           "type": "string",
           "const": "deny-drag-hover",
           "markdownDescription": "Denies the drag_hover command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the focus command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-focus",
+          "markdownDescription": "Enables the focus command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the focus command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-focus",
+          "markdownDescription": "Denies the focus command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the input command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-input",
+          "markdownDescription": "Enables the input command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the input command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-input",
+          "markdownDescription": "Denies the input command without any pre-configured scope."
         },
         {
           "description": "Enables the kill command without any pre-configured scope.",
@@ -355,6 +391,18 @@
           "markdownDescription": "Denies the new_window command without any pre-configured scope."
         },
         {
+          "description": "Enables the pointer command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-pointer",
+          "markdownDescription": "Enables the pointer command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the pointer command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-pointer",
+          "markdownDescription": "Denies the pointer command without any pre-configured scope."
+        },
+        {
           "description": "Enables the register_host command without any pre-configured scope.",
           "type": "string",
           "const": "allow-register-host",
@@ -379,6 +427,18 @@
           "markdownDescription": "Denies the resize command without any pre-configured scope."
         },
         {
+          "description": "Enables the scroll command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-scroll",
+          "markdownDescription": "Enables the scroll command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the scroll command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-scroll",
+          "markdownDescription": "Denies the scroll command without any pre-configured scope."
+        },
+        {
           "description": "Enables the serial_ports command without any pre-configured scope.",
           "type": "string",
           "const": "allow-serial-ports",
@@ -401,6 +461,18 @@
           "type": "string",
           "const": "deny-shells",
           "markdownDescription": "Denies the shells command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the show command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-show",
+          "markdownDescription": "Enables the show command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the show command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-show",
+          "markdownDescription": "Denies the show command without any pre-configured scope."
         },
         {
           "description": "Enables the spawn command without any pre-configured scope.",
@@ -439,6 +511,18 @@
           "markdownDescription": "Denies the tear_off command without any pre-configured scope."
         },
         {
+          "description": "Enables the theme command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-theme",
+          "markdownDescription": "Enables the theme command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the theme command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-theme",
+          "markdownDescription": "Denies the theme command without any pre-configured scope."
+        },
+        {
           "description": "Enables the write command without any pre-configured scope.",
           "type": "string",
           "const": "allow-write",
@@ -451,10 +535,10 @@
           "markdownDescription": "Denies the write command without any pre-configured scope."
         },
         {
-          "description": "Run shells and serial ports in terminal sessions and move their tabs between windows.\n#### This default permission set includes:\n\n- `allow-spawn`\n- `allow-write`\n- `allow-resize`\n- `allow-kill`\n- `allow-attach`\n- `allow-detach`\n- `allow-shells`\n- `allow-serial-ports`\n- `allow-take-intent`\n- `allow-new-window`\n- `allow-register-host`\n- `allow-tear-off`\n- `allow-drag-hover`",
+          "description": "Run shells and serial ports in terminal sessions and move their tabs between windows.\n#### This default permission set includes:\n\n- `allow-spawn`\n- `allow-write`\n- `allow-resize`\n- `allow-kill`\n- `allow-attach`\n- `allow-detach`\n- `allow-input`\n- `allow-pointer`\n- `allow-scroll`\n- `allow-focus`\n- `allow-show`\n- `allow-theme`\n- `allow-copy`\n- `allow-shells`\n- `allow-serial-ports`\n- `allow-take-intent`\n- `allow-new-window`\n- `allow-register-host`\n- `allow-tear-off`\n- `allow-drag-hover`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Run shells and serial ports in terminal sessions and move their tabs between windows.\n#### This default permission set includes:\n\n- `allow-spawn`\n- `allow-write`\n- `allow-resize`\n- `allow-kill`\n- `allow-attach`\n- `allow-detach`\n- `allow-shells`\n- `allow-serial-ports`\n- `allow-take-intent`\n- `allow-new-window`\n- `allow-register-host`\n- `allow-tear-off`\n- `allow-drag-hover`"
+          "markdownDescription": "Run shells and serial ports in terminal sessions and move their tabs between windows.\n#### This default permission set includes:\n\n- `allow-spawn`\n- `allow-write`\n- `allow-resize`\n- `allow-kill`\n- `allow-attach`\n- `allow-detach`\n- `allow-input`\n- `allow-pointer`\n- `allow-scroll`\n- `allow-focus`\n- `allow-show`\n- `allow-theme`\n- `allow-copy`\n- `allow-shells`\n- `allow-serial-ports`\n- `allow-take-intent`\n- `allow-new-window`\n- `allow-register-host`\n- `allow-tear-off`\n- `allow-drag-hover`"
         }
       ]
     }

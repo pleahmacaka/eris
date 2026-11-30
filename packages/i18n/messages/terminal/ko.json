@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "terminal_input": "터미널 입력",
   "terminal_tabs": "탭",
   "terminal_tab_new": "새 탭",
   "terminal_new": "새 터미널",

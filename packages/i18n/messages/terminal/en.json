@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "terminal_input": "Terminal input",
   "terminal_tabs": "Tabs",
   "terminal_tab_new": "New tab",
   "terminal_new": "New terminal",
