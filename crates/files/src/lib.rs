@@ -145,6 +145,7 @@ pub fn init(host: Host) -> TauriPlugin<Wry> {
             privacy::screen_sharing,
             #[cfg(desktop)]
             actions::open_item,
+            #[cfg(desktop)]
             actions::open_in_explorer,
             #[cfg(desktop)]
             actions::open_with,

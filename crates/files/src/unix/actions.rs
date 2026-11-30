@@ -1,5 +1,18 @@
 use crate::error::{Error, Result};
 
+pub fn foreign(_location: &str) -> bool {
+    false
+}
+
+pub fn system_explorer(_location: &str) -> Result<()> {
+    Err(Error::Unsupported)
+}
+
+#[tauri::command]
+pub fn open_in_explorer(_location: String) -> Result<()> {
+    Err(Error::Unsupported)
+}
+
 pub fn execute(_owner: isize, path: &str) -> Result<()> {
     open::that_detached(path).map_err(|error| Error::Os(error.to_string()))
 }

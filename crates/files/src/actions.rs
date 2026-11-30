@@ -121,7 +121,6 @@ pub fn foreign(location: &str) -> bool {
     })
 }
 
-#[cfg(windows)]
 pub fn system_explorer(location: &str) -> Result<()> {
     let target = if location.starts_with("::") {
         format!("shell:{location}")
@@ -134,11 +133,6 @@ pub fn system_explorer(location: &str) -> Result<()> {
         .spawn()?;
 
     Ok(())
-}
-
-#[cfg(not(windows))]
-pub fn system_explorer(_location: &str) -> Result<()> {
-    Err(crate::error::Error::Unsupported)
 }
 
 #[tauri::command]
