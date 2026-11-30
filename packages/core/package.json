@@ -10,10 +10,10 @@
   },
   "dependencies": {
     "@atrix/i18n": "workspace:*",
-    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-log": "^2.10.2",
-    "@tauri-apps/plugin-opener": "~2",
-    "svelte": "^5.57.2",
+    "@tauri-apps/plugin-opener": "~2.7.3",
+    "svelte": "^5.59.2",
     "zod": "^4.6.7"
   }
 }

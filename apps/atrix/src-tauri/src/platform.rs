@@ -12,7 +12,7 @@ pub fn tree(command: Command) -> CommandWrap {
     #[cfg(windows)]
     command
         .wrap(process_wrap::std::CreationFlags(
-            windows::Win32::System::Threading::CREATE_NO_WINDOW,
+            windows::Win32::System::Threading::CREATE_NO_WINDOW.0,
         ))
         .wrap(process_wrap::std::JobObject);
 

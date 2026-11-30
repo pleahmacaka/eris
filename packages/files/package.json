@@ -17,14 +17,14 @@
     "@atrix/viewer": "workspace:*",
     "@e965/xlsx": "^0.20.3",
     "@iconify/svelte": "^5.2.4",
-    "@rhwp/core": "^0.8.7",
-    "@tauri-apps/api": "^2.12.4",
+    "@rhwp/core": "^0.9.1",
+    "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
     "@tauri-apps/plugin-dialog": "^2.8.4",
     "docx-preview": "^0.4.1",
-    "effect": "^4.0.3",
+    "effect": "^4.1.7",
     "es-toolkit": "^1.53.2",
     "jszip": "^3.10.2",
-    "svelte": "^5.57.2"
+    "svelte": "^5.59.2"
   }
 }

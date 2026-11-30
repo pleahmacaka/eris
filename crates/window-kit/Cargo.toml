@@ -3,11 +3,11 @@ name = "atrix-window-kit"
 version = "0.1.0"
 description = "Child window helpers shared by Atrix family plugins"
 edition = "2021"
-rust-version = "1.91"
+rust-version = "1.92"
 publish = false
 
 [dependencies]
-tauri = "2.12"
+tauri = "2.12.7"
 tauri-plugin-opener = "2.7"
 
 [target."cfg(windows)".dependencies]

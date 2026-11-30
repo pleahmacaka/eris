@@ -16,7 +16,11 @@ pub fn archive(file: File) -> Option<Summary> {
             continue;
         };
 
-        let Some(name) = entry.name().strip_suffix(".npy").map(str::to_string) else {
+        let Some(name) = entry
+            .name()
+            .ok()
+            .and_then(|name| name.strip_suffix(".npy").map(str::to_string))
+        else {
             continue;
         };
 

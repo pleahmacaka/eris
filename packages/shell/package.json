@@ -16,15 +16,15 @@
     "@atrix/terminal": "workspace:*",
     "@atrix/ui": "workspace:*",
     "@iconify/svelte": "^5.2.4",
-    "@tauri-apps/api": "^2.12.4",
-    "@tauri-apps/plugin-http": "~2",
+    "@tauri-apps/api": "~2.12.5",
+    "@tauri-apps/plugin-http": "~2.9.0",
     "@tauri-apps/plugin-notification": "^2.8.1",
-    "@tauri-apps/plugin-process": "^2",
+    "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-store": "^2.5.1",
     "axios": "^1.21.1",
     "es-hangul": "^2.4.0",
     "es-toolkit": "^1.53.2",
-    "svelte": "^5.57.2",
+    "svelte": "^5.59.2",
     "zod": "^4.6.7"
   }
 }

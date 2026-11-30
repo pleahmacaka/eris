@@ -13,12 +13,12 @@
     "@atrix/i18n": "workspace:*",
     "@atrix/ui": "workspace:*",
     "@iconify/svelte": "^5.2.4",
-    "@mujoco/mujoco": "^3.15.0",
+    "@mujoco/mujoco": "^4.0.1",
     "@threlte/core": "^8.7.0",
     "@threlte/extras": "^9.23.1",
     "axios": "^1.21.1",
     "occt-import-js": "^0.0.23",
-    "svelte": "^5.57.2",
+    "svelte": "^5.59.2",
     "three": "^0.187.0"
   },
   "devDependencies": {

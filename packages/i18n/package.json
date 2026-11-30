@@ -6,6 +6,6 @@
     "./*": "./paraglide/*"
   },
   "devDependencies": {
-    "@inlang/plugin-message-format": "^4.6.0"
+    "@inlang/plugin-message-format": "^4.6.2"
   }
 }

@@ -7,7 +7,7 @@ authors = ["ArixLab"]
 license = ""
 repository = ""
 edition = "2024"
-rust-version = "1.91"
+rust-version = "1.92"
 
 
 [lib]
@@ -15,38 +15,38 @@ name = "atrix_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.7.4", features = [] }
+tauri-build = { version = "2.7.6", features = [] }
 
 [dependencies]
 serde_json = { workspace = true }
 serde = { workspace = true }
-tauri = { version = "2.12.5", features = ["protocol-asset", "tray-icon"] }
+tauri = { version = "2.12.7", features = ["protocol-asset", "tray-icon"] }
 which = "8.0.6"
 tauri-plugin-opener = "2"
 tauri-plugin-http = "2"
 tauri-plugin-oauth = "2.1.0"
-toml = "1.2.1"
-sha2 = "0.11.1"
+toml = "1.2.3"
+sha2 = "0.11.2"
 tiny_http = "0.12.0"
 tauri-plugin-log = "2.10.2"
-turso_parser = "0.8.3"
+turso_parser = "0.8.4"
 sysinfo = { version = "0.38.4", default-features = false, features = ["system"] }
 keyring = "4.2.0"
 twilight-gateway = { version = "0.18.0", default-features = false, features = ["rustls-platform-verifier"] }
 twilight-http = "0.18.0"
 twilight-model = "0.18.0"
 rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs"] }
-zip = { version = "9.5.1", default-features = false, features = ["deflate"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 flate2 = "1.1.11"
 tar = "0.4.46"
 bzip2 = "0.6.1"
 atrix-net = { workspace = true, features = ["tls-aws-lc-rs", "portmapper"] }
 tokio = { workspace = true, features = ["time", "net"] }
-process-wrap = { version = "10.0.1", default-features = false, features = ["std", "job-object", "creation-flags", "process-group"] }
+process-wrap = { version = "11.0.0", default-features = false, features = ["std", "job-object", "creation-flags", "process-group"] }
 tempfile = "3.27.0"
 base64 = "0.23.1"
 memchr = "2.8.3"
-turso = "0.8.3"
+turso = "0.8.4"
 acp-harness = { version = "0.1.0", path = "../../../crates/acp-harness" }
 atrix-shell = { version = "0.1.0", path = "../../../crates/shell" }
 log = "0.4"
@@ -67,10 +67,10 @@ windows = { version = "0.62.2", features = ["Devices_Bluetooth", "Devices_Enumer
 atrix-window-kit = { version = "0.1.0", path = "../../../crates/window-kit" }
 tauri-plugin-atrix-files = { version = "0.1.0", path = "../../../crates/files" }
 tauri-plugin-atrix-terminal = { version = "0.1.0", path = "../../../crates/terminal" }
-tauri-plugin-clipboard-manager = "2.4.2"
-tauri-plugin-dialog = "2.8.2"
-tauri-plugin-notification = "2.6.0"
+tauri-plugin-clipboard-manager = "2.5.0"
+tauri-plugin-dialog = "2.8.4"
+tauri-plugin-notification = "2.8.1"
 tauri-plugin-process = "2"
 tauri-plugin-single-instance = "2"
-tauri-plugin-store = "2.5.0"
+tauri-plugin-store = "2.5.1"
 tauri-plugin-updater = "2"

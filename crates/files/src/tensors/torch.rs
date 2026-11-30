@@ -32,6 +32,7 @@ pub fn read(mut file: File) -> Option<Summary> {
 fn archived<R: Read + Seek>(archive: &mut ZipArchive<R>) -> Option<Value> {
     let name = archive
         .file_names()
+        .filter_map(Result::ok)
         .find(|name| name.ends_with("/data.pkl") && name.matches('/').count() == 1)?
         .to_string();
 
