@@ -1,6 +1,6 @@
 [package]
 name = "atrix"
-version = "0.6.2"
+version = "0.2.0"
 publish = false
 description = "Atrix"
 authors = ["ArixLab"]
