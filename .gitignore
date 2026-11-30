@@ -30,3 +30,5 @@ vite.config.ts.timestamp-*
 
 /target
 /target-*
+
+/.tmp
