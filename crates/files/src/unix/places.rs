@@ -81,7 +81,6 @@ fn list_drives() -> Vec<Drive> {
     };
 
     let mut drives: Vec<Drive> = disks
-        .list()
         .iter()
         .filter(|disk| disk.is_removable() || shown(disk.mount_point()))
         .filter(|disk| disk.mount_point().is_dir())
