@@ -10,7 +10,7 @@
     },
     "apps/atrix": {
       "name": "@atrix/app",
-      "version": "0.2.0",
+      "version": "0.2.2",
       "dependencies": {
         "@atrix/ai": "workspace:*",
         "@atrix/core": "workspace:*",
@@ -248,6 +248,7 @@
         "@atrix/ui": "workspace:*",
         "@iconify/svelte": "^5.2.4",
         "@tauri-apps/api": "~2.12.5",
+        "@tauri-apps/plugin-autostart": "^2.7.0",
         "@tauri-apps/plugin-http": "~2.9.0",
         "@tauri-apps/plugin-notification": "^2.8.1",
         "@tauri-apps/plugin-process": "^2.4.0",

@@ -146,7 +146,6 @@ export type DeviceSettings = {
   launcherTrigger: LauncherTrigger
   launcherShortcut: string
   terminal: TerminalApp
-  autostart: boolean
   pinnedApps: string[]
   hiddenApps: string[]
   dockOrder: string[]

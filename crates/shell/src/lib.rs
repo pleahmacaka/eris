@@ -52,7 +52,7 @@ pub fn plugins(
     let builder = builder.plugin(tauri_plugin_global_shortcut::Builder::new().build());
 
     // a dev build in the Run key starts at login without its dev server and outranks the installed shell
-    #[cfg(all(windows, not(debug_assertions)))]
+    #[cfg(not(debug_assertions))]
     let builder = builder.plugin(tauri_plugin_autostart::init(
         tauri_plugin_autostart::MacosLauncher::LaunchAgent,
         None,

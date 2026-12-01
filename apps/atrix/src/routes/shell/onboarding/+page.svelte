@@ -19,6 +19,7 @@ import Section from "@atrix/ui/Section.svelte"
 import Segmented from "@atrix/ui/Segmented.svelte"
 import SettingRow from "@atrix/ui/SettingRow.svelte"
 import ToggleRow from "@atrix/ui/settings/ToggleRow.svelte"
+import { enable as enableAutostart } from "@tauri-apps/plugin-autostart"
 import { relaunch } from "@tauri-apps/plugin-process"
 import { isEqual } from "es-toolkit"
 
@@ -102,6 +103,7 @@ const finish = () =>
     }
 
     await saveComponents($state.snapshot(components))
+    await enableAutostart().catch(() => undefined)
     await updateDevice(d => ({
       ...d,
       launcherTrigger,

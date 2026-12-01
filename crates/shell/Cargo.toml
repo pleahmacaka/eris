@@ -15,6 +15,7 @@ tauri = "2.12.7"
 atrix-window-kit = { version = "0.1.0", path = "../window-kit" }
 tauri-plugin-atrix-files = { version = "0.1.0", path = "../files" }
 tauri-plugin-atrix-terminal = { version = "0.1.0", path = "../terminal" }
+tauri-plugin-autostart = "2.7.0"
 tauri-plugin-clipboard-manager = "2.5.0"
 tauri-plugin-dialog = "2.8.4"
 tauri-plugin-notification = "2.8.1"
@@ -29,7 +30,6 @@ libsqlite3-sys = { version = "0.40", features = ["bundled"] }
 log = "0.4"
 roxmltree = "0.21.2"
 rustfft = "6.4.1"
-tauri-plugin-autostart = "2.7.0"
 tauri-plugin-global-shortcut = "2.4.1"
 walkdir = "2.5.1"
 windows = { version = "0.62.2", features = ["Devices_Bluetooth", "Devices_Enumeration", "Devices_Radios", "Foundation_Collections", "Media_Control", "Networking_Connectivity", "Win32_Devices_FunctionDiscovery", "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Media_KernelStreaming", "Win32_Media_Multimedia", "Win32_Security", "Win32_Storage_EnhancedStorage", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Console", "Win32_System_DataExchange", "Win32_System_Diagnostics_ToolHelp", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Power", "Win32_System_Registry", "Win32_System_Shutdown", "Win32_System_SystemServices", "Win32_System_Threading", "Win32_System_Variant", "Win32_UI_Accessibility", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging"] }

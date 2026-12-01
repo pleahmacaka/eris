@@ -65,7 +65,6 @@ export const defaultDevice: DeviceSettings = {
   launcherTrigger: "both",
   launcherShortcut: "Alt+Space",
   terminal: "auto",
-  autostart: true,
   pinnedApps: [],
   hiddenApps: [],
   dockOrder: [],

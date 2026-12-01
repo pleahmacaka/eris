@@ -18,7 +18,6 @@
   import { onDevice } from "@atrix/shell/settings/index.ts"
   import { listen } from "@tauri-apps/api/event"
   import { getCurrentWindow, Window } from "@tauri-apps/api/window"
-  import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart"
   import { tick, untrack } from "svelte"
   import { innerHeight, innerWidth } from "svelte/reactivity/window"
 
@@ -193,18 +192,6 @@
     if (ready && device.dockIslands !== layout.islands) {
       layout.patch({ dockIslands: layout.islands })
     }
-  })
-
-  $effect(() => {
-    if (!ready || !device.onboarded) {
-      return
-    }
-
-    const wanted = device.autostart
-
-    isEnabled()
-      .then(on => (on === wanted ? undefined : wanted ? enable() : disable()))
-      .catch(() => undefined)
   })
 
   const stay = $derived(

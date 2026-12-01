@@ -2,13 +2,28 @@
 import { m } from "@atrix/i18n/messages.js"
 import ToggleRow from "@atrix/ui/settings/ToggleRow.svelte"
 import Icon from "@iconify/svelte"
+import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart"
 import DesktopSection from "./DesktopSection.svelte"
 import { desktopSettings, windows } from "./desktop.svelte.ts"
 import FilesDefaultRows from "./FilesDefaultRows.svelte"
 
 const components = $derived(desktopSettings.components)
 
-const device = $derived(desktopSettings.device)
+let autostart = $state<boolean | null>(null)
+
+const readAutostart = () =>
+  isEnabled()
+    .then(on => (autostart = on))
+    .catch(() => (autostart = null))
+
+const setAutostart = async (on: boolean) => {
+  await (on ? enable() : disable()).catch(() => undefined)
+  await readAutostart()
+}
+
+$effect(() => {
+  readAutostart()
+})
 </script>
 
 {#if components}
@@ -39,12 +54,12 @@ const device = $derived(desktopSettings.device)
       checked={components.terminal}
       onchange={on => desktopSettings.setComponent("terminal", on)}
     />
-    {#if windows && components.shell && device}
+    {#if autostart !== null}
       <ToggleRow
         title={m.desktop_autostart()}
         tip={m.desktop_autostart_tip()}
-        checked={device.autostart}
-        onchange={on => desktopSettings.setDevice("autostart", on)}
+        checked={autostart}
+        onchange={setAutostart}
       />
     {/if}
   </DesktopSection>
