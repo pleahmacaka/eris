@@ -126,7 +126,10 @@ mod win {
         let physical_width = (width * scale).round() as i32;
         let physical_height = (height * scale).round() as i32;
         let work = monitor.work_area();
-        let anchor = dock_left + (center * scale).round() as i32;
+        let origin = dock
+            .outer_position()
+            .map_or(dock_left, |position| position.x);
+        let anchor = origin + (center * scale).round() as i32;
         let left = (anchor - physical_width / 2)
             .max(work.position.x)
             .min(work.position.x + work.size.width as i32 - physical_width);

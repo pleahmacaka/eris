@@ -387,6 +387,8 @@ mod win {
         height: i32,
         scale: f64,
         top_edge: bool,
+        window_left: i32,
+        window_width: i32,
     }
 
     #[derive(Clone, Copy, Default)]
@@ -525,6 +527,8 @@ mod win {
             height,
             scale,
             top_edge: edge == ABE_TOP,
+            window_left: data.rc.left,
+            window_width: data.rc.right - data.rc.left,
         };
 
         let (reach, hole) = {
@@ -542,12 +546,15 @@ mod win {
             (bar.reach, bar.hole)
         };
 
-        // menus live inside this window, so it keeps room above the band and clips the rest away
+        // menus live inside this window, so it spans the band and keeps room above it, then clips the rest away
         let room = (MENU_SPACE * scale).round() as i32;
         let frame_top = if frame.top_edge { top } else { top - room };
 
-        window.set_position(PhysicalPosition::new(left, frame_top))?;
-        window.set_size(PhysicalSize::new(width as u32, (height + room) as u32))?;
+        window.set_position(PhysicalPosition::new(frame.window_left, frame_top))?;
+        window.set_size(PhysicalSize::new(
+            frame.window_width as u32,
+            (height + room) as u32,
+        ))?;
 
         shape(hwnd, &frame, reach, hole);
 
@@ -627,7 +634,8 @@ mod win {
             (room - reach, room + frame.height)
         };
 
-        let mut rects = vec![[0, top, frame.width, bottom]];
+        let inset = frame.left - frame.window_left;
+        let mut rects = vec![[inset, top, inset + frame.width, bottom]];
 
         if let Some([left, top, right, bottom]) = hole {
             // stretch the menu box to the band so the pointer can cross the gap

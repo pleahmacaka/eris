@@ -40,7 +40,13 @@
   })
 </script>
 
-<div class={["relative flex h-full flex-col select-none", top ? "justify-start" : "justify-end"]}>
+<div
+  class={[
+    "relative flex h-full flex-col select-none",
+    top ? "justify-start" : "justify-end",
+    layout.mac && "items-center",
+  ]}
+>
   {#if !editor && (layout.collapsed || layout.dockHidden)}
     <div class="size-full" aria-hidden="true"></div>
   {:else}
@@ -52,6 +58,7 @@
         layout.hiding && ["opacity-0", top ? "-translate-y-full" : "translate-y-full"],
       ]}
       style:height={rem(layout.barHeight)}
+      style:width={layout.mac ? rem(layout.dockWidth) : undefined}
       aria-label={m.dock_dock()}
       bind:offsetWidth={layout.navWidth}
       oncontextmenu={e =>
