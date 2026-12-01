@@ -353,7 +353,7 @@ summary {
 }
 
 :root {
-  --bubble-fill: oklch(from var(--color-raised) l c h / 1);
+  --bubble-fill: color-mix(in oklab, oklch(from var(--color-raised) l c h / 1), var(--color-base-content) 8%);
   --bubble-gap: 0.75rem;
   --flare: 0.625rem;
   --hole: calc(var(--flare) - 0.03rem);
