@@ -149,7 +149,7 @@ pub fn resolve(agent: &Agent, cache: &Path, paths: &OsStr) -> Result<Resolution>
     let npx = distribution
         .npx
         .as_ref()
-        .and_then(|p| runner(npx(paths), &["-y", "--prefer-offline"], p));
+        .and_then(|p| runner(npx(paths), &["-y"], p));
     let uvx = distribution
         .uvx
         .as_ref()
