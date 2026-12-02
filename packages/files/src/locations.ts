@@ -113,13 +113,15 @@ const isControlPanelPage = (location: string) => {
   const upper = location.toUpperCase()
 
   return CONTROL_PANELS.some(
-    panel => upper.startsWith(panel) && !upper.slice(panel.length).includes("::{"),
+    panel =>
+      upper.startsWith(panel) && !upper.slice(panel.length).includes("::{"),
   )
 }
 
 export const foreign = (location: string) => {
   const trimmed = trimSlashes(location)
-  const shellPath = trimmed.startsWith("::") || trimmed.toLowerCase().startsWith("shell:")
+  const shellPath =
+    trimmed.startsWith("::") || trimmed.toLowerCase().startsWith("shell:")
 
   return (
     WINDOWS &&

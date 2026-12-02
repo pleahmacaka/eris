@@ -3,7 +3,12 @@ import { logFailure } from "@atrix/core/logging.ts"
 import { native } from "@atrix/core/native.ts"
 import { homeDir } from "@tauri-apps/api/path"
 import { Knowledge } from "#lib/knowledge/service.ts"
-import type { Handlers, HostCall, HostEvent, HostState } from "#lib/p2p/protocol.ts"
+import type {
+  Handlers,
+  HostCall,
+  HostEvent,
+  HostState,
+} from "#lib/p2p/protocol.ts"
 import { synthesizeLocal, transcribeLocal } from "#lib/store/speech.svelte.ts"
 import { Bridge } from "./bridge.ts"
 import {

@@ -16,7 +16,13 @@ import {
   chatFor,
 } from "#lib/chat/live.svelte.ts"
 import { keyOf } from "#lib/store/keys.ts"
-import { type Current, nav, openConversation, openSettings, type Page } from "#lib/store/nav.svelte.ts"
+import {
+  type Current,
+  nav,
+  openConversation,
+  openSettings,
+  type Page,
+} from "#lib/store/nav.svelte.ts"
 import { panes } from "#lib/store/panes.svelte.ts"
 import {
   adoptLocal,

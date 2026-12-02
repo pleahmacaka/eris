@@ -1,7 +1,4 @@
-import type {
-  ZephyrNode,
-  ZephyrUnresolved,
-} from "../../../src/types.ts"
+import type { ZephyrNode, ZephyrUnresolved } from "../../../src/types.ts"
 
 export type Pad = { number: string; net: string }
 

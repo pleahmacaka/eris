@@ -124,7 +124,9 @@ export const parseObj = (text: string): Parsed => {
 
 export const parseStl = (data: ArrayBuffer): Parsed => {
   const parsed = new STLLoader().parse(data)
-  const geometry = parsed.hasAttribute("normal") ? parsed : toCreasedNormals(parsed)
+  const geometry = parsed.hasAttribute("normal")
+    ? parsed
+    : toCreasedNormals(parsed)
   const vertices = geometry.getAttribute("position").count
 
   return {
