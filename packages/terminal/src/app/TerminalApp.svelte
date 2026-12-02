@@ -1,9 +1,11 @@
 <script lang="ts">
+import { settings } from "@atrix/core/store/settings.svelte.ts"
 import { m } from "@atrix/i18n/messages.js"
 import { contextMenu } from "@atrix/ui/contextMenu.svelte.ts"
 import { motion } from "@atrix/ui/motion.ts"
 import { trackPointer } from "@atrix/ui/pointer.ts"
 import ResizeHandle from "@atrix/ui/ResizeHandle.svelte"
+import { invoke } from "@tauri-apps/api/core"
 import { slide } from "svelte/transition"
 import { acceptTabs } from "./drag.svelte"
 import { sessionShortcut } from "./keys"
@@ -45,6 +47,11 @@ const onkeydowncapture = (e: KeyboardEvent) => {
     e.stopPropagation()
   }
 }
+
+// the terminal window has no backdrop setting of its own; it follows the Atrix window effect
+$effect(() => {
+  invoke("window_backdrop", { glass: settings.effect !== "none" }).catch(() => undefined)
+})
 
 $effect(() => {
   Promise.all([loadShells(), takeIntent()]).then(([, intent]) => {

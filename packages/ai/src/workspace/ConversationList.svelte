@@ -1,11 +1,11 @@
 <script lang="ts">
-import { baseName } from "@atrix/core/path.ts"
 import { hostList } from "@atrix/host/p2p/hosts.svelte.ts"
 import { conversations, type Row, type Status } from "@atrix/host/store/conversations.svelte.ts"
 import { startDrag } from "@atrix/host/store/drag.ts"
 import { keyOf } from "@atrix/host/store/keys.ts"
 import { openConversation } from "@atrix/host/store/nav.svelte.ts"
 import { panes } from "@atrix/host/store/panes.svelte.ts"
+import { titles } from "@atrix/host/store/recent.ts"
 import { m } from "@atrix/i18n/messages.js"
 import { contextMenu } from "@atrix/ui/contextMenu.svelte.ts"
 import EmptyState from "@atrix/ui/EmptyState.svelte"
@@ -22,6 +22,24 @@ const lists = $derived(conversations())
 const many = $derived(hostList().length > 1)
 
 let frozen = $state.raw<Map<string, number> | null>(null)
+
+let renaming = $state<{ key: string; value: string } | null>(null)
+
+const commitRename = () => {
+  const current = renaming
+
+  renaming = null
+
+  if (!current) {
+    return
+  }
+
+  titles.set(current.key, current.value.trim())
+}
+
+const startRename = (row: Row) => {
+  renaming = { key: row.item.key, value: row.item.title }
+}
 
 const recent = $derived.by(() => {
   const at = frozen
@@ -63,8 +81,6 @@ const STATUS_LABEL: Record<Status, () => string> = {
   done: m.status_done,
   idle: m.status_idle,
 }
-
-const placeOf = (row: Row) => (row.item.cwd ? baseName(row.item.cwd) : row.item.source)
 </script>
 
 {#snippet status(state: Status, live: boolean)}
@@ -107,7 +123,7 @@ const placeOf = (row: Row) => (row.item.cwd ? baseName(row.item.cwd) : row.item.
       draggable="true"
       ondragstart={e => startDrag(e, row.item.current)}
       onclick={() => openConversation(row.item.current)}
-      oncontextmenu={e => contextMenu.show(e, conversationMenu(row))}
+      oncontextmenu={e => contextMenu.show(e, conversationMenu(row, () => startRename(row)))}
     >
       <span class="flex min-w-0 items-center gap-1.5 text-xs text-base-content/50">
         {#if device}
@@ -116,7 +132,11 @@ const placeOf = (row: Row) => (row.item.cwd ? baseName(row.item.cwd) : row.item.
             <span class="min-w-0 truncate">{device}</span>
           </span>
         {/if}
-        <span class="min-w-0 flex-1 truncate" title={row.item.cwd ?? undefined}>{placeOf(row)}</span>
+        {#if row.item.cwd}
+          <span class="min-w-0 flex-1"></span>
+        {:else}
+          <span class="min-w-0 flex-1 truncate">{row.item.source}</span>
+        {/if}
         <span class="flex min-w-6 shrink-0 items-center justify-end gap-1.5 group-hover:invisible group-focus-within:invisible">
           {#if openKeys.has(row.item.key) && !active}
             <Icon icon="lucide:panel-right" class="size-3 shrink-0" aria-label={m.chat_open_elsewhere()} />
@@ -129,19 +149,37 @@ const placeOf = (row: Row) => (row.item.cwd ? baseName(row.item.cwd) : row.item.
         </span>
       </span>
       <span class="flex min-w-0 items-center gap-2 text-sm">
-        <span
-          class={[
-            "min-w-0 flex-1 truncate",
-            row.status === "done" && "font-semibold",
-            active && "text-primary",
-          ]}
-        >
-          {row.item.title}
-        </span>
-        {#if row.status === "idle"}
-          <Icon icon={row.item.icon} class="size-4 shrink-0 opacity-60" />
+        {#if renaming && renaming.key === row.item.key}
+          <input
+            class="input input-xs min-w-0 flex-1"
+            aria-label={m.menu_rename()}
+            bind:value={renaming.value}
+            onkeydown={e => {
+              if (e.key === "Enter") {
+                commitRename()
+              } else if (e.key === "Escape") {
+                e.preventDefault()
+                renaming = null
+              }
+            }}
+            onblur={commitRename}
+            {@attach node => node.focus()}
+          />
         {:else}
-          {@render status(row.status, row.item.live)}
+          <span
+            class={[
+              "min-w-0 flex-1 truncate",
+              row.status === "done" && "font-semibold",
+              active && "text-primary",
+            ]}
+          >
+            {row.item.title}
+          </span>
+          {#if row.status === "idle"}
+            <Icon icon={row.item.icon} class="size-4 shrink-0 opacity-60" />
+          {:else}
+            {@render status(row.status, row.item.live)}
+          {/if}
         {/if}
       </span>
     </button>

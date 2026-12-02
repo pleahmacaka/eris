@@ -65,7 +65,7 @@ $effect(() => {
 })
 
 $effect(() => {
-  const stop = appWindow.onCloseRequested(() => emit("dock-peek", false))
+  const stop = appWindow.onCloseRequested(() => emit("dock-peek", false).catch(() => undefined))
 
   return () => {
     stop.then(unlisten => unlisten())

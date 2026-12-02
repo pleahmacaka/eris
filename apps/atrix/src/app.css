@@ -645,6 +645,12 @@ summary {
   max-width: calc(var(--chat-width, 48rem) / var(--content-scale, 1));
 }
 
+/* the browser may skip offscreen messages entirely, so long chats only lay out what is visible */
+.chat-column > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 10rem;
+}
+
 .chat-width {
   max-width: var(--chat-width, 48rem);
 }
@@ -748,6 +754,62 @@ summary {
   background: none;
   padding: 0;
   font-size: inherit;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-deletion {
+  color: var(--color-primary);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition {
+  color: var(--color-success);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-doctag {
+  color: var(--color-warning);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--color-info);
+}
+
+.hljs-built_in,
+.hljs-type,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-meta {
+  color: var(--color-accent);
+}
+
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: color-mix(in oklab, var(--color-primary) 70%, var(--color-base-content));
+}
+
+.hljs-strong {
+  font-weight: 600;
+}
+
+.hljs-emphasis {
+  font-style: italic;
 }
 
 .markdown table {

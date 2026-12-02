@@ -6,8 +6,9 @@ import LockScreen from "@atrix/ai/lock/LockScreen.svelte"
 import LockSetup from "@atrix/ai/lock/LockSetup.svelte"
 import { startExternalLinks } from "@atrix/core/links.ts"
 import { startLogging } from "@atrix/core/logging.ts"
-import { client, desktop } from "@atrix/core/platform.ts"
+import { android, client, desktop } from "@atrix/core/platform.ts"
 import { startAppearance } from "@atrix/core/store/appearance.svelte.ts"
+import { followSettings } from "@atrix/core/store/follow.ts"
 import { currentLocale } from "@atrix/core/store/locale.ts"
 import { startCalendarSync } from "@atrix/host/calendar/android.svelte.ts"
 import { startDesktopCalendar } from "@atrix/host/calendar/desktop.ts"
@@ -46,13 +47,19 @@ const floating = location.pathname.startsWith("/float")
 
 const shell = location.pathname.startsWith("/shell/")
 
+// the Android build ships without the screen lock
+const lockable = !android
+
 document.documentElement.lang = currentLocale()
 
 if (!overlay && !shell) {
   if (!floating) {
     startLogging()
-    screen.watch()
     startTokscaleSubmit()
+
+    if (lockable) {
+      screen.watch()
+    }
   }
 
   startAppearance()
@@ -126,6 +133,8 @@ onMount(async () => {
 })
 </script>
 
+<svelte:window onstorage={shell ? undefined : followSettings} />
+
 {#if shell}
   {@render children()}
 {:else if headless}
@@ -135,15 +144,15 @@ onMount(async () => {
 {:else if overlay || local.ready}
   <div
     class="lock-blur contents"
-    inert={screen.locked && !!lockKind()}
-    data-locked={(screen.locked && !!lockKind()) || undefined}
+    inert={lockable && screen.locked && !!lockKind()}
+    data-locked={(lockable && screen.locked && !!lockKind()) || undefined}
   >
     {@render children()}
   </div>
-  {#if !overlay}
+  {#if !overlay && lockable}
     <LockScreen />
   {/if}
-  {#if !overlay && !floating}
+  {#if !overlay && !floating && lockable}
     <LockSetup />
   {/if}
 {:else}

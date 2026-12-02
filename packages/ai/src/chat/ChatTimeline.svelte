@@ -1,13 +1,17 @@
 <script lang="ts">
 import { hasTimeline, type Turn } from "@atrix/host/chat/session.ts"
 import { m } from "@atrix/i18n/messages.js"
+import { untrack } from "svelte"
 
 let { scroller, turns }: { scroller?: HTMLElement; turns: Turn[] } = $props()
 
 let active = $state<string | null>(null)
 
-const elementOf = (id: string) =>
-  scroller?.querySelector<HTMLElement>(`[data-turn="${CSS.escape(id)}"]`)
+const ids = $derived(turns.map(t => t.id).join("\n"))
+
+let elements = new Map<string, HTMLElement | null>()
+
+const elementOf = (id: string) => elements.get(id)
 
 const track = () => {
   if (!scroller) {
@@ -15,26 +19,38 @@ const track = () => {
   }
 
   const line = scroller.getBoundingClientRect().top + scroller.clientHeight * 0.3
-  let current: string | null = null
 
-  for (const turn of turns) {
-    const element = elementOf(turn.id)
+  // turns stack top to bottom, so the newest one above the line is the active turn
+  for (let i = turns.length - 1; i >= 0; i--) {
+    const element = elementOf(turns[i].id)
 
     if (element && element.getBoundingClientRect().top <= line) {
-      current = turn.id
+      active = turns[i].id
+
+      return
     }
   }
 
-  active = current ?? turns[0]?.id ?? null
+  active = turns[0]?.id ?? null
 }
 
 $effect(() => {
   const node = scroller
-  void turns
+  void ids
 
   if (!node) {
     return
   }
+
+  elements = new Map(
+    untrack(() => turns).map(t => {
+      const element = node.querySelector<HTMLElement>(
+        `[data-turn="${CSS.escape(t.id)}"]`,
+      )
+
+      return [t.id, element]
+    }),
+  )
 
   let frame = 0
 
@@ -43,7 +59,7 @@ $effect(() => {
     frame = requestAnimationFrame(track)
   }
 
-  track()
+  untrack(track)
   node.addEventListener("scroll", onScroll, { passive: true })
 
   return () => {
@@ -59,7 +75,7 @@ const jump = (id: string) =>
 {#if hasTimeline(turns)}
   <nav
     class={[
-      "pointer-fine:@4xl:grid absolute inset-y-6 right-4 z-10 hidden w-8 content-center",
+      "pointer-fine:@2xl:grid absolute inset-y-6 right-4 z-10 hidden w-8 content-center",
     ]}
     style:grid-template-rows="repeat({turns.length}, minmax(0, 0.75rem))"
     aria-label={m.chat_timeline()}

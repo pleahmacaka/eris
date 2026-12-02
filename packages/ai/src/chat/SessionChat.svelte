@@ -187,7 +187,10 @@ $effect(() => {
                   }}
                 />
               {:else if segment.item.type === "thought"}
-                <ThoughtNote text={segment.item.text} />
+                <ThoughtNote
+                  text={segment.item.text}
+                  live={!!view.running && i === segments.length - 1}
+                />
               {:else if segment.item.type === "ui"}
                 <UiBlocks blocks={segment.item.blocks} onAction={reply} onSave={saveApp} />
               {/if}

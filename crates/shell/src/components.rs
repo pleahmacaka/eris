@@ -121,7 +121,34 @@ pub fn desktop_components_set(components: Components) -> Result<(), String> {
 
 #[tauri::command]
 pub fn desktop_components_launched(launched: State<'_, Components>) -> Components {
-    *launched
+    // the settings window starts the shell without a relaunch, so the launched report follows the live state
+    #[cfg(not(windows))]
+    {
+        return *launched;
+    }
+
+    #[cfg(windows)]
+    {
+        let mut launched = *launched;
+
+        if crate::shell::running() {
+            launched.shell = true;
+        }
+
+        launched
+    }
+}
+
+// every watcher and window the boot path builds works at runtime too, so enabling the shell never needs a relaunch
+#[cfg(windows)]
+#[tauri::command]
+pub fn desktop_shell_start(app: AppHandle) {
+    if crate::shell::running() || atrix_window_kit::headless() {
+        return;
+    }
+
+    crate::shell::start(&app);
+    crate::shell::ready(&app);
 }
 
 #[tauri::command]

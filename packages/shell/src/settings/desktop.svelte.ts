@@ -4,6 +4,7 @@ import {
   launchedComponents,
   loadComponents,
   saveComponents,
+  startShell,
 } from "@atrix/core/components.ts"
 import { platform } from "@atrix/core/platform.ts"
 import { Attempt } from "@atrix/ui/attempt.svelte.ts"
@@ -94,6 +95,26 @@ class DesktopSettings {
 
     this.components = next
     this.saving.run(() => saveComponents(next))
+  }
+
+  // the shell starts in place, so turning it on needs no relaunch; every other component still does
+  setShell = (on: boolean) => {
+    if (!this.components) {
+      return
+    }
+
+    const next = { ...this.components, shell: on }
+
+    this.components = next
+
+    this.saving.run(async () => {
+      await saveComponents(next)
+
+      if (on && windows && !this.launched?.shell) {
+        await startShell()
+        await this.load()
+      }
+    })
   }
 
   setDevice = <K extends keyof DeviceSettings>(

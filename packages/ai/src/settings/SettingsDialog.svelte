@@ -2,7 +2,6 @@
 import type { SettingsTab } from "@atrix/core/components.ts"
 import { MAIN_SETTINGS } from "@atrix/core/components.ts"
 import { desktop, mobileApp } from "@atrix/core/platform.ts"
-import { followSettings } from "@atrix/core/store/follow.ts"
 import { nav, openSettings } from "@atrix/host/store/nav.svelte.ts"
 import { SETTINGS_PAGE } from "@atrix/host/store/pages.ts"
 import { m } from "@atrix/i18n/messages.js"
@@ -68,8 +67,6 @@ $effect(() => {
   }
 })
 </script>
-
-<svelte:window onstorage={followSettings} />
 
 <Modal
   bind:open={nav.settingsOpen}

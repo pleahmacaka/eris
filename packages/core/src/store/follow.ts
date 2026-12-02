@@ -78,6 +78,9 @@ const FOLLOWED: Record<string, (raw: string) => void> = {
   "device-name": raw => {
     settings.deviceName = raw
   },
+  "user-name": raw => {
+    settings.userName = raw
+  },
 }
 
 export const followSettings = (e: StorageEvent) => {

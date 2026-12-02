@@ -1,5 +1,5 @@
 import { chats } from "@atrix/host/chat/chats.svelte.ts"
-import { hostById } from "@atrix/host/p2p/hosts.svelte.ts"
+import { hostById, LOCAL } from "@atrix/host/p2p/hosts.svelte.ts"
 import { type Row, setPinned } from "@atrix/host/store/conversations.svelte.ts"
 import { goPage, openConversation } from "@atrix/host/store/nav.svelte.ts"
 import { panes } from "@atrix/host/store/panes.svelte.ts"
@@ -30,13 +30,7 @@ const readItems = (row: Row): MenuItem[] => {
       ]
     }
 
-    return row.turn > 0
-      ? [
-          markItem(m.menu_mark_unread(), "lucide:circle-dot", () =>
-            host.seen(row.id, row.turn - 1),
-          ),
-        ]
-      : []
+    return []
   }
 
   return unread.has(row.item.key)
@@ -93,7 +87,28 @@ export const pinItem = (row: Row): MenuAction =>
         setPinned(row.item.key, true),
       )
 
-export const conversationMenu = (row: Row): MenuItem[] => {
+const openFolder = (row: Row): MenuItem[] => {
+  const current = row.item.current
+
+  if (current.kind !== "session" || current.host !== LOCAL || !row.item.cwd) {
+    return []
+  }
+
+  const cwd = row.item.cwd
+
+  return [
+    markItem(m.menu_open_folder(), "lucide:folder-open", () => {
+      import("@tauri-apps/plugin-opener")
+        .then(({ openPath }) => openPath(cwd))
+        .catch(() => undefined)
+    }),
+  ]
+}
+
+export const conversationMenu = (
+  row: Row,
+  onRename?: () => void,
+): MenuItem[] => {
   const { item } = row
   const current = item.current
   const split = (side: "right" | "bottom") => {
@@ -118,7 +133,9 @@ export const conversationMenu = (row: Row): MenuItem[] => {
       disabled: !panes.canSplit(panes.active.id, "bottom"),
       run: () => split("bottom"),
     },
+    ...openFolder(row),
     pinItem(row),
+    ...(onRename ? [markItem(m.menu_rename(), "lucide:pencil", onRename)] : []),
     ...readItems(row),
     "separator",
     markItem(m.menu_copy_title(), "lucide:type", () => copy(item.title)),

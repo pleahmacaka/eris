@@ -10,6 +10,8 @@ export const client = !desktop
 
 export const mobileApp = isTauri() && mobile
 
+export const android = mobileApp && /Android/.test(agent)
+
 const platformName = () => {
   if (/Android/.test(agent)) {
     return "android"

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { desktop } from "@atrix/core/platform.ts"
+import { android, desktop } from "@atrix/core/platform.ts"
 import { persisted, Stored } from "@atrix/core/store/stored.svelte.ts"
 import { screen } from "@atrix/host/lock/lock.svelte.ts"
 import { floatSidebar } from "@atrix/host/p2p/float.svelte.ts"
@@ -127,12 +127,16 @@ const items = $derived<Item[]>([
     pressed: nav.settingsOpen,
     run: () => openSettings(),
   },
-  {
-    id: "lock",
-    label: m.lock_now(),
-    icon: "lucide:lock",
-    run: screen.lock,
-  },
+  ...(android
+    ? []
+    : [
+        {
+          id: "lock" as const,
+          label: m.lock_now(),
+          icon: "lucide:lock",
+          run: screen.lock,
+        },
+      ]),
 ])
 
 type Zone = "top" | "bottom"

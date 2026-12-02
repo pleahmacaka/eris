@@ -78,7 +78,7 @@ const send = (text: string) =>
         {:else if segment.item.type === "agent"}
           <Markdown text={segment.item.text} />
         {:else if segment.item.type === "thought"}
-          <ThoughtNote text={segment.item.text} />
+          <ThoughtNote text={segment.item.text} live={typing && i === segments.length - 1} />
         {/if}
       {/each}
       <ErrorAlert message={loading.failure ?? sending.failure} />

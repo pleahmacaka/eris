@@ -53,3 +53,5 @@ export const agentLaunched = () =>
 
 export const saveComponents = (components: Components) =>
   invoke<void>("desktop_components_set", { components })
+
+export const startShell = () => invoke<void>("desktop_shell_start")

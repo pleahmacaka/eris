@@ -328,6 +328,8 @@ pub fn run() {
             atrix_shell::components::desktop_settings_open,
             #[cfg(desktop)]
             atrix_shell::components::desktop_settings_section,
+            #[cfg(windows)]
+            atrix_shell::components::desktop_shell_start,
             #[cfg(desktop)]
             atrix_shell::eris::eris_data,
         ])

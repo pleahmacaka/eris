@@ -107,15 +107,7 @@ const chatRow = (item: Recent): Row => ({
   subagents: [],
 })
 
-const tierOf = (row: Row) => {
-  if (row.status === "running" || row.status === "waiting") {
-    return 0
-  }
-
-  return row.item.device ? 1 : 2
-}
-
-const byPriority = (a: Row, b: Row) => tierOf(a) - tierOf(b) || b.at - a.at
+const byTime = (a: Row, b: Row) => b.at - a.at
 
 export const conversations = () => {
   const kept = new Set(pins.keys)
@@ -128,6 +120,6 @@ export const conversations = () => {
 
   return {
     pinned: pins.keys.flatMap(key => byKey.get(key) ?? []),
-    recent: rows.filter(r => !r.pinned).toSorted(byPriority),
+    recent: rows.filter(r => !r.pinned).toSorted(byTime),
   }
 }

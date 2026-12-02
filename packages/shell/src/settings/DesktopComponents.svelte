@@ -36,7 +36,7 @@ $effect(() => {
           : m.desktop_component_keep_one_tip()}
         checked={components.shell}
         disabled={!components.agent}
-        onchange={on => desktopSettings.setComponent("shell", on)}
+        onchange={on => desktopSettings.setShell(on)}
       />
     {/if}
     <ToggleRow

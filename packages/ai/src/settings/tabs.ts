@@ -1,6 +1,6 @@
 import CalendarTab from "@atrix/calendar/CalendarTab.svelte"
 import type { SettingsTab } from "@atrix/core/components.ts"
-import { desktop, mobile } from "@atrix/core/platform.ts"
+import { android, desktop, mobile } from "@atrix/core/platform.ts"
 import PairPanel from "@atrix/host/devices/PairPanel.svelte"
 import { m } from "@atrix/i18n/messages.js"
 import AppearanceTab from "@atrix/ui/settings/AppearanceTab.svelte"
@@ -75,12 +75,16 @@ export const SETTINGS_TABS: {
           body: ShortcutsTab,
         },
       ]),
-  {
-    id: "security",
-    label: m.settings_security(),
-    icon: "lucide:shield",
-    body: SecurityTab,
-  },
+  ...(android
+    ? []
+    : [
+        {
+          id: "security" as const,
+          label: m.settings_security(),
+          icon: "lucide:shield",
+          body: SecurityTab,
+        },
+      ]),
   {
     id: "devices",
     label: m.shell_page_devices(),

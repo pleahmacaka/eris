@@ -79,6 +79,10 @@ pub fn start(app: &AppHandle) {
     }
 }
 
+pub fn running() -> bool {
+    RUNNING.load(Ordering::Relaxed)
+}
+
 pub fn ready(app: &AppHandle) {
     if !RUNNING.load(Ordering::Relaxed) {
         return;

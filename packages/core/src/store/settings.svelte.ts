@@ -44,7 +44,7 @@ export type Bounds = { min: number; max: number; step: number; base: number }
 
 export const SCALE: Bounds = { min: 70, max: 150, step: 10, base: 100 }
 
-export const CONTENT_SCALE: Bounds = { min: 70, max: 200, step: 10, base: 100 }
+export const CONTENT_SCALE: Bounds = { min: 70, max: 200, step: 10, base: 90 }
 
 export const TERMINAL_SIZE: Bounds = { min: 8, max: 32, step: 1, base: 13 }
 

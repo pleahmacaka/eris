@@ -1,5 +1,6 @@
 <script module lang="ts">
 import DOMPurify from "dompurify"
+import hljs from "highlight.js/lib/common"
 import { Marked } from "marked"
 
 const httpSchemes = ["http:", "https:"]
@@ -14,6 +15,18 @@ const linkOf = (text: string) => {
 
 const escapeHtml = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+
+// an unclosed fence is still streaming, so it stays plain until the block completes
+const closedFence = (raw: string | undefined) => {
+  const last = raw?.trimEnd().split("\n").at(-1)
+
+  return !last || last.trim().startsWith("```")
+}
+
+const highlight = (text: string, lang: string) =>
+  hljs.getLanguage(lang)
+    ? hljs.highlight(text, { language: lang, ignoreIllegals: true }).value
+    : escapeHtml(text)
 
 const markdown = new Marked({
   async: false,
@@ -58,6 +71,12 @@ const markdown = new Marked({
       }
 
       return `<a href="${url.href.replaceAll('"', "%22")}"><code>${escapeHtml(text)}</code></a>`
+    },
+    code({ text, lang, raw }) {
+      const language = (lang ?? "").split(/\s+/)[0]
+      const body = closedFence(raw) ? highlight(text, language) : escapeHtml(text)
+
+      return `<pre><code class="hljs${language ? ` language-${escapeHtml(language)}` : ""}">${body}</code></pre>`
     },
   },
 })

@@ -5,6 +5,7 @@ import { type Change, isStaged, isUnstaged, parseStatus, type Status } from "@at
 import type { HostView } from "@atrix/host/p2p/hostView.svelte.ts"
 import { m } from "@atrix/i18n/messages.js"
 import { errorText } from "@atrix/ui/attempt.svelte.ts"
+import EmptyState from "@atrix/ui/EmptyState.svelte"
 import ErrorAlert from "@atrix/ui/ErrorAlert.svelte"
 import IconButton from "@atrix/ui/IconButton.svelte"
 import Icon from "@iconify/svelte"
@@ -14,7 +15,11 @@ let { host, cwd }: { host: HostView; cwd: string } = $props()
 
 const FAILED = "git_failed:"
 
+const NO_REPO = "not a git repository"
+
 let status = $state<Status | null>(null)
+
+let uninitialized = $state(false)
 
 let failure = $state<string | null>(null)
 
@@ -39,9 +44,14 @@ const fail = (e: unknown) => {
 const refresh = async () => {
   try {
     status = parseStatus(await git({ kind: "status" }))
+    uninitialized = false
   } catch (e) {
     status = null
-    fail(e)
+    uninitialized = errorText(e).includes(NO_REPO)
+
+    if (!uninitialized) {
+      fail(e)
+    }
   }
 }
 
@@ -81,6 +91,7 @@ $effect(() => {
   void cwd
   failure = null
   status = null
+  uninitialized = false
   refresh()
 })
 </script>
@@ -154,7 +165,7 @@ $effect(() => {
       label={m.git_pull()}
       size="xs"
       busy={busy === "pull"}
-      disabled={busy !== null}
+      disabled={busy !== null || uninitialized}
       onclick={() => run("pull", { kind: "pull" })}
     />
     <IconButton
@@ -162,10 +173,18 @@ $effect(() => {
       label={m.git_push()}
       size="xs"
       busy={busy === "push"}
-      disabled={busy !== null}
+      disabled={busy !== null || uninitialized}
       onclick={() => run("push", { kind: "push" })}
     />
   </header>
+
+  {#if uninitialized}
+    <EmptyState
+      icon="lucide:git-branch"
+      title={m.git_uninitialized_title()}
+      text={m.git_uninitialized_text()}
+    />
+  {/if}
 
   {#if status}
     <form
@@ -209,7 +228,9 @@ $effect(() => {
     {/if}
   {/if}
 
-  <ErrorAlert message={failure} />
+  {#if !uninitialized}
+    <ErrorAlert message={failure} />
+  {/if}
 </div>
 
 {#if diff}
