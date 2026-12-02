@@ -13,7 +13,9 @@ use windows::Win32::Graphics::Gdi::{
     DeleteObject, GetDC, GetDIBits, GetObjectW, ReleaseDC, BITMAP, BITMAPINFO, BITMAPINFOHEADER,
     BI_RGB, DIB_RGB_COLORS, HBITMAP, HGDIOBJ,
 };
-use windows::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_NORMAL, FILE_FLAGS_AND_ATTRIBUTES};
+use windows::Win32::Storage::FileSystem::{
+    GetDriveTypeW, FILE_ATTRIBUTE_NORMAL, FILE_FLAGS_AND_ATTRIBUTES,
+};
 use windows::Win32::UI::Shell::{
     IShellItemImageFactory, SHGetFileInfoW, SHFILEINFOW, SHGFI_PIDL, SHGFI_SYSICONINDEX,
     SHGFI_USEFILEATTRIBUTES, SIIGBF, SIIGBF_BIGGERSIZEOK, SIIGBF_ICONONLY, SIIGBF_RESIZETOFIT,
@@ -23,6 +25,8 @@ use crate::{com, listing};
 
 const ICON_WORKERS: usize = 4;
 const THUMB_WORKERS: usize = 2;
+const REMOTE_WORKERS: usize = 2;
+const DRIVE_REMOTE: u32 = 4;
 const CACHE_BUDGET: usize = 64 * 1024 * 1024;
 const THUMB_QUEUE: usize = 256;
 const ICON_FLAGS: SIIGBF = SIIGBF(SIIGBF_ICONONLY.0 | SIIGBF_BIGGERSIZEOK.0);
@@ -169,6 +173,7 @@ struct Thumbs {
     pending: Mutex<HashMap<String, Vec<UriSchemeResponder>>>,
     icons: Lane,
     thumbs: Lane,
+    remote: Lane,
 }
 
 static THUMBS: LazyLock<Thumbs> = LazyLock::new(|| Thumbs {
@@ -176,6 +181,7 @@ static THUMBS: LazyLock<Thumbs> = LazyLock::new(|| Thumbs {
     pending: Mutex::default(),
     icons: Lane::new(usize::MAX),
     thumbs: Lane::new(THUMB_QUEUE),
+    remote: Lane::new(THUMB_QUEUE),
 });
 
 fn thumbs() -> &'static Thumbs {
@@ -189,14 +195,35 @@ fn thumbs() -> &'static Thumbs {
         for _ in 0..THUMB_WORKERS {
             std::thread::spawn(|| THUMBS.thumbs.run());
         }
+
+        for _ in 0..REMOTE_WORKERS {
+            std::thread::spawn(|| THUMBS.remote.run());
+        }
     });
 
     &THUMBS
 }
 
-// thumbnails decode whole images and videos, so they get their own workers instead of starving icons
-fn lane(kind: Kind) -> &'static Lane {
-    match kind {
+fn remote(key: &str) -> bool {
+    let bytes = key.as_bytes();
+
+    if key.starts_with(r"\\") {
+        return true;
+    }
+
+    bytes.get(1) == Some(&b':')
+        && key
+            .get(..3)
+            .is_some_and(|root| unsafe { GetDriveTypeW(&HSTRING::from(root)) } == DRIVE_REMOTE)
+}
+
+// thumbnails decode whole images and videos, and an unreachable share blocks for tens of seconds, so neither may starve local icons
+fn lane(job: &Job) -> &'static Lane {
+    if remote(&job.key) {
+        return &thumbs().remote;
+    }
+
+    match job.kind {
         Kind::Thumb => &thumbs().thumbs,
         Kind::Icon | Kind::Item => &thumbs().icons,
     }
@@ -411,7 +438,7 @@ pub fn serve(
         waiting.insert(job.waiting(), vec![responder]);
     }
 
-    lane(kind).push(job);
+    lane(&job).push(job);
 }
 
 fn render(key: &str, size: i32, flags: SIIGBF) -> Option<Vec<u8>> {
