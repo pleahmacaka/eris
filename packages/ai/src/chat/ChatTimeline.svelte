@@ -1,9 +1,13 @@
 <script lang="ts">
 import { hasTimeline, type Turn } from "@atrix/host/chat/session.ts"
 import { m } from "@atrix/i18n/messages.js"
-import { untrack } from "svelte"
+import { tick, untrack } from "svelte"
 
-let { scroller, turns }: { scroller?: HTMLElement; turns: Turn[] } = $props()
+let { scroller, turns, reveal }: {
+  scroller?: HTMLElement
+  turns: Turn[]
+  reveal?: (id: string) => unknown
+} = $props()
 
 let active = $state<string | null>(null)
 
@@ -68,8 +72,24 @@ $effect(() => {
   }
 })
 
-const jump = (id: string) =>
-  elementOf(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
+const jump = async (id: string) => {
+  let element = elementOf(id)
+
+  if (!element) {
+    reveal?.(id)
+    await tick()
+
+    element = scroller?.querySelector<HTMLElement>(
+      `[data-turn="${CSS.escape(id)}"]`,
+    )
+
+    if (element) {
+      elements.set(id, element)
+    }
+  }
+
+  element?.scrollIntoView({ behavior: "smooth", block: "start" })
+}
 </script>
 
 {#if hasTimeline(turns)}

@@ -1,10 +1,12 @@
+import type { Attachment } from "svelte/attachments"
+
 const NEAR_REM = 4
 
-export const stickBottom = (scroller: HTMLElement) => {
-  const near = () =>
-    Number.parseFloat(getComputedStyle(document.documentElement).fontSize) *
-    NEAR_REM
+const near = () =>
+  Number.parseFloat(getComputedStyle(document.documentElement).fontSize) *
+  NEAR_REM
 
+export const stickBottom = (scroller: HTMLElement) => {
   let stuck = true
 
   const scrolled = () => {
@@ -28,6 +30,25 @@ export const stickBottom = (scroller: HTMLElement) => {
     scroller.removeEventListener("scroll", scrolled)
   }
 }
+
+// the reverse-column scroller anchors its bottom, so the rendered top is |scrollTop| from the bottom
+export const revealEarlier =
+  (reach: () => void): Attachment<HTMLElement> =>
+  scroller => {
+    const scrolled = () => {
+      const max = scroller.scrollHeight - scroller.clientHeight
+
+      if (max > 0 && Math.abs(scroller.scrollTop) >= max - near()) {
+        reach()
+      }
+    }
+
+    scroller.addEventListener("scroll", scrolled, { passive: true })
+
+    return () => {
+      scroller.removeEventListener("scroll", scrolled)
+    }
+  }
 
 export const pinToggles = (scroller: HTMLElement) => {
   let held: { summary: Element; top: number } | null = null

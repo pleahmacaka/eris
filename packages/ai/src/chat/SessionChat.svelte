@@ -7,7 +7,7 @@ import type { Block } from "@atrix/host/chat/blocks.ts"
 import { sendPrimed } from "@atrix/host/chat/primer.ts"
 import { drainFailures } from "@atrix/host/chat/queue.svelte.ts"
 import { quoteInto } from "@atrix/host/chat/quote.ts"
-import { pinToggles, stickBottom } from "@atrix/host/chat/scroll.ts"
+import { pinToggles, revealEarlier, stickBottom } from "@atrix/host/chat/scroll.ts"
 import { hasTimeline, segmentsOf, turnsOf } from "@atrix/host/chat/session.ts"
 import { openThread, startThread, threadsOf } from "@atrix/host/chat/threads.svelte.ts"
 import type { HostView } from "@atrix/host/p2p/hostView.svelte.ts"
@@ -19,6 +19,7 @@ import { m } from "@atrix/i18n/messages.js"
 import PcbSide from "@atrix/pcb/PcbSide.svelte"
 import { Attempt } from "@atrix/ui/attempt.svelte.ts"
 import ErrorAlert from "@atrix/ui/ErrorAlert.svelte"
+import Icon from "@iconify/svelte"
 import { untrack } from "svelte"
 import AgentReply from "./AgentReply.svelte"
 import ChatCorner from "./ChatCorner.svelte"
@@ -72,6 +73,31 @@ $effect(() => {
 const segments = $derived(segmentsOf(view?.items ?? []))
 
 const turns = $derived(turnsOf(view?.items ?? []))
+
+// only the tail of a long conversation mounts at first; scrolling up reveals more in chunks
+const WINDOW_STEP = 30
+
+let windows = $state<Record<string, number>>({})
+
+const windowSize = $derived(windows[sessionId] ?? WINDOW_STEP)
+
+const earlierCount = $derived(Math.max(0, segments.length - windowSize))
+
+const rendered = $derived(segments.slice(earlierCount))
+
+const reveal = () => {
+  if (earlierCount > 0) {
+    windows[sessionId] = windowSize + WINDOW_STEP
+  }
+}
+
+const revealTurn = (id: string) => {
+  const at = segments.findIndex(s => s.key === id)
+
+  if (at >= 0 && at < earlierCount) {
+    windows[sessionId] = segments.length - at + 6
+  }
+}
 
 const queued = $derived(view?.queued ?? [])
 
@@ -144,6 +170,7 @@ $effect(() => {
           class="scroll-stable flex min-h-0 flex-1 flex-col-reverse overflow-y-auto"
           {@attach pinToggles}
           {@attach stickBottom}
+          {@attach revealEarlier(reveal)}
         >
           <div
             class="content-zoom chat-column relative mx-auto flex w-full flex-col gap-4 px-3 pt-6 pb-2"
@@ -156,9 +183,19 @@ $effect(() => {
                 {m.chat_loading_history()}
               </p>
             {/if}
-            {#each segments as segment, i (segment.key)}
+            {#if earlierCount > 0}
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs mx-auto font-normal text-base-content/55"
+                onclick={reveal}
+              >
+                <Icon icon="lucide:chevron-up" class="size-3.5" />
+                {m.tools_show_earlier({ count: earlierCount })}
+              </button>
+            {/if}
+            {#each rendered as segment, i (segment.key)}
               {#if segment.kind === "activity"}
-                <ToolGroup items={segment.items} latest={i === segments.length - 1} />
+                <ToolGroup items={segment.items} latest={i === rendered.length - 1} />
               {:else if segment.item.type === "user"}
                 <UserPrompt item={segment.item} />
               {:else if segment.item.type === "agent"}
@@ -189,7 +226,7 @@ $effect(() => {
               {:else if segment.item.type === "thought"}
                 <ThoughtNote
                   text={segment.item.text}
-                  live={!!view.running && i === segments.length - 1}
+                  live={!!view.running && i === rendered.length - 1}
                 />
               {:else if segment.item.type === "ui"}
                 <UiBlocks blocks={segment.item.blocks} onAction={reply} onSave={saveApp} />
@@ -227,7 +264,7 @@ $effect(() => {
             <ErrorAlert message={tries.failure ?? drainFailures[sessionId] ?? null} />
           </div>
         </div>
-        <ChatTimeline {scroller} {turns} />
+        <ChatTimeline {scroller} {turns} reveal={revealTurn} />
         <ChatCorner
           {plan}
           {agents}

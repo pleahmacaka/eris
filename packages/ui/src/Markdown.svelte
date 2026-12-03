@@ -86,12 +86,33 @@ const htmlOf = (text: string) =>
 </script>
 
 <script lang="ts">
+const COALESCE_MS = 80
+
 let {
   text,
   look = "markdown",
 }: { text: string; look?: "markdown" | "bubble markdown" | "wiki" | "wiki compact" } = $props()
 
-const html = $derived(htmlOf(text))
+const initial = () => htmlOf(text)
+
+let html = $state(initial())
+
+let painted = initial()
+
+// streaming deltas reparse the whole message, so trailing updates are coalesced
+$effect(() => {
+  if (text === painted) {
+    return
+  }
+
+  const next = text
+  const timer = setTimeout(() => {
+    painted = next
+    html = htmlOf(next)
+  }, COALESCE_MS)
+
+  return () => clearTimeout(timer)
+})
 </script>
 
 <div class={look}>{@html html}</div>
