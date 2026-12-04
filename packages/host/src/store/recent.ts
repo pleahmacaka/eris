@@ -59,7 +59,10 @@ const sessions = (): Recent[] =>
         title: s.title || m.common_untitled(),
         running: external.get(s.sessionId) === true,
         live: external.has(s.sessionId),
-        at: s.updatedAt ? Date.parse(s.updatedAt) : 0,
+        at: Math.max(
+          s.updatedAt ? Date.parse(s.updatedAt) : 0,
+          host.view.state?.turns?.[s.sessionId]?.at ?? 0,
+        ),
         ...describe(harness),
       })),
     )

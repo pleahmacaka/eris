@@ -61,7 +61,7 @@ const sessionRows = (all: Recent[], kept: Set<string>): Row[] => {
       const id = item.current.id
       const summary = open.get(id)
 
-      if (!summary && !kept.has(item.key)) {
+      if (!summary && !external.has(id) && !kept.has(item.key)) {
         return []
       }
 

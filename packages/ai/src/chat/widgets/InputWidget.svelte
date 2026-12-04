@@ -154,7 +154,7 @@ const keydown = (e: KeyboardEvent) => {
     }
   }
 
-  if (recall() && e.key === "Escape" && !e.repeat) {
+  if (e.key === "Escape" && !e.repeat && recall()) {
     e.preventDefault()
 
     return
