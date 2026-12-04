@@ -211,5 +211,6 @@
   "dock_edit_show_palette": "Add widgets",
   "dock_media_collapse": "Collapse now playing",
   "dock_media_expand": "Expand now playing",
-  "dock_media_seek": "Playback position"
+  "dock_media_seek": "Playback position",
+  "dock_reload": "Reload"
 }

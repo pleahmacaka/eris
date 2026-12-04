@@ -1230,5 +1230,7 @@
   "voice_talking_in": "통화 중",
   "voice_you": "나",
   "voice_duration": "통화 시간",
-  "voice_stop_reply": "응답 중지"
+  "voice_stop_reply": "응답 중지",
+  "calendar_failed": "캘린더를 표시할 수 없습니다. 다시 불러오세요.",
+  "calendar_reload": "다시 불러오기"
 }

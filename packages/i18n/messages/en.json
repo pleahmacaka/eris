@@ -1230,5 +1230,7 @@
   "voice_talking_in": "Talking in",
   "voice_you": "You",
   "voice_duration": "Call duration",
-  "voice_stop_reply": "Stop reply"
+  "voice_stop_reply": "Stop reply",
+  "calendar_failed": "The calendar could not be shown. Reload it.",
+  "calendar_reload": "Reload"
 }

@@ -211,5 +211,6 @@
   "dock_edit_show_palette": "위젯 추가",
   "dock_media_collapse": "재생 정보 접기",
   "dock_media_expand": "재생 정보 펼치기",
-  "dock_media_seek": "재생 위치"
+  "dock_media_seek": "재생 위치",
+  "dock_reload": "다시 불러오기"
 }

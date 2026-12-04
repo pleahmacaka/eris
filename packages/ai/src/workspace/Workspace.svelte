@@ -71,7 +71,15 @@ const sharedInput = $derived(panes.shared && panes.leaves.length > 1)
     {@render files?.()}
   {:else if nav.page === "calendar"}
     {#if hosts.length > 0}
-      <CalendarView {hosts} />
+      <svelte:boundary>
+        <CalendarView {hosts} />
+
+        {#snippet failed(_error, reset)}
+          <EmptyState icon="lucide:calendar-x" text={m.calendar_failed()} centered>
+            <button type="button" class="btn btn-sm" onclick={reset}>{m.calendar_reload()}</button>
+          </EmptyState>
+        {/snippet}
+      </svelte:boundary>
     {:else}
       {@render noHost()}
     {/if}

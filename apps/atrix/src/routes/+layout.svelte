@@ -52,9 +52,12 @@ const lockable = !android
 
 document.documentElement.lang = currentLocale()
 
+if (!overlay && !floating) {
+  startLogging()
+}
+
 if (!overlay && !shell) {
   if (!floating) {
-    startLogging()
     startTokscaleSubmit()
 
     if (lockable) {

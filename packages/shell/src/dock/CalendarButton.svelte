@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from "@atrix/i18n/messages.js"
+  import EmptyState from "@atrix/ui/EmptyState.svelte"
   import Popover, { type Placement } from "@atrix/ui/Popover.svelte"
   import { listen } from "@tauri-apps/api/event"
   import * as native from "#lib/native/index.js"
@@ -46,5 +47,13 @@
     <Clock {clock24h} {showSeconds} {align} {compact} active={open} trigger={p} />
   {/snippet}
 
-  <CalendarPanel {open} {startFull} onclose={() => (open = false)} />
+  <svelte:boundary>
+    <CalendarPanel {open} {startFull} onclose={() => (open = false)} />
+
+    {#snippet failed(_error, reset)}
+      <EmptyState icon="lucide:calendar-x" text={m.calendar_failed()}>
+        <button type="button" class="btn btn-sm" onclick={reset}>{m.calendar_reload()}</button>
+      </EmptyState>
+    {/snippet}
+  </svelte:boundary>
 </Popover>
