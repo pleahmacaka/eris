@@ -26,11 +26,11 @@ const attempt = new Attempt()
 
 const selected = $derived(options.find(p => p.key === value))
 
-const pending = $derived(selected?.kind === "harness" && selected.state !== "installed" ? selected : null)
+const pending = $derived(selected && selected.state !== "installed" ? selected : null)
 
 const harnesses = (installed: boolean): Choice[] =>
   options.flatMap(p =>
-    p.kind === "harness" && (p.state === "installed") === installed
+    (p.state === "installed") === installed
       ? [{ value: p.key, name: p.label, detail: p.detail, icon: p.icon }]
       : [],
   )
@@ -53,12 +53,6 @@ const install = (host: string, harness: string) =>
     groups={[
       { label: m.harness_group_installed(), choices: harnesses(true) },
       { label: m.harness_available(), choices: harnesses(false) },
-      {
-        label: m.agent_provider_gateway(),
-        choices: options
-          .filter(p => p.kind === "gateway")
-          .map(p => ({ value: p.key, name: p.label, icon: p.icon })),
-      },
     ]}
   />
   {#if pending}

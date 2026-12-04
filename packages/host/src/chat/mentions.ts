@@ -11,7 +11,6 @@ import { TAGS, tagged } from "./tags.ts"
 
 export type Mention =
   | { kind: "session"; host: string; id: string; title: string }
-  | { kind: "chat"; id: string; title: string }
   | { kind: "doc"; key: string; title: string }
   | { kind: "agent"; id: string; title: string }
   | { kind: "member"; id: string; title: string }
@@ -88,18 +87,6 @@ export const conversations = (query: string, self: string) =>
         ]
       }
 
-      if (current.kind === "chat" && current.id !== self) {
-        return [
-          {
-            token: `#${r.title}`,
-            label: r.title,
-            detail: r.source,
-            icon: r.icon,
-            mention: { kind: "chat", id: current.id, title: r.title },
-          },
-        ]
-      }
-
       return []
     }),
     query,
@@ -141,15 +128,14 @@ const agentLine = (id: string) => {
   }
 
   const provider = providerOf(agent)
-  const reach =
-    provider?.kind === "harness"
-      ? [
-          `harness "${provider.harness}"`,
-          provider.host !== LOCAL && `on device "${provider.detail}"`,
-        ]
-          .filter(Boolean)
-          .join(" ")
-      : "an API model, not reachable as an Atrix session"
+  const reach = provider
+    ? [
+        `harness "${provider.harness}"`,
+        provider.host !== LOCAL && `on device "${provider.detail}"`,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : "no available harness"
   const facts = [
     `provider: ${reach}`,
     agent.model && `model: ${agent.model}`,
@@ -230,7 +216,7 @@ const fileOf = (s: Suggestion) => {
     return documentFile(mention.key, mention.title)
   }
 
-  if (mention.kind === "session" || mention.kind === "chat") {
+  if (mention.kind === "session") {
     return conversationFile(mention, mention.title)
   }
 

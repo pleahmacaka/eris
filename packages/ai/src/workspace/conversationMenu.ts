@@ -1,4 +1,3 @@
-import { chats } from "@atrix/host/chat/chats.svelte.ts"
 import { hostById, LOCAL } from "@atrix/host/p2p/hosts.svelte.ts"
 import { type Row, setPinned } from "@atrix/host/store/conversations.svelte.ts"
 import { goPage, openConversation } from "@atrix/host/store/nav.svelte.ts"
@@ -44,23 +43,6 @@ const readItems = (row: Row): MenuItem[] => {
 
 const closeItems = (row: Row): MenuItem[] => {
   const current = row.item.current
-
-  if (current.kind === "chat") {
-    return [
-      "separator",
-      {
-        label: m.menu_delete_chat(),
-        icon: "lucide:trash-2",
-        danger: true,
-        confirm: m.menu_confirm_delete(),
-        run: () => {
-          setPinned(row.item.key, false)
-
-          return chats.remove(current.id)
-        },
-      },
-    ]
-  }
 
   const host = hostById(current.host)
 

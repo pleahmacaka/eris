@@ -1,10 +1,8 @@
 <script lang="ts">
-import ModelChat from "@atrix/ai/chat/ModelChat.svelte"
 import SessionChat from "@atrix/ai/chat/SessionChat.svelte"
 import FloatSidebar from "@atrix/ai/workspace/FloatSidebar.svelte"
 import Start from "@atrix/ai/workspace/Start.svelte"
-import { chats } from "@atrix/host/chat/chats.svelte.ts"
-import { askNav, type HostEntry, RemoteChat, RemoteHosts, remoteHost } from "@atrix/host/p2p/float.svelte.ts"
+import { askNav, type HostEntry, RemoteHosts, remoteHost } from "@atrix/host/p2p/float.svelte.ts"
 import { hostById, LOCAL } from "@atrix/host/p2p/hosts.svelte.ts"
 import { panes } from "@atrix/host/store/panes.svelte.ts"
 import { m } from "@atrix/i18n/messages.js"
@@ -24,8 +22,6 @@ const hostId = query.get("host") ?? LOCAL
 
 const sessionId = query.get("id") ?? ""
 
-const chatId = query.get("chat")
-
 const remote = sidebar || fresh ? null : remoteHost(hostId)
 
 const remotes = fresh ? new RemoteHosts() : null
@@ -36,22 +32,15 @@ const startedHost = $derived(started ? hostById(started.host) : undefined)
 
 const host = remote?.view
 
-const chat = chatId ? new RemoteChat(chatId) : null
-
-const stored = $derived(chatId ? chats.find(chatId) : undefined)
-
 const opening = new Attempt()
 
 const title = $derived(
-  stored?.title ??
-    host?.views[sessionId]?.title ??
+  host?.views[sessionId]?.title ??
     (started ? startedHost?.views[started.id]?.title : null) ??
     (fresh ? m.chat_new() : ""),
 )
 
-if (chatId) {
-  panes.open({ kind: "chat", id: chatId })
-} else if (fresh) {
+if (fresh) {
   panes.open(null)
 } else if (!sidebar) {
   panes.open({ kind: "session", host: hostId, id: sessionId })
@@ -90,20 +79,12 @@ $effect(() => {
 
   opening.run(async () => {
     await remote.ready
-
-    if (chat) {
-      await chat.ready
-
-      return
-    }
-
     await remote.view.refresh()
     await remote.view.open(sessionId)
   })
 
   return () => {
     remote.stop()
-    chat?.close()
   }
 })
 </script>
@@ -143,8 +124,6 @@ $effect(() => {
       {:else}
         <Start />
       {/if}
-    {:else if chat && stored}
-      <ModelChat {stored} remote={chat} />
     {:else if opening.failure}
       <div class="grid flex-1 place-items-center p-6">
         <ErrorAlert message={opening.failure} />

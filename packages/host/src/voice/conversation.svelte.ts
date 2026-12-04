@@ -1,10 +1,7 @@
 import { m } from "@atrix/i18n/messages.js"
-import { chats } from "#lib/chat/chats.svelte.ts"
-import { chatFor } from "#lib/chat/live.svelte.ts"
 import { unshiftQueue } from "#lib/chat/queue.svelte.ts"
 import { hostById } from "#lib/p2p/hosts.svelte.ts"
 import { CAPTURE_RATE, Capture, wavOf } from "./capture.ts"
-import { CHAT_HOST } from "./chatCall.ts"
 import { loudness, rms, Vad, type VadEvent } from "./vad.ts"
 import { voice } from "./voice.svelte.ts"
 
@@ -392,17 +389,6 @@ class Conversation {
   }
 
   #interrupt = (owner: string) => {
-    if (this.host === CHAT_HOST) {
-      const stored = chats.find(owner)
-      const chat = stored && chatFor(stored)
-
-      if (chat?.status === "submitted" || chat?.status === "streaming") {
-        void chat.stop()
-      }
-
-      return
-    }
-
     const host = this.host ? hostById(this.host) : undefined
 
     if (host?.views[owner]?.running) {

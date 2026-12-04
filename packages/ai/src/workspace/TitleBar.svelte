@@ -3,7 +3,7 @@ import { logFailure } from "@atrix/core/logging.ts"
 import { baseName } from "@atrix/core/path.ts"
 import { desktop } from "@atrix/core/platform.ts"
 import { repoIcon } from "@atrix/host/harness/brands.ts"
-import { floatChat, floating, floatOut } from "@atrix/host/p2p/float.svelte.ts"
+import { floating, floatOut } from "@atrix/host/p2p/float.svelte.ts"
 import { hostById } from "@atrix/host/p2p/hosts.svelte.ts"
 import { keyOf } from "@atrix/host/store/keys.ts"
 import { nav, openConversation } from "@atrix/host/store/nav.svelte.ts"
@@ -19,8 +19,6 @@ import Icon from "@iconify/svelte"
 const info = $derived(describe(panes.active.current))
 
 const split = $derived(panes.leaves.length > 1)
-
-const chat = $derived(panes.active.current?.kind === "chat" ? panes.active.current : null)
 
 const session = $derived(
   panes.active.current?.kind === "session" ? panes.active.current : null,
@@ -136,16 +134,8 @@ const rename = (current: Recent["current"], key: string, value: string) => {
       class="shrink-0"
       onclick={() => floatOut(target, info?.title ?? "")}
     />
-  {:else if !split && desktop && nav.page === "chat" && chat && !floating.has(chat.id)}
-    {@const target = chat}
-    <IconButton
-      icon="lucide:picture-in-picture-2"
-      label={m.float_out()}
-      class="shrink-0"
-      onclick={() => floatChat(target.id, info?.title ?? "")}
-    />
   {/if}
-  {#if nav.page === "chat" && !split && (session || chat)}
+  {#if nav.page === "chat" && !split && session}
     <IconButton
       icon={panes.hasSide() ? "lucide:panel-right-close" : "lucide:panel-right-open"}
       label={m.shell_side_panel()}

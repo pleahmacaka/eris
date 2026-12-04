@@ -9,7 +9,6 @@ import {
   PART_NAME,
   resolve,
 } from "#lib/agents/compose.ts"
-import { chats } from "#lib/chat/chats.svelte.ts"
 import { matchChoice } from "#lib/chat/choices.ts"
 import { prime } from "#lib/chat/primer.ts"
 import { TAGS } from "#lib/chat/tags.ts"
@@ -21,8 +20,6 @@ import type {
   Presence,
   ProviderChoice,
 } from "#lib/p2p/protocol.ts"
-import { activeGateways } from "#lib/store/gatewayCatalog.ts"
-import { gatewayIcon } from "#lib/store/gateways.svelte.ts"
 import {
   local,
   type PartKind,
@@ -30,35 +27,23 @@ import {
   type StoredPrompt,
 } from "#lib/store/local.svelte.ts"
 
-export type Provider =
-  | {
-      key: string
-      kind: "harness"
-      label: string
-      detail: string
-      icon: string
-      host: string
-      harness: string
-      base: string
-      state: Presence
-    }
-  | {
-      key: string
-      kind: "gateway"
-      label: string
-      detail: string
-      icon: string
-      gateway: string
-      model: string
-    }
+export type Provider = {
+  key: string
+  label: string
+  detail: string
+  icon: string
+  host: string
+  harness: string
+  base: string
+  state: Presence
+}
 
-const harnessProviders = (): Provider[] =>
+export const providers = (): Provider[] =>
   hostList().flatMap(host =>
     (host.view.state?.available ?? [])
       .filter(a => a.state !== "missing")
       .map(a => ({
         key: `harness:${host.id}:${a.id}`,
-        kind: "harness",
         label: a.name,
         detail: host.name,
         icon: brandIcon(a.id),
@@ -68,22 +53,6 @@ const harnessProviders = (): Provider[] =>
         state: a.state,
       })),
   )
-
-const gatewayProviders = (): Provider[] =>
-  activeGateways().map(g => ({
-    key: `gateway:${g.id}`,
-    kind: "gateway",
-    label: g.name,
-    detail: m.target_api(),
-    icon: gatewayIcon(g),
-    gateway: g.id,
-    model: g.model,
-  }))
-
-export const providers = (): Provider[] => [
-  ...harnessProviders(),
-  ...gatewayProviders(),
-]
 
 const legacyProvider = (list: Provider[], key: string) => {
   const [kind, host, ...rest] = key.split(":")
@@ -110,7 +79,6 @@ export type Template = {
   id: string
   name: () => string
   icon: string
-  prefer: "harness" | "gateway"
   model: string
   effort: string
   instructions: string
@@ -139,7 +107,6 @@ export const TEMPLATES: Template[] = [
     id: "developer",
     name: m.agent_template_dev,
     icon: "lucide:code-xml",
-    prefer: "harness",
     model: "opus",
     effort: "high",
     instructions: DEVELOPER,
@@ -149,7 +116,6 @@ export const TEMPLATES: Template[] = [
     id: "voice",
     name: m.agent_template_voice,
     icon: "lucide:audio-lines",
-    prefer: "gateway",
     model: "",
     effort: "low",
     instructions: VOICE,
@@ -157,22 +123,15 @@ export const TEMPLATES: Template[] = [
   },
 ]
 
-const matches = (provider: Provider, prefer: Template["prefer"]) =>
-  provider.kind === prefer &&
-  (provider.kind !== "harness" || provider.state === "installed")
-
 export const fromTemplate = (
   template: Template,
 ): Omit<StoredAgent, "id" | "at"> => {
-  const list = providers()
-  const provider =
-    list.find(p => matches(p, template.prefer)) ??
-    list.find(p => p.kind === "gateway" || p.state === "installed")
+  const provider = providers().find(p => p.state === "installed")
 
   return {
     name: template.name(),
     provider: provider?.key ?? "",
-    model: provider?.kind === "gateway" ? provider.model : template.model,
+    model: template.model,
     effort: template.effort,
     instructions: template.instructions,
     variables: template.variables(),
@@ -216,7 +175,7 @@ export const agentHost = (id: string) => {
   const agent = agents.find(id)
   const provider = agent ? providerOf(agent) : undefined
 
-  return provider?.kind === "harness" ? provider.host : null
+  return provider?.host ?? null
 }
 
 export const PROMPT_NAME = PART_NAME
@@ -269,9 +228,7 @@ const configure = async (view: HostView, id: string, agent: StoredAgent) => {
   }
 }
 
-export type Opened =
-  | { kind: "session"; host: string; id: string }
-  | { kind: "chat"; id: string }
+export type Opened = { kind: "session"; host: string; id: string }
 
 export const agentInstructions = (agent: StoredAgent, cwd: string) =>
   resolve(local.data.prompts, agent.instructions, {
@@ -311,22 +268,6 @@ export const compositionOf = (
   cwd: cwd || null,
 })
 
-const openChat = async (
-  agent: StoredAgent,
-  provider: Extract<Provider, { kind: "gateway" }>,
-) => {
-  const id = chats.create(provider.gateway, agent.model || provider.model)
-  const stored = chats.find(id)
-
-  if (stored) {
-    stored.instructions = agentInstructions(agent, "")
-    stored.title = agent.name
-    await local.save()
-  }
-
-  return { kind: "chat", id } as const
-}
-
 const composeOn = async (
   view: HostView,
   agent: StoredAgent,
@@ -336,10 +277,9 @@ const composeOn = async (
 
 export const warmAgent = async (agent: StoredAgent) => {
   const provider = providerOf(agent)
-  const view =
-    provider?.kind === "harness" ? hostById(provider.host) : undefined
+  const view = provider ? hostById(provider.host) : undefined
 
-  if (provider?.kind === "harness" && view) {
+  if (provider && view) {
     const folder = agent.cwd || view.state?.home || ""
 
     await view.warm(await composeOn(view, agent, provider.harness, folder))
@@ -348,7 +288,7 @@ export const warmAgent = async (agent: StoredAgent) => {
 
 const openSession = async (
   agent: StoredAgent,
-  provider: Extract<Provider, { kind: "harness" }>,
+  provider: Provider,
   cwd: string,
   primed: boolean,
 ) => {
@@ -389,7 +329,5 @@ export const openAgent = async (
     throw new Error(m.agent_provider_missing())
   }
 
-  return provider.kind === "gateway"
-    ? openChat(agent, provider)
-    : openSession(agent, provider, cwd, primed)
+  return openSession(agent, provider, cwd, primed)
 }

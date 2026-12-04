@@ -1,11 +1,7 @@
 import { agents, providerOf } from "@atrix/host/agents/agents.svelte.ts"
 import { brandIcon } from "@atrix/host/harness/brands.ts"
 import type { HostEntry } from "@atrix/host/p2p/hosts.svelte.ts"
-import { activeGateways } from "@atrix/host/store/gatewayCatalog.ts"
-import { gatewayIcon } from "@atrix/host/store/gateways.svelte.ts"
 import { m } from "@atrix/i18n/messages.js"
-
-export const GATEWAY = "gateway"
 
 export const AGENT = "agent"
 
@@ -16,8 +12,6 @@ export type TargetOption = {
   group: string
   badge?: { icon: string; label: string }
 }
-
-export const gatewayKey = (id: string) => `${GATEWAY}\n${id}`
 
 export const agentKey = (id: string) => `${AGENT}\n${id}`
 
@@ -46,13 +40,6 @@ const agentTargets = (): TargetOption[] =>
 
 export const targetsOf = (hosts: HostEntry[]): TargetOption[] => [
   ...agentTargets(),
-  ...activeGateways().map(g => ({
-    key: gatewayKey(g.id),
-    icon: gatewayIcon(g),
-    label: g.name,
-    group: "",
-    badge: { icon: "lucide:plug", label: m.target_api() },
-  })),
   ...hosts.flatMap(host =>
     (host.view.state?.harnesses ?? [])
       .filter(h => h.enabled)

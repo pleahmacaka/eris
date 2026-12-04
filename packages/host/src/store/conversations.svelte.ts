@@ -2,7 +2,6 @@ import { persist, persisted } from "@atrix/core/store/stored.svelte.ts"
 import { z } from "zod"
 import { hostList } from "#lib/p2p/hosts.svelte.ts"
 import { type Recent, recents } from "./recent.ts"
-import { unread } from "./unread.svelte.ts"
 
 export type Status = "waiting" | "running" | "done" | "idle"
 
@@ -96,26 +95,15 @@ const sessionRows = (all: Recent[], kept: Set<string>): Row[] => {
   })
 }
 
-const chatRow = (item: Recent): Row => ({
-  item,
-  id: item.current.id,
-  status: unread.has(item.key) ? "done" : "idle",
-  turn: 0,
-  pinned: false,
-  at: item.at,
-  since: item.at > 0 ? item.at : null,
-  subagents: [],
-})
-
 const byTime = (a: Row, b: Row) => b.at - a.at
 
 export const conversations = () => {
   const kept = new Set(pins.keys)
   const all = recents()
-  const rows = [
-    ...sessionRows(all, kept),
-    ...all.filter(r => r.current.kind === "chat").map(chatRow),
-  ].map(r => ({ ...r, pinned: kept.has(r.item.key) }))
+  const rows = sessionRows(all, kept).map(r => ({
+    ...r,
+    pinned: kept.has(r.item.key),
+  }))
   const byKey = new Map(rows.map(r => [r.item.key, r]))
 
   return {

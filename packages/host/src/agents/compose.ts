@@ -222,7 +222,7 @@ export const blueprintIn = (text: string): Blueprint | null => {
   }
 }
 
-export type BriefProvider = { key: string; kind: string; label: string }
+export type BriefProvider = { key: string; label: string }
 
 export const builderBrief = (
   providers: BriefProvider[],
@@ -237,7 +237,7 @@ Atrix composes an agent from reusable parts, following Mastra conventions:
 - A part may require skills, tools or MCP servers by name.
 
 Providers the agent can run on (use the key):
-${providers.map(p => `- ${p.key}: ${p.label} (${p.kind})`).join("\n") || "- none"}
+${providers.map(p => `- ${p.key}: ${p.label}`).join("\n") || "- none"}
 
 Existing parts you can reuse with {{#name}} or {{name}}:
 ${library.map(p => `- ${p.name} (${kindOf(p)})`).join("\n") || "- none"}

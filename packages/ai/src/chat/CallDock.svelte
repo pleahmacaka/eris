@@ -4,7 +4,6 @@ import { hostById } from "@atrix/host/p2p/hosts.svelte.ts"
 import { openConversation } from "@atrix/host/store/nav.svelte.ts"
 import { panes } from "@atrix/host/store/panes.svelte.ts"
 import { bubble, type CallSync, callState, folded, palette, replyOf } from "@atrix/host/voice/call.svelte.ts"
-import { CHAT_HOST, chatViewOf } from "@atrix/host/voice/chatCall.ts"
 import { conversation } from "@atrix/host/voice/conversation.svelte.ts"
 import { mirrorCall } from "@atrix/host/voice/overlay.svelte.ts"
 import { voice } from "@atrix/host/voice/voice.svelte.ts"
@@ -13,13 +12,7 @@ import CallBubble from "./CallBubble.svelte"
 
 const host = $derived(conversation.host ? hostById(conversation.host) : undefined)
 
-const view = $derived(
-  !conversation.owner
-    ? undefined
-    : conversation.host === CHAT_HOST
-      ? chatViewOf(conversation.owner)
-      : host?.views[conversation.owner],
-)
+const view = $derived(conversation.owner ? host?.views[conversation.owner] : undefined)
 
 const call = $derived(callState(view?.running ?? false, view?.items ?? []))
 
@@ -53,12 +46,6 @@ const open = () => {
   const hostId = conversation.host
 
   if (!owner || !hostId) {
-    return
-  }
-
-  if (hostId === CHAT_HOST) {
-    openConversation({ kind: "chat", id: owner })
-
     return
   }
 

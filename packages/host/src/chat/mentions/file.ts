@@ -1,7 +1,6 @@
 import { m } from "@atrix/i18n/messages.js"
 import type { ChatItem } from "#lib/acp/items.ts"
 import { hostById, LOCAL } from "#lib/p2p/hosts.svelte.ts"
-import { chats } from "../chats.svelte.ts"
 
 const TRANSCRIPT_CHARS = 20_000
 
@@ -37,21 +36,7 @@ const sessionText = async (host: string, id: string) => {
   return text
 }
 
-const chatText = (id: string) =>
-  (chats.find(id)?.messages ?? [])
-    .map(message => {
-      const text = message.parts
-        .flatMap(p => (p.type === "text" ? p.text : []))
-        .join("")
-
-      return `${message.role === "user" ? "User" : "Assistant"}: ${text}`
-    })
-    .join("\n\n")
-    .slice(-TRANSCRIPT_CHARS)
-
-type ConversationRef =
-  | { kind: "session"; host: string; id: string }
-  | { kind: "chat"; id: string }
+type ConversationRef = { host: string; id: string }
 
 const fileOf = (body: string, title: string) =>
   new File([body], `${title}.md`, { type: "text/markdown" })
@@ -66,10 +51,7 @@ export const documentFile = async (key: string, title: string) => {
 }
 
 export const conversationFile = async (ref: ConversationRef, title: string) => {
-  const text =
-    ref.kind === "session"
-      ? await sessionText(ref.host, ref.id)
-      : chatText(ref.id)
+  const text = await sessionText(ref.host, ref.id)
 
   return fileOf(
     `<atrix-conversation title="${title}">\n${text}\n</atrix-conversation>`,

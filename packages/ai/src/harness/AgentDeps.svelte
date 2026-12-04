@@ -34,7 +34,7 @@ let {
 
 const ATRIX_TOOL_SET = new Set<string>(ATRIX_TOOLS)
 
-const harness = $derived(provider?.kind === "harness" ? provider : null)
+const harness = $derived(provider ?? null)
 
 const view = $derived(harness ? hostById(harness.host) : undefined)
 

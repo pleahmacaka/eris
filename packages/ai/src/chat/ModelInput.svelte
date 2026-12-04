@@ -1,5 +1,5 @@
 <script lang="ts">
-import { modelIcon } from "@atrix/host/store/gateways.svelte.ts"
+import { modelIcon, modelIds } from "@atrix/host/store/gateways.svelte.ts"
 import { m } from "@atrix/i18n/messages.js"
 import IconSelect from "@atrix/ui/IconSelect.svelte"
 import Icon from "@iconify/svelte"
@@ -16,8 +16,6 @@ const load = async () => {
   if (ids.length > 0) {
     return
   }
-
-  const { modelIds } = await import("@atrix/host/chat/live.svelte.ts")
 
   ids = await modelIds(gateway)
 }

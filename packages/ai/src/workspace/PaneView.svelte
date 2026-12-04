@@ -1,9 +1,8 @@
 <script lang="ts">
 import { isGoneError } from "@atrix/core/errors.ts"
 import { desktop } from "@atrix/core/platform.ts"
-import { chats } from "@atrix/host/chat/chats.svelte.ts"
 import { paneComposers } from "@atrix/host/chat/composer.svelte.ts"
-import { floatChat, floating, floatOut } from "@atrix/host/p2p/float.svelte.ts"
+import { floating, floatOut } from "@atrix/host/p2p/float.svelte.ts"
 import { hostById } from "@atrix/host/p2p/hosts.svelte.ts"
 import { attention } from "@atrix/host/store/attention.svelte.ts"
 import { droppedConversation, isConversationDrag, isNewChatDrag } from "@atrix/host/store/drag.ts"
@@ -51,10 +50,6 @@ const action = useAction(pane())
 const current = $derived(leaf.current)
 
 const session = $derived(current?.kind === "session" ? current : null)
-
-const chat = $derived(current?.kind === "chat" ? current : null)
-
-const stored = $derived(chat ? chats.find(chat.id) : null)
 
 const host = $derived(session ? hostById(session.host) : undefined)
 
@@ -208,13 +203,6 @@ const focusInput = (e: PointerEvent) => {
       size="xs"
       onclick={() => floatOut(session, title)}
     />
-  {:else if desktop && chat && !floating.has(chat.id)}
-    <IconButton
-      icon="lucide:picture-in-picture-2"
-      label={m.float_out()}
-      size="xs"
-      onclick={() => floatChat(chat.id, title)}
-    />
   {/if}
 {/snippet}
 
@@ -278,13 +266,7 @@ const focusInput = (e: PointerEvent) => {
     </header>
   {/if}
 
-  {#if stored}
-    {#await import("#lib/chat/ModelChat.svelte") then { default: ModelChat }}
-      {#key stored.id}
-        <ModelChat {stored} />
-      {/key}
-    {/await}
-  {:else if opening.failure}
+  {#if opening.failure}
     <div class="grid flex-1 place-items-center p-6">
       <ErrorAlert message={opening.failure} />
     </div>

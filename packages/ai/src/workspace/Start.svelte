@@ -7,15 +7,12 @@ import {
   openAgent,
   warmAgent,
 } from "@atrix/host/agents/agents.svelte.ts"
-import { chats } from "@atrix/host/chat/chats.svelte.ts"
 import { matchChoice } from "@atrix/host/chat/choices.ts"
 import { sendPrimed } from "@atrix/host/chat/primer.ts"
 import { hostById, hostList } from "@atrix/host/p2p/hosts.svelte.ts"
 import type { ConfigChoice } from "@atrix/host/p2p/protocol.ts"
-import { findGateway } from "@atrix/host/store/gatewayCatalog.ts"
 import { type Current, nav, openConversation, type Target } from "@atrix/host/store/nav.svelte.ts"
 import { panes, usePane } from "@atrix/host/store/panes.svelte.ts"
-import { CHAT_HOST } from "@atrix/host/voice/chatCall.ts"
 import { conversation } from "@atrix/host/voice/conversation.svelte.ts"
 import { m } from "@atrix/i18n/messages.js"
 import { Attempt } from "@atrix/ui/attempt.svelte.ts"
@@ -28,7 +25,6 @@ import { fade } from "svelte/transition"
 import { BUBBLE } from "#lib/chat/bubble.ts"
 import Composer from "#lib/chat/Composer.svelte"
 import ModelEffort from "#lib/chat/ModelEffort.svelte"
-import ModelInput from "#lib/chat/ModelInput.svelte"
 import {
   efforts,
   OPTION_ICONS,
@@ -37,7 +33,7 @@ import {
 } from "#lib/chat/models.ts"
 import UsageGraph from "#lib/workspace/UsageGraph.svelte"
 import FolderPicker from "./FolderPicker.svelte"
-import { AGENT, agentKey, GATEWAY, gatewayKey, harnessKey, targetsOf } from "./targets.ts"
+import { AGENT, agentKey, harnessKey, targetsOf } from "./targets.ts"
 
 const attempt = new Attempt()
 
@@ -47,15 +43,10 @@ const hosts = $derived(hostList())
 
 const options = $derived(targetsOf(hosts))
 
-const keyOf = (target: Target) => {
-  if (target.kind === "model") {
-    return gatewayKey(target.gateway)
-  }
-
-  return target.kind === "agent"
+const keyOf = (target: Target) =>
+  target.kind === "agent"
     ? agentKey(target.id)
     : harnessKey(target.host, target.harness)
-}
 
 const targetKey = $derived(keyOf(nav.target))
 
@@ -77,13 +68,8 @@ $effect(() => {
   }
 })
 
-const hostOf = (target: Target) => {
-  if (target.kind === "model") {
-    return null
-  }
-
-  return target.kind === "agent" ? agentHost(target.id) : target.host
-}
+const hostOf = (target: Target) =>
+  target.kind === "agent" ? agentHost(target.id) : target.host
 
 const cwdOn = (host: string | null) => {
   const target = nav.target
@@ -92,7 +78,7 @@ const cwdOn = (host: string | null) => {
     return ""
   }
 
-  return target.kind !== "model" && hostOf(target) === host
+  return hostOf(target) === host
     ? target.cwd
     : (hostById(host)?.state?.home ?? "")
 }
@@ -105,19 +91,6 @@ const choose = (key: string) => {
       kind: "agent",
       id: second,
       cwd: agents.find(second)?.cwd || cwdOn(agentHost(second)),
-    }
-
-    return
-  }
-
-  if (first === GATEWAY) {
-    nav.target = {
-      kind: "model",
-      gateway: second,
-      model:
-        chats.list.find(c => c.gateway === second)?.model ??
-        findGateway(second)?.model ??
-        "",
     }
 
     return
@@ -255,40 +228,16 @@ const startAgent = async (
   return openAgent(agent, target.cwd.trim())
 }
 
-const begin = async (target: Target): Promise<Opened> => {
-  if (target.kind === "model") {
-    return { kind: "chat", id: chats.create(target.gateway, target.model) }
-  }
-
-  return target.kind === "agent" ? startAgent(target) : startSession(target)
-}
+const begin = (target: Target): Promise<Opened> =>
+  target.kind === "agent" ? startAgent(target) : startSession(target)
 
 const call = () =>
   attempt.run(async () => {
     const opened = await begin(nav.target)
 
     glide(opened)
-    conversation.start(
-      opened.id,
-      opened.kind === "chat" ? CHAT_HOST : opened.host,
-    )
+    conversation.start(opened.id, opened.host)
   })
-
-const sendChat = async (id: string, text: string, files: File[]) => {
-  const stored = chats.find(id)
-
-  if (!stored) {
-    return
-  }
-
-  const { chatFor } = await import("@atrix/host/chat/live.svelte.ts")
-  const { toFilePart } = await import("@atrix/host/chat/attachments.ts")
-
-  chatFor(stored).sendMessage({
-    text,
-    files: await Promise.all(files.map(file => toFilePart(file))),
-  })
-}
 
 const send = (text: string, files: File[]) => {
   pending = text
@@ -298,14 +247,6 @@ const send = (text: string, files: File[]) => {
 
 const deliver = async (text: string, files: File[]) => {
     const opened = await begin(nav.target)
-
-    if (opened.kind === "chat") {
-      await sendChat(opened.id, text, files)
-      glide(opened)
-
-      return
-    }
-
     const view = hostById(opened.host)
 
     if (!view) {
@@ -323,10 +264,6 @@ const deliver = async (text: string, files: File[]) => {
       glide(opened)
     }
 }
-
-const ready = $derived(
-  nav.target.kind === "model" ? !!findGateway(nav.target.gateway) : true,
-)
 
 const folderHost = $derived(hostOf(nav.target))
 </script>
@@ -353,8 +290,7 @@ const folderHost = $derived(hostOf(nav.target))
     <Composer
       busy={attempt.busy}
       draft="start"
-      disabled={!ready}
-      placeholder={!ready ? m.chat_connect_gateway() : m.chat_placeholder()}
+      placeholder={m.chat_placeholder()}
       onSend={send}
       onStop={() => {}}
       onCall={call}
@@ -394,12 +330,7 @@ const folderHost = $derived(hostOf(nav.target))
             {/snippet}
           </Select>
         {/if}
-        {#if nav.target.kind === "model"}
-          <ModelInput
-            gateway={nav.target.gateway}
-            bind:value={nav.target.model}
-          />
-        {:else if nav.target.kind === "agent"}
+        {#if nav.target.kind === "agent"}
           {#if folderHost}
             <FolderPicker host={hostById(folderHost)} bind:value={nav.target.cwd} />
           {/if}

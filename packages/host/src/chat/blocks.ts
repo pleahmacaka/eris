@@ -174,14 +174,6 @@ export const blocksOf = (part: UIMessage["parts"][number]) => {
   return parsed.success ? parsed.data.input.blocks : null
 }
 
-export const UI_INSTRUCTIONS = [
-  "## Generative UI",
-  `When a visual view helps more than prose (a comparison table, a chart of numbers, key facts, a set of links), call ${SHOW_UI}. Keep using markdown for ordinary answers.`,
-  "For a 3D layout, model or spatial explanation, use a scene block built from primitive shapes. Keep units consistent and y pointing up.",
-  "To show live data stored in an Atrix datasource, use a query block with one SELECT statement; it re-runs every time the view or saved app opens.",
-  "To ask the user to choose or fill something in, use an actions block (buttons whose reply is sent back as the user's message) or a form block (its answers come back as one message).",
-].join("\n")
-
 const UI_FENCE = "```atrix-ui"
 
 const FENCE_END = "\n```"

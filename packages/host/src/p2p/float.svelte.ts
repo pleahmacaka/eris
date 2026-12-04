@@ -6,15 +6,8 @@ import {
   getCurrentWebviewWindow,
   WebviewWindow,
 } from "@tauri-apps/api/webviewWindow"
-import type { ChatStatus, FileUIPart } from "ai"
 import { untrack } from "svelte"
 import { SvelteMap } from "svelte/reactivity"
-import { chats } from "#lib/chat/chats.svelte.ts"
-import {
-  type ChatLike,
-  type ChatMessage,
-  chatFor,
-} from "#lib/chat/live.svelte.ts"
 import { keyOf } from "#lib/store/keys.ts"
 import {
   type Current,
@@ -50,18 +43,6 @@ type Call = {
   host: string
   token: string
   request: HostRequest
-}
-
-type Outgoing = { text: string; files?: FileUIPart[] }
-
-type ChatOp = { op: "sync" | "stop" } | { op: "send"; message: Outgoing }
-
-type ChatCall = { label: string; id: string } & ChatOp
-
-type ChatFrame = {
-  messages: ChatMessage[]
-  status: ChatStatus
-  error: string | null
 }
 
 const MAIN = "main"
@@ -217,30 +198,6 @@ const answer = async (call: Call): Promise<Reply> => {
   }
 }
 
-const frameOf = (chat: ChatLike) => ({
-  messages: $state.snapshot<unknown>(chat.messages),
-  status: chat.status,
-  error: chat.error?.message ?? null,
-})
-
-const runChat = async (call: ChatCall) => {
-  const stored = chats.find(call.id)
-
-  if (!stored) {
-    return
-  }
-
-  const chat = chatFor(stored)
-
-  if (call.op === "send") {
-    await chat.sendMessage(call.message)
-  } else if (call.op === "stop") {
-    await chat.stop()
-  } else {
-    await emitTo(call.label, "float:chat", frameOf(chat))
-  }
-}
-
 let serving = false
 
 const serve = () => {
@@ -261,11 +218,6 @@ const serve = () => {
         token: payload.token,
         ...result,
       })
-    })
-    .catch(e => logFailure("float serve", e))
-  win
-    .listen<ChatCall>("float:chat-call", ({ payload }) => {
-      runChat(payload).catch(e => logFailure("float chat", e))
     })
     .catch(e => logFailure("float serve", e))
   win
@@ -524,69 +476,6 @@ export const serveWindow = (
 ) => {
   serve()
   $effect.root(() => shareHosts(label, keep))
-}
-
-export const floatChat = async (id: string, title: string) => {
-  const stored = chats.find(id)
-
-  if (!stored) {
-    return
-  }
-
-  const chat = chatFor(stored)
-
-  await openWindow(id, { chat: id }, title, label =>
-    $effect.root(() => {
-      $effect(() => {
-        emitTo(label, "float:chat", frameOf(chat)).catch(() => {})
-      })
-    }),
-  )
-}
-
-export class RemoteChat implements ChatLike {
-  messages = $state<ChatMessage[]>([])
-
-  status = $state<ChatStatus>("ready")
-
-  error = $state<Error | undefined>()
-
-  ready: Promise<unknown>
-
-  #id: string
-
-  #stop: Promise<() => void>
-
-  constructor(id: string) {
-    this.#id = id
-    this.#stop = getCurrentWebviewWindow().listen<ChatFrame>(
-      "float:chat",
-      ({ payload }) => {
-        this.messages = payload.messages
-        this.status = payload.status
-        this.error = payload.error ? new Error(payload.error) : undefined
-      },
-    )
-    this.ready = this.#stop.then(() => this.#call({ op: "sync" }))
-  }
-
-  sendMessage = (message: Outgoing) => this.#call({ op: "send", message })
-
-  stop = () => this.#call({ op: "stop" })
-
-  close = () => {
-    this.#stop.then(f => f())
-  }
-
-  #call = (op: ChatOp) => {
-    const call: ChatCall = {
-      label: getCurrentWebviewWindow().label,
-      id: this.#id,
-      ...op,
-    }
-
-    return emitTo(MAIN, "float:chat-call", call)
-  }
 }
 
 export const dock = async (key: string) => {

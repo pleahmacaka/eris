@@ -12,15 +12,12 @@ const SHARED = "panes:shared-input"
 const LAYOUT = "panes:layout"
 
 const currentSchema = z
-  .union([
-    z.object({ kind: z.literal("chat"), id: z.string() }),
-    z.object({
-      kind: z.literal("session"),
-      host: z.string(),
-      id: z.string(),
-      agent: z.object({ id: z.string(), description: z.string() }).optional(),
-    }),
-  ])
+  .object({
+    kind: z.literal("session"),
+    host: z.string(),
+    id: z.string(),
+    agent: z.object({ id: z.string(), description: z.string() }).optional(),
+  })
   .nullable()
 
 const nodeSchema: z.ZodType<Node> = z.lazy(() =>

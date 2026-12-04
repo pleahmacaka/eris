@@ -1,6 +1,5 @@
 import { get, set } from "idb-keyval"
 import { z } from "zod"
-import type { ChatMessage } from "#lib/chat/live.svelte.ts"
 import type { Peer } from "#lib/p2p/net.ts"
 import type { LockSecret, SkillRef, ToolRef } from "#lib/p2p/protocol.ts"
 
@@ -23,16 +22,6 @@ export type Gateway = z.infer<typeof gateway>
 type Legacy = {
   openrouter?: { key: string | null; at: number }
   groups?: unknown
-}
-
-export type StoredChat = {
-  id: string
-  title: string
-  gateway?: string
-  instructions?: string
-  model: string
-  messages: ChatMessage[]
-  at: number
 }
 
 export type SpeechRole = "stt" | "tts"
@@ -92,7 +81,6 @@ export type Contents = {
   gateways: Gateway[]
   lock?: LockSecret
   net?: { key?: string; peers: Peer[] }
-  chats: StoredChat[]
   speech: SpeechProvider[]
   threads: StoredThread[]
   agents: StoredAgent[]
@@ -102,7 +90,6 @@ export type Contents = {
 
 const EMPTY: Contents = {
   gateways: [],
-  chats: [],
   speech: [],
   threads: [],
   agents: [],

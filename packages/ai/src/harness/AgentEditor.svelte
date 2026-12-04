@@ -81,7 +81,7 @@ const options = $derived(providers())
 
 const provider = $derived(providerOf(draft))
 
-const harness = $derived(provider?.kind === "harness" ? provider : null)
+const harness = $derived(provider ?? null)
 
 const host = $derived(harness ? hostById(harness.host) : undefined)
 
@@ -199,11 +199,9 @@ const remove = () =>
             label={m.agent_provider_harness()}
             value={provider?.key ?? draft.provider}
             onchange={key => {
-              const next = options.find(p => p.key === key)
-
               draft.provider = key
               draft.gateway = undefined
-              draft.model = next?.kind === "gateway" ? next.model : ""
+              draft.model = ""
             }}
           />
         </div>
@@ -230,9 +228,7 @@ const remove = () =>
           </div>
         {/if}
         <div {@attach hoverTip(() => m.agent_model_tip(), "bottom-start")}>
-          {#if provider?.kind === "gateway"}
-            <ModelInput gateway={provider.gateway} bind:value={draft.model} />
-          {:else if viaGateway}
+          {#if viaGateway}
             <ModelInput gateway={viaGateway.id} bind:value={draft.model} />
           {:else if harness}
             <IconInput

@@ -11,18 +11,14 @@ export type Page =
   | "apps"
   | "files"
 
-export type Current =
-  | { kind: "chat"; id: string }
-  | {
-      kind: "session"
-      host: string
-      id: string
-      agent?: { id: string; description: string }
-    }
-  | null
+export type Current = {
+  kind: "session"
+  host: string
+  id: string
+  agent?: { id: string; description: string }
+} | null
 
 export type Target =
-  | { kind: "model"; gateway: string; model: string }
   | { kind: "harness"; host: string; harness: string; cwd: string }
   | { kind: "agent"; id: string; cwd: string }
 
@@ -44,7 +40,7 @@ export const nav = $state<{
   doc: null,
   agent: null,
   table: null,
-  target: { kind: "model", gateway: "", model: "" },
+  target: { kind: "harness", host: "", harness: "", cwd: "" },
   palette: false,
   find: false,
   settingsTab: "general",

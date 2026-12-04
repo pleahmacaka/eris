@@ -10,7 +10,7 @@
     },
     "apps/atrix": {
       "name": "@atrix/app",
-      "version": "0.2.3",
+      "version": "0.2.5",
       "dependencies": {
         "@atrix/ai": "workspace:*",
         "@atrix/core": "workspace:*",
@@ -154,7 +154,6 @@
       "dependencies": {
         "@agentclientprotocol/sdk": "^2.12.0",
         "@ai-sdk/openai-compatible": "^3.0.97",
-        "@ai-sdk/svelte": "^5.0.185",
         "@atrix/core": "workspace:*",
         "@atrix/i18n": "workspace:*",
         "@atrix/ui": "workspace:*",
@@ -328,8 +327,6 @@
     "@ai-sdk/provider": ["@ai-sdk/provider@4.0.39", "", { "dependencies": { "json-schema": "^0.4.0" } }, "sha512-jRvAhvW23+TeMGVCME2WGejP/TjzyDg7TplUep3t8HcEYnC2/8zqhCy9RRrjjVs1ljcygABZ8pQ21MbCRdF01w=="],
 
     "@ai-sdk/provider-utils": ["@ai-sdk/provider-utils@5.0.86", "", { "dependencies": { "@ai-sdk/provider": "4.0.39", "@standard-schema/spec": "^1.1.0", "@workflow/serde": "4.1.0", "eventsource-parser": "^3.1.1" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-mni1RnIiyLdXGdsZJz5Zq3XyOx4MjeO7oaWfjrNIA2984zdDv44HBNBXjh294dLZ4BV3p9yKqJrC7vBDP5elBQ=="],
-
-    "@ai-sdk/svelte": ["@ai-sdk/svelte@5.0.185", "", { "dependencies": { "@ai-sdk/provider-utils": "5.0.86", "ai": "7.0.185" }, "peerDependencies": { "svelte": "^5.31.0" } }, "sha512-FB8N2zWajO4cinlGIoV4e91HkxR8Nxu/2DzA/Myr75fQYDFenvi2SKHUfR+zbs3E6FTl+q1uDEmiU2oZpIjCyg=="],
 
     "@antfu/install-pkg": ["@antfu/install-pkg@2.1.0", "", { "dependencies": { "package-manager-detector": "^1.8.0", "tinyexec": "^1.3.1" } }, "sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw=="],
 

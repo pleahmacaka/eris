@@ -213,3 +213,16 @@ export const modelIdsOf = (gateway: Gateway) => {
 
   return pending
 }
+
+export const modelIds = async (gatewayId: string) => {
+  const gateway = findGateway(gatewayId)
+
+  if (!gateway) {
+    return []
+  }
+
+  const ids = await modelIdsOf(gateway)
+  const listed = gateway.models
+
+  return listed ? ids.filter(id => listed.includes(id)) : ids
+}

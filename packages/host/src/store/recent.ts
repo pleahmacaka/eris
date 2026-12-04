@@ -1,7 +1,6 @@
 import { Stored } from "@atrix/core/store/stored.svelte.ts"
 import { m } from "@atrix/i18n/messages.js"
 import { z } from "zod"
-import { chats } from "#lib/chat/chats.svelte.ts"
 import { brandIcon } from "#lib/harness/brands.ts"
 import { hostList, LOCAL } from "#lib/p2p/hosts.svelte.ts"
 import { keyOf } from "./keys.ts"
@@ -73,22 +72,7 @@ const sessions = (): Recent[] =>
 export const titles = new Stored("title:", "", z.string())
 
 export const recents = (): Recent[] =>
-  [
-    ...sessions(),
-    ...chats.list.map(c => ({
-      key: c.id,
-      current: { kind: "chat" as const, id: c.id },
-      harness: null,
-      device: null,
-      cwd: null,
-      title: c.title,
-      source: c.model,
-      icon: "lucide:message-square",
-      running: false,
-      live: true,
-      at: c.at,
-    })),
-  ]
+  sessions()
     .map(r => ({ ...r, title: titles.get(r.key) || r.title }))
     .toSorted((a, b) => b.at - a.at)
 
