@@ -128,6 +128,14 @@ class DesktopSettings {
     this.saving.run(() => updateDevice(d => ({ ...d, [key]: value })))
   }
 
+  patchDevice = (patch: Partial<DeviceSettings>) => {
+    if (this.device) {
+      Object.assign(this.device, patch)
+    }
+
+    this.saving.run(() => updateDevice(d => ({ ...d, ...patch })))
+  }
+
   setLauncher = <K extends keyof LauncherPrefs>(
     key: K,
     value: LauncherPrefs[K],

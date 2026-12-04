@@ -102,6 +102,9 @@ class Sync {
 
   unpair = (id: string) => transport.unpair(id)
 
+  renamePeer = (id: string, name: string) =>
+    transport.send(id, JSON.stringify({ kind: "rename", name } satisfies Frame))
+
   announce = () => {
     transport.info(this.#me()).catch(() => {})
   }
@@ -200,6 +203,13 @@ class Sync {
 
     if (message.kind === "event") {
       this.hosts.get(from)?.apply(message.event)
+
+      return
+    }
+
+    if (message.kind === "rename") {
+      settings.setName(message.name)
+      this.announce()
 
       return
     }

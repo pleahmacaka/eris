@@ -81,21 +81,14 @@ const STATUS_LABEL: Record<Status, () => string> = {
   done: m.status_done,
   idle: m.status_idle,
 }
-</script>
 
-{#snippet status(state: Status, live: boolean)}
-  <span class="grid size-4 shrink-0 place-items-center justify-items-end" role="img" aria-label={STATUS_LABEL[state]()}>
-    {#if state === "waiting"}
-      <span class="size-2 rounded-full bg-warning"></span>
-    {:else if state === "running"}
-      <span class="loading loading-spinner loading-xs text-primary"></span>
-    {:else if state === "done"}
-      <span class="size-2 rounded-full bg-primary"></span>
-    {:else if live}
-      <span class="size-1.5 rounded-full bg-success/70"></span>
-    {/if}
-  </span>
-{/snippet}
+const STATUS_TONE: Record<Status, string> = {
+  waiting: "text-warning",
+  running: "text-primary animate-breathe",
+  done: "text-primary",
+  idle: "opacity-60",
+}
+</script>
 
 {#snippet heading(label: string)}
   <h3 class="flex h-8 items-center ps-4 pe-2 text-xs font-medium text-base-content/60">
@@ -107,89 +100,83 @@ const STATUS_LABEL: Record<Status, () => string> = {
   {@const active = activeKey === row.item.key}
   {@const device = many ? row.item.device : null}
   {@const pin = pinItem(row)}
-  <li class="group relative min-w-0">
-    <button
-      type="button"
-      class={[
-        "flex w-full min-w-0 cursor-grab flex-col gap-0.5 rounded-field px-2 py-1.5 text-start outline-none",
-        "transition-colors duration-140 active:cursor-grabbing",
-        active
-          ? "bg-primary/8"
-          : clustered.has(row.item.key)
-            ? "bg-base-content/5"
-            : "hover:bg-base-content/5 focus-visible:bg-base-content/5",
-      ]}
-      title={row.item.source}
-      draggable="true"
-      ondragstart={e => startDrag(e, row.item.current)}
-      onclick={() => openConversation(row.item.current)}
-      oncontextmenu={e => contextMenu.show(e, conversationMenu(row, () => startRename(row)))}
-    >
-      <span class="flex min-w-0 items-center gap-1.5 text-xs text-base-content/50">
+  <li class="group min-w-0">
+    <div class="relative">
+      <button
+        type="button"
+        class={[
+          "flex w-full min-w-0 cursor-grab flex-col gap-0.5 rounded-field px-2 py-1.5 text-start outline-none",
+          "transition-colors duration-140 active:cursor-grabbing",
+          active
+            ? "bg-primary/8"
+            : clustered.has(row.item.key)
+              ? "bg-base-content/5"
+              : "hover:bg-base-content/5 focus-visible:bg-base-content/5",
+        ]}
+        draggable="true"
+        ondragstart={e => startDrag(e, row.item.current)}
+        onclick={() => openConversation(row.item.current)}
+        oncontextmenu={e => contextMenu.show(e, conversationMenu(row, () => startRename(row)))}
+      >
         {#if device}
-          <span class="flex max-w-1/2 min-w-0 shrink-0 items-center gap-1 text-base-content/70">
-            <Icon icon="lucide:monitor" class="size-3 shrink-0" />
-            <span class="min-w-0 truncate">{device}</span>
-          </span>
+          <span class="min-w-0 truncate ps-6 text-xs text-base-content/60">{device}</span>
         {/if}
-        {#if row.item.cwd}
-          <span class="min-w-0 flex-1"></span>
-        {:else}
-          <span class="min-w-0 flex-1 truncate">{row.item.source}</span>
-        {/if}
-        <span class="flex min-w-6 shrink-0 items-center justify-end gap-1.5 group-hover:invisible group-focus-within:invisible">
-          {#if openKeys.has(row.item.key) && !active}
-            <Icon icon="lucide:panel-right" class="size-3 shrink-0" aria-label={m.chat_open_elsewhere()} />
-          {/if}
-          {#if row.since}
-            <span class={["shrink-0 tabular-nums", row.status !== "idle" && "text-primary"]}>
-              {elapsed(row.since, now)}
+        <span class="flex min-w-0 items-center gap-2 text-sm">
+          <Icon
+            icon={row.item.icon}
+            class={["size-4 shrink-0", STATUS_TONE[row.status]]}
+            role="img"
+            aria-label={STATUS_LABEL[row.status]()}
+          />
+          {#if renaming && renaming.key === row.item.key}
+            <input
+              class="input input-xs min-w-0 flex-1"
+              aria-label={m.menu_rename()}
+              bind:value={renaming.value}
+              onkeydown={e => {
+                if (e.key === "Enter") {
+                  commitRename()
+                } else if (e.key === "Escape") {
+                  e.preventDefault()
+                  renaming = null
+                }
+              }}
+              onblur={commitRename}
+              {@attach node => node.focus()}
+            />
+          {:else}
+            <span
+              class={[
+                "min-w-0 flex-1 truncate",
+                row.status === "done" && "font-semibold",
+                active && "text-primary",
+              ]}
+            >
+              {row.item.title}
             </span>
           {/if}
-        </span>
-      </span>
-      <span class="flex min-w-0 items-center gap-2 text-sm">
-        {#if renaming && renaming.key === row.item.key}
-          <input
-            class="input input-xs min-w-0 flex-1"
-            aria-label={m.menu_rename()}
-            bind:value={renaming.value}
-            onkeydown={e => {
-              if (e.key === "Enter") {
-                commitRename()
-              } else if (e.key === "Escape") {
-                e.preventDefault()
-                renaming = null
-              }
-            }}
-            onblur={commitRename}
-            {@attach node => node.focus()}
-          />
-        {:else}
           <span
-            class={[
-              "min-w-0 flex-1 truncate",
-              row.status === "done" && "font-semibold",
-              active && "text-primary",
-            ]}
+            class="flex shrink-0 items-center gap-1.5 text-xs text-base-content/50 group-hover:invisible group-focus-within:invisible"
           >
-            {row.item.title}
+            {#if openKeys.has(row.item.key) && !active}
+              <Icon icon="lucide:panel-right" class="size-3 shrink-0" aria-label={m.chat_open_elsewhere()} />
+            {/if}
+            {#if row.since}
+              <span class={["tabular-nums", row.status !== "idle" && "text-primary"]}>
+                {elapsed(row.since, now)}
+              </span>
+            {/if}
           </span>
-          {#if row.status === "idle"}
-            <Icon icon={row.item.icon} class="size-4 shrink-0 opacity-60" />
-          {:else}
-            {@render status(row.status, row.item.live)}
-          {/if}
-        {/if}
-      </span>
-    </button>
-    <IconButton
-      icon={pin.icon ?? "lucide:pin"}
-      label={pin.label}
-      size="xs"
-      class="invisible absolute end-1 top-0.5 group-hover:visible group-focus-within:visible"
-      onclick={pin.run}
-    />
+        </span>
+      </button>
+      <IconButton
+        icon={pin.icon ?? "lucide:pin"}
+        label={pin.label}
+        size="xs"
+        class="invisible absolute end-1 bottom-0.5 group-hover:visible group-focus-within:visible"
+        onclick={pin.run}
+      />
+    </div>
     {#if row.subagents.length > 0 && row.item.current.kind === "session"}
       {@const session = row.item.current}
       <div class="flex w-full min-w-0 items-center gap-1 ps-3 pe-2">
@@ -236,15 +223,7 @@ const STATUS_LABEL: Record<Status, () => string> = {
     >
       <Icon
         icon={row.item.icon}
-        class={[
-          "size-4 shrink-0",
-          row.status === "idle"
-            ? "opacity-60"
-            : row.status === "waiting"
-              ? "text-warning"
-              : "text-primary",
-          row.status === "running" && "animate-breathe",
-        ]}
+        class={["size-4 shrink-0", STATUS_TONE[row.status]]}
       />
     </button>
   </li>

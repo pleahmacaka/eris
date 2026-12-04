@@ -1,15 +1,17 @@
 <script lang="ts">
+  import Icon from "@iconify/svelte"
   import Spectrum from "#lib/dock/Spectrum.svelte"
   import type { SpectrumStyle } from "./model.ts"
 
   type Props = {
     items: { id: SpectrumStyle; label: string }[]
-    value: SpectrumStyle
+    value: SpectrumStyle | null
     label: string
-    onpick: (style: SpectrumStyle) => void
+    off: string
+    onpick: (style: SpectrumStyle | null) => void
   }
 
-  let { items, value, label, onpick }: Props = $props()
+  let { items, value, label, off, onpick }: Props = $props()
 
   const BARS = 12
 
@@ -34,23 +36,32 @@
   })
 </script>
 
-<fieldset class="grid grid-cols-4 gap-2" aria-label={label}>
-  {#each items as item (item.id)}
-    <button
-      type="button"
-      aria-pressed={value === item.id}
-      class={[
-        "flex cursor-pointer flex-col items-center gap-1.5 rounded-field border p-2",
-        "transition-colors duration-140",
-        value === item.id
-          ? "border-primary bg-primary/8 text-primary"
-          : "border-base-300 hover:bg-base-content/5",
-      ]}
-      onclick={() => onpick(item.id)}
-    >
-      <Spectrum style={item.id} preview={levels} bars={BARS} height={20} gap={1} width={3} />
+{#snippet tile(id: SpectrumStyle | null, text: string)}
+  <button
+    type="button"
+    aria-pressed={value === id}
+    class={[
+      "flex cursor-pointer flex-col items-center gap-1.5 rounded-field border p-2",
+      "transition-colors duration-140",
+      value === id
+        ? "border-primary bg-primary/8 text-primary"
+        : "border-base-300 hover:bg-base-content/5",
+    ]}
+    onclick={() => onpick(id)}
+  >
+    {#if id}
+      <Spectrum style={id} preview={levels} bars={BARS} height={20} gap={1} width={3} />
+    {:else}
+      <Icon icon="lucide:circle-off" class="size-5 opacity-60" />
+    {/if}
 
-      <span class="text-xs">{item.label}</span>
-    </button>
+    <span class="text-xs">{text}</span>
+  </button>
+{/snippet}
+
+<fieldset class="grid grid-cols-4 gap-2" aria-label={label}>
+  {@render tile(null, off)}
+  {#each items as item (item.id)}
+    {@render tile(item.id, item.label)}
   {/each}
 </fieldset>

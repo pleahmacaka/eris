@@ -904,11 +904,10 @@
   "appearance_scale": "화면 배율",
   "appearance_content_scale": "콘텐츠 배율",
   "device_tokscale": "tokscale",
-  "device_tokscale_submit": "자동 제출",
   "device_submit_off": "사용 안 함",
-  "device_submit_hourly": "1시간마다",
-  "device_submit_six": "6시간마다",
-  "device_submit_daily": "매일",
+  "device_submit_hourly": "1시간마다 제출",
+  "device_submit_six": "6시간마다 제출",
+  "device_submit_daily": "매일 제출",
   "usage_day": "{date}: {tokens} 토큰",
   "usage_total": "지난 1년 동안 {tokens} 토큰",
   "error_usage_failed": "tokscale 사용량을 불러올 수 없습니다: {detail}",
@@ -1164,8 +1163,7 @@
   "device_runs_harness_tip": "이 기기에서 하네스를 실행할 수 있는지 여부입니다.",
   "update_title_tip": "새 버전을 확인하고 설치합니다.",
   "device_data_folder_tip": "설정과 데이터를 저장하는 ~/.atrix 폴더를 엽니다.",
-  "device_tokscale_tip": "tokscale로 토큰 사용량을 집계해 그래프로 표시합니다.",
-  "device_tokscale_submit_tip": "토큰 사용량을 tokscale에 자동으로 제출하는 주기를 선택합니다.",
+  "device_tokscale_tip": "tokscale로 토큰 사용량을 집계해 그래프로 표시하고, 선택한 주기로 자동 제출합니다.",
   "harness_provider_tip": "이 하네스가 사용할 모델 공급자를 선택합니다.",
   "harness_default_provider_tip": "공급자를 따로 지정하지 않은 하네스가 사용할 모델 공급자를 선택합니다.",
   "mail_token_cap_tip": "세션이 이 토큰 수를 넘게 사용하면 다른 세션의 메시지를 받지 않습니다.",
@@ -1232,5 +1230,6 @@
   "voice_duration": "통화 시간",
   "voice_stop_reply": "응답 중지",
   "calendar_failed": "캘린더를 표시할 수 없습니다. 다시 불러오세요.",
-  "calendar_reload": "다시 불러오기"
+  "calendar_reload": "다시 불러오기",
+  "device_submit_none": "집계만"
 }

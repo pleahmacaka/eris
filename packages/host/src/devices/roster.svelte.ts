@@ -9,6 +9,7 @@ import {
   type Peer,
   transport,
 } from "#lib/p2p/net.ts"
+import type { Frame } from "#lib/p2p/protocol.ts"
 import { PAIR_MINUTES } from "#lib/p2p/sync.svelte.ts"
 
 export type PairSource = {
@@ -18,6 +19,7 @@ export type PairSource = {
   closePairing: () => Promise<void>
   connect: (code: string) => Promise<void>
   unpair: (id: string) => Promise<void>
+  renamePeer: (id: string, name: string) => Promise<void>
 }
 
 type RosterEvent = Extract<NetEvent, { type: "peers" | "paired" }>
@@ -62,6 +64,9 @@ class Roster implements PairSource {
   }
 
   unpair = (id: string) => transport.unpair(id)
+
+  renamePeer = (id: string, name: string) =>
+    transport.send(id, JSON.stringify({ kind: "rename", name } satisfies Frame))
 
   rename = (name: string) => {
     settings.setName(name)

@@ -22,7 +22,9 @@ type Flag = {
   [K in keyof DeviceSettings]: DeviceSettings[K] extends boolean ? K : never
 }[keyof DeviceSettings]
 
-type Item = { key: Flag; title: string; tip: string; child?: Item }
+type Item = { key: Flag; title: string; tip: string; stacked?: Flag }
+
+type Layout = "hidden" | "single" | "stacked"
 
 let { device }: { device: DeviceSettings } = $props()
 
@@ -48,11 +50,7 @@ const STATUS: Item[] = [
     key: "showMeters",
     title: m.desktop_tray_meters(),
     tip: m.desktop_tray_meters_tip(),
-    child: {
-      key: "metersStacked",
-      title: m.desktop_tray_meters_stacked(),
-      tip: m.desktop_tray_meters_stacked_tip(),
-    },
+    stacked: "metersStacked",
   },
   {
     key: "showNetwork",
@@ -110,6 +108,32 @@ const SPECTRUMS: { id: SpectrumStyle; label: string }[] = [
   { id: "peaks", label: m.desktop_spectrum_peaks() },
 ]
 
+const LAYOUTS: { id: Layout; label: string }[] = [
+  { id: "hidden", label: m.desktop_layout_hidden() },
+  { id: "single", label: m.desktop_layout_single() },
+  { id: "stacked", label: m.desktop_layout_stacked() },
+]
+
+const layoutOf = (shown: Flag, stacked: Flag): Layout =>
+  !device[shown] ? "hidden" : device[stacked] ? "stacked" : "single"
+
+const setLayout = (shown: Flag, stacked: Flag, layout: Layout) => {
+  const patch: Partial<DeviceSettings> = {}
+
+  patch[shown] = layout !== "hidden"
+
+  if (layout !== "hidden") {
+    patch[stacked] = layout === "stacked"
+  }
+
+  desktopSettings.patchDevice(patch)
+}
+
+const pickSpectrum = (style: SpectrumStyle | null) =>
+  desktopSettings.patchDevice(
+    style ? { showSpectrum: true, spectrumStyle: style } : { showSpectrum: false },
+  )
+
 const bridging = new Attempt()
 
 let bridged = $state(false)
@@ -129,21 +153,27 @@ const toggleBridge = () =>
   })
 </script>
 
+{#snippet layout(title: string, tip: string, shown: Flag, stacked: Flag)}
+  <SettingRow {title} {tip}>
+    <Segmented
+      label={title}
+      items={LAYOUTS}
+      value={layoutOf(shown, stacked)}
+      onpick={next => setLayout(shown, stacked, next)}
+    />
+  </SettingRow>
+{/snippet}
+
 {#snippet toggles(items: Item[])}
   {#each items as item (item.key)}
-    {@const child = item.child}
-    <ToggleRow
-      title={item.title}
-      tip={item.tip}
-      checked={device[item.key]}
-      onchange={on => set(item.key, on)}
-    />
-    {#if child && device[item.key]}
+    {#if item.stacked}
+      {@render layout(item.title, item.tip, item.key, item.stacked)}
+    {:else}
       <ToggleRow
-        title={child.title}
-        tip={child.tip}
-        checked={device[child.key]}
-        onchange={on => set(child.key, on)}
+        title={item.title}
+        tip={item.tip}
+        checked={device[item.key]}
+        onchange={on => set(item.key, on)}
       />
     {/if}
   {/each}
@@ -188,42 +218,26 @@ const toggleBridge = () =>
     onchange={on => set("showMedia", on)}
   />
   {#if device.showMedia}
-    <ToggleRow
-      title={m.desktop_media_spectrum()}
-      tip={m.desktop_media_spectrum_tip()}
-      checked={device.showSpectrum}
-      onchange={on => set("showSpectrum", on)}
-    />
-    {#if device.showSpectrum}
-      <SettingRow
-        title={m.desktop_media_spectrum_style()}
-        tip={m.desktop_media_spectrum_style_tip()}
-      >
-        <SpectrumPicker
-          label={m.desktop_media_spectrum_style()}
-          items={SPECTRUMS}
-          value={device.spectrumStyle}
-          onpick={style => set("spectrumStyle", style)}
-        />
-      </SettingRow>
-    {/if}
+    <SettingRow title={m.desktop_media_spectrum()} tip={m.desktop_media_spectrum_tip()}>
+      <SpectrumPicker
+        label={m.desktop_media_spectrum()}
+        items={SPECTRUMS}
+        off={m.desktop_spectrum_off()}
+        value={device.showSpectrum ? device.spectrumStyle : null}
+        onpick={pickSpectrum}
+      />
+    </SettingRow>
   {/if}
 </DesktopSection>
 
 <DesktopSection id="claude" title={m.desktop_claude()}>
-  <ToggleRow
-    title={m.desktop_claude_enabled()}
-    tip={m.desktop_claude_enabled_tip()}
-    checked={device.showClaudeUsage}
-    onchange={on => set("showClaudeUsage", on)}
-  />
+  {@render layout(
+    m.desktop_claude_enabled(),
+    m.desktop_claude_enabled_tip(),
+    "showClaudeUsage",
+    "claudeUsageStacked",
+  )}
   {#if device.showClaudeUsage}
-    <ToggleRow
-      title={m.desktop_claude_stacked()}
-      tip={m.desktop_claude_stacked_tip()}
-      checked={device.claudeUsageStacked}
-      onchange={on => set("claudeUsageStacked", on)}
-    />
     <SettingRow title={m.desktop_claude_bridge()} tip={m.desktop_claude_bridge_tip()}>
       <button
         type="button"

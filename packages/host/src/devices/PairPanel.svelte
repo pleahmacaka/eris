@@ -78,6 +78,21 @@ const peers = $derived(
   ),
 )
 
+let renaming = $state<{ id: string; value: string } | null>(null)
+
+const commitRename = () => {
+  const current = renaming
+  const name = current?.value.trim()
+
+  renaming = null
+
+  if (!current || !name || name === source.peers.get(current.id)?.name) {
+    return
+  }
+
+  attempt.run(() => source.renamePeer(current.id, name))
+}
+
 const status = (peer: Peer) =>
   peer.online
     ? m.peer_online()
@@ -149,7 +164,25 @@ const status = (peer: Peer) =>
             ]}
           />
           <div class="flex min-w-0 flex-1 flex-col">
-            <span class="truncate" title={peer.name}>{peer.name}</span>
+            {#if renaming?.id === peer.id}
+              <input
+                class="input input-xs w-full"
+                aria-label={m.menu_rename()}
+                bind:value={renaming.value}
+                onkeydown={e => {
+                  if (e.key === "Enter" && !e.isComposing) {
+                    commitRename()
+                  } else if (e.key === "Escape") {
+                    e.preventDefault()
+                    renaming = null
+                  }
+                }}
+                onblur={commitRename}
+                {@attach node => node.focus()}
+              />
+            {:else}
+              <span class="truncate" title={peer.name}>{peer.name}</span>
+            {/if}
             <span class="truncate text-xs text-base-content/60">
               {PLATFORMS[peer.platform]?.() ?? peer.platform}
               {peer.host ? m.sync_peer_host() : ""}
@@ -163,6 +196,14 @@ const status = (peer: Peer) =>
           >
             {status(peer)}
           </span>
+          {#if peer.online}
+            <IconButton
+              icon="lucide:pencil"
+              label={m.menu_rename()}
+              size="xs"
+              onclick={() => (renaming = { id: peer.id, value: peer.name })}
+            />
+          {/if}
           <ConfirmButton
             icon="lucide:unlink"
             label={m.peer_unpair()}

@@ -640,6 +640,7 @@ export const frame = z.discriminatedUnion("kind", [
     gateways: z.array(gateway),
     lock: lockSecret.optional(),
   }),
+  z.object({ kind: z.literal("rename"), name: z.string().trim().min(1) }),
 ])
 
 export type Frame = z.infer<typeof frame>

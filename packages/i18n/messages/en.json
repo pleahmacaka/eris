@@ -904,11 +904,10 @@
   "appearance_scale": "Interface scale",
   "appearance_content_scale": "Content scale",
   "device_tokscale": "tokscale",
-  "device_tokscale_submit": "Auto submit",
   "device_submit_off": "Off",
-  "device_submit_hourly": "Every hour",
-  "device_submit_six": "Every 6 hours",
-  "device_submit_daily": "Every day",
+  "device_submit_hourly": "Submit hourly",
+  "device_submit_six": "Submit every 6 hours",
+  "device_submit_daily": "Submit daily",
   "usage_day": "{date}: {tokens} tokens",
   "usage_total": "{tokens} tokens in the last year",
   "error_usage_failed": "Could not load tokscale usage: {detail}",
@@ -1164,8 +1163,7 @@
   "device_runs_harness_tip": "Whether this device can run harnesses.",
   "update_title_tip": "Checks for and installs new versions.",
   "device_data_folder_tip": "Opens the ~/.atrix folder that holds settings and data.",
-  "device_tokscale_tip": "Tracks token usage with tokscale and shows it as a graph.",
-  "device_tokscale_submit_tip": "Chooses how often token usage is submitted to tokscale.",
+  "device_tokscale_tip": "Tracks token usage with tokscale, shows it as a graph, and submits it on the chosen schedule.",
   "harness_provider_tip": "Chooses the model provider this harness uses.",
   "harness_default_provider_tip": "Chooses the model provider for harnesses without their own.",
   "mail_token_cap_tip": "Stops messages from other sessions once a session has used more tokens than this.",
@@ -1232,5 +1230,6 @@
   "voice_duration": "Call duration",
   "voice_stop_reply": "Stop reply",
   "calendar_failed": "The calendar could not be shown. Reload it.",
-  "calendar_reload": "Reload"
+  "calendar_reload": "Reload",
+  "device_submit_none": "Track only"
 }
