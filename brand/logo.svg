@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Logo</title>
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.1905" stop-color="#000"/>
+      <stop offset="0.8095" stop-color="#000"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Diagonal crosses each line only inside its opaque span, so every fade stays intact. -->
+  <polygon points="596,248 692,248 428,776 332,776" fill="#000"/>
+  <g fill="url(#fade)">
+    <rect x="120" y="344" width="672" height="48"/>
+    <rect x="120" y="440" width="672" height="48"/>
+    <rect x="232" y="536" width="672" height="48"/>
+    <rect x="232" y="632" width="672" height="48"/>
+  </g>
+</svg>
