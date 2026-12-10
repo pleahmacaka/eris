@@ -1,5 +1,5 @@
 <script lang="ts">
-import Markdown from "@atrix/ui/Markdown.svelte"
+import Markdown from "@eris/ui/Markdown.svelte"
 import { extensionOf } from "../../locations"
 import { previewText, runAddress } from "../../native"
 

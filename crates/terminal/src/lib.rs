@@ -11,7 +11,7 @@ mod windows;
 
 pub use windows::open_window;
 
-pub const APP_ID: &str = "Atrix.Terminal";
+pub const APP_ID: &str = "Eris.Terminal";
 
 pub const ICON: &[u8] = include_bytes!("../icons/128x128.png");
 
@@ -24,7 +24,7 @@ pub fn close_window<R: Runtime>(app: &AppHandle<R>, label: &str) {
 pub fn init<R: Runtime>(route: &str) -> TauriPlugin<R> {
     let route = route.to_string();
 
-    Builder::new("atrix-terminal")
+    Builder::new("eris-terminal")
         .invoke_handler(tauri::generate_handler![
             pty::spawn,
             pty::write,
@@ -49,7 +49,7 @@ pub fn init<R: Runtime>(route: &str) -> TauriPlugin<R> {
         ])
         .setup(move |app, _| {
             app.manage(pty::Sessions::default());
-            app.manage(atrix_window_kit::Intents::<windows::Intent>::default());
+            app.manage(eris_window_kit::Intents::<windows::Intent>::default());
             app.manage(windows::Host { route });
             app.manage(windows::Hosts::default());
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import { baseName } from "../../locations"
   import { answer, pending } from "../../store/privacy.svelte"
   import Confirm from "../kit/Confirm.svelte"

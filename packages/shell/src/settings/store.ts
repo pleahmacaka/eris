@@ -7,7 +7,7 @@ import { withDeviceDefaults, withProfileDefaults } from "./normalize.ts"
 const FILE = "settings.json"
 const DEVICE_KEY = "device"
 const PROFILE_KEY = "profile"
-const LOCK = "atrix-settings"
+const LOCK = "eris-settings"
 export const DEVICE_EVENT = "settings-changed"
 export const PROFILE_EVENT = "profile-changed"
 

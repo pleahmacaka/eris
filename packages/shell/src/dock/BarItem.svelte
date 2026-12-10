@@ -1,14 +1,13 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import IconButton from "@atrix/ui/IconButton.svelte"
-  import type { Placement } from "@atrix/ui/Popover.svelte"
+  import { m } from "@eris/i18n/messages.js"
+  import IconButton from "@eris/ui/IconButton.svelte"
+  import type { Placement } from "@eris/ui/Popover.svelte"
   import Icon from "@iconify/svelte"
   import * as native from "#lib/native/index.js"
   import type { ShellItem } from "#lib/settings/index.ts"
   import AppsStrip from "./AppsStrip.svelte"
   import Bluetooth from "./Bluetooth.svelte"
-  import CalendarButton from "./CalendarButton.svelte"
-  import ClaudeUsage from "./ClaudeUsage.svelte"
+  import Clock from "./Clock.svelte"
   import InputLanguage from "./InputLanguage.svelte"
   import type { DockLayout } from "./layout.svelte"
   import Media from "./Media.svelte"
@@ -75,13 +74,6 @@
         {size}
         onclick={() => quick("taskview")}
       />
-    {:else if item.kind === "claude"}
-      <ClaudeUsage
-        source={device.claudeUsageSource}
-        {compact}
-        stacked={device.claudeUsageStacked}
-        {placement}
-      />
     {:else if item.kind === "tray"}
       <NotifyIcons
         {compact}
@@ -130,13 +122,11 @@
         />
       {/if}
     {:else if item.kind === "clock"}
-      <CalendarButton
+      <Clock
         clock24h={device.clock24h}
         showSeconds={device.showSeconds}
         align={device.clockAlign}
-        startFull={device.panelStart === "full"}
         {compact}
-        {placement}
       />
     {:else if item.kind === "bell"}
       <NoticesButton {status} {compact} {placement} />

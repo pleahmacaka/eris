@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import { browseDevice } from "../components/share/share"
 import { memberName } from "../components/share/share.svelte"
 import { isAudio } from "../filetypes"

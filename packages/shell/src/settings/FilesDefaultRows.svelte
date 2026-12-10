@@ -1,9 +1,9 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import { Attempt } from "@atrix/ui/attempt.svelte.ts"
-import ErrorAlert from "@atrix/ui/ErrorAlert.svelte"
-import SettingRow from "@atrix/ui/SettingRow.svelte"
-import ToggleRow from "@atrix/ui/settings/ToggleRow.svelte"
+import { m } from "@eris/i18n/messages.js"
+import { Attempt } from "@eris/ui/attempt.svelte.ts"
+import ErrorAlert from "@eris/ui/ErrorAlert.svelte"
+import SettingRow from "@eris/ui/SettingRow.svelte"
+import ToggleRow from "@eris/ui/settings/ToggleRow.svelte"
 import {
   type FilesDefault,
   filesDefault,

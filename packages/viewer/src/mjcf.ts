@@ -203,7 +203,7 @@ const compile = (
   files: Map<string, Uint8Array>,
 ) => {
   // the nested root keeps refs like ../meshes inside the mounted tree
-  const root = `/atrix-mjcf/${++loads}/a/b/c`
+  const root = `/eris-mjcf/${++loads}/a/b/c`
   const written: string[] = []
 
   try {

@@ -16,6 +16,6 @@ export const MODELS: Record<Provider, string[]> = {
 export const LANGUAGES = ["", "ko", "en", "ja", "zh", "es", "fr", "de"]
 
 export const transcribeSettings = persisted<TranscribeSettings>(
-  "atrix-files.transcribe",
+  "eris-files.transcribe",
   { provider: "groq", model: MODELS.groq[0], language: "" },
 )

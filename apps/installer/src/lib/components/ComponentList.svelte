@@ -18,10 +18,6 @@ type Row = {
 
 const windows = $derived(platform === "windows")
 
-const locked = (id: keyof Components) =>
-  (id === "agent" && (!windows || !value.shell)) ||
-  (id === "shell" && !value.agent)
-
 const parts = $derived<Row[]>([
   ...(windows
     ? [
@@ -66,7 +62,7 @@ const parts = $derived<Row[]>([
         <label
           class={[
             "flex items-center gap-3 rounded-field px-3 py-2.5",
-            !locked(row.id) && "cursor-pointer transition-colors hover:bg-base-content/4",
+            "cursor-pointer transition-colors hover:bg-base-content/4",
           ]}
         >
           <span
@@ -89,7 +85,6 @@ const parts = $derived<Row[]>([
             type="checkbox"
             class="toggle toggle-primary toggle-sm"
             checked={value[row.id]}
-            disabled={locked(row.id)}
             onchange={e => {
               value[row.id] = e.currentTarget.checked
             }}
@@ -98,32 +93,4 @@ const parts = $derived<Row[]>([
       </li>
     {/each}
   </ul>
-</section>
-
-<section class="island flex flex-col p-2">
-  <label
-    class={[
-      "flex items-center gap-3 rounded-field px-3 py-2.5",
-      !locked("agent") && "cursor-pointer transition-colors hover:bg-base-content/4",
-    ]}
-  >
-    <Logo class="size-9 shrink-0" />
-    <span class="flex min-w-0 grow flex-col">
-      <span class="truncate text-sm font-semibold" title={m.client}>
-        {m.client}
-      </span>
-      <span class="truncate text-xs text-base-content/60" title={m.client_detail}>
-        {m.client_detail}
-      </span>
-    </span>
-    <input
-      type="checkbox"
-      class="toggle toggle-primary toggle-sm"
-      checked={value.agent}
-      disabled={locked("agent")}
-      onchange={e => {
-        value.agent = e.currentTarget.checked
-      }}
-    />
-  </label>
 </section>

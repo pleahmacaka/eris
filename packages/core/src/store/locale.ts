@@ -1,10 +1,10 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import {
   getLocale,
   isLocale,
   localStorageKey,
   setLocale,
-} from "@atrix/i18n/runtime.js"
+} from "@eris/i18n/runtime.js"
 
 export type LanguageChoice = "system" | "en" | "ko"
 

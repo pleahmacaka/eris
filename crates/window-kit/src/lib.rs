@@ -29,12 +29,12 @@ pub fn init<R: Runtime>(headless: bool) -> tauri::plugin::TauriPlugin<R> {
     HEADLESS.store(headless, Ordering::Relaxed);
 
     let script = if headless {
-        "Object.defineProperty(window, '__ATRIX_HEADLESS__', { value: true });"
+        "Object.defineProperty(window, '__ERIS_HEADLESS__', { value: true });"
     } else {
         ""
     };
 
-    tauri::plugin::Builder::new("atrix-window-kit")
+    tauri::plugin::Builder::new("eris-window-kit")
         .js_init_script(script.to_string())
         .build()
 }
@@ -169,7 +169,7 @@ fn running_browser_folder() -> Option<std::path::PathBuf> {
     None
 }
 
-// every Atrix window shares one process, so without its own id the taskbar folds a window into the agent app
+// every Eris window shares one process, so without its own id the taskbar folds a window into the agent app
 pub fn set_app_id<R: Runtime>(window: &WebviewWindow<R>, id: &str) {
     #[cfg(windows)]
     if let Ok(hwnd) = window.hwnd() {

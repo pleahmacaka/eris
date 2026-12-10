@@ -7,7 +7,6 @@ use crate::fail;
 #[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Components {
-    pub agent: bool,
     pub shell: bool,
     pub files: bool,
     pub terminal: bool,
@@ -16,7 +15,6 @@ pub struct Components {
 impl Default for Components {
     fn default() -> Self {
         Self {
-            agent: true,
             shell: false,
             files: false,
             terminal: true,
@@ -27,7 +25,7 @@ impl Default for Components {
 fn path() -> PathBuf {
     std::env::home_dir()
         .unwrap_or_default()
-        .join(".atrix")
+        .join(".eris")
         .join("desktop.json")
 }
 
@@ -41,7 +39,6 @@ impl Components {
 
     pub fn for_platform(mut self) -> Self {
         self.shell &= cfg!(windows);
-        self.agent |= !self.shell;
 
         self
     }

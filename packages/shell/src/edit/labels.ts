@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type { BarId } from "#lib/dock/zones.ts"
 import type {
   ShellItemKind,
@@ -10,7 +10,6 @@ export const ICONS: Record<ShellItemKind, string> = {
   launcher: "lucide:rocket",
   apps: "lucide:app-window",
   taskview: "lucide:layout-grid",
-  claude: "simple-icons:claude",
   tray: "lucide:shapes",
   media: "lucide:music",
   input: "lucide:languages",
@@ -30,7 +29,6 @@ export const LABELS: Record<ShellItemKind, () => string> = {
   launcher: m.dock_item_launcher,
   apps: m.dock_item_apps,
   taskview: m.dock_item_taskview,
-  claude: m.dock_item_claude,
   tray: m.dock_item_tray,
   media: m.dock_item_media,
   input: m.dock_item_input,

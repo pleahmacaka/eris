@@ -1,4 +1,4 @@
-package app.atrix.files
+package app.eris.files
 
 import android.Manifest
 import android.app.Activity

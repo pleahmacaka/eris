@@ -70,7 +70,7 @@ pub fn stored_features(app: &AppHandle) -> Features {
 
 // the shell answers an appbar message by sending one back to the dock, so never ask from its own thread
 pub fn start_dock(app: &AppHandle) {
-    if atrix_window_kit::headless() {
+    if eris_window_kit::headless() {
         return;
     }
 
@@ -105,7 +105,7 @@ pub fn sync_topbar(app: &AppHandle) {
 }
 
 pub fn release_shell(app: &AppHandle) {
-    if atrix_window_kit::headless() {
+    if eris_window_kit::headless() {
         return;
     }
 
@@ -126,7 +126,7 @@ pub fn hold(app: &AppHandle, reason: Hold) {
 
     reason.flag().store(true, Ordering::Relaxed);
 
-    if was_held || atrix_window_kit::headless() {
+    if was_held || eris_window_kit::headless() {
         return;
     }
 
@@ -144,7 +144,7 @@ pub fn release(app: &AppHandle, reason: Hold) {
 
     reason.flag().store(false, Ordering::Relaxed);
 
-    if held() || atrix_window_kit::headless() {
+    if held() || eris_window_kit::headless() {
         return;
     }
 

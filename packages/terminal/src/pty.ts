@@ -88,7 +88,7 @@ export type AttachOptions = {
   onExit: (code: number) => void
 }
 
-const command = (name: string) => `plugin:atrix-terminal|${name}`
+const command = (name: string) => `plugin:eris-terminal|${name}`
 
 export const shells = () => invoke<Shell[]>(command("shells"))
 

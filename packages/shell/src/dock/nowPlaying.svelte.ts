@@ -1,4 +1,4 @@
-import { persist, persisted } from "@atrix/core/store/stored.svelte.ts"
+import { persist, persisted } from "@eris/core/store/stored.svelte.ts"
 import { listen } from "@tauri-apps/api/event"
 import { z } from "zod"
 import * as native from "#lib/native/index.js"

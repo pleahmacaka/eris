@@ -4,16 +4,12 @@ export type ResultKind =
   | "command"
   | "calc"
   | "unit"
-  | "todo"
   | "timer"
   | "emoji"
   | "web"
   | "run"
   | "setting"
   | "clip"
-  | "atrix"
-  | "conversation"
-  | "doc"
 
 export type ActionId = "admin" | "location" | "cancel"
 

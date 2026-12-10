@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import { contextMenu } from "@atrix/ui/contextMenu.svelte.ts"
-  import type { Placement } from "@atrix/ui/Popover.svelte"
+  import { m } from "@eris/i18n/messages.js"
+  import { contextMenu } from "@eris/ui/contextMenu.svelte.ts"
+  import type { Placement } from "@eris/ui/Popover.svelte"
   import Icon from "@iconify/svelte"
   import type { Editor } from "#lib/edit/editor.svelte.ts"
   import { LABELS } from "#lib/edit/labels.ts"

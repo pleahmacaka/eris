@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import Popover, { type Placement } from "@atrix/ui/Popover.svelte"
-  import Segmented from "@atrix/ui/Segmented.svelte"
-  import Stepper from "@atrix/ui/Stepper.svelte"
+  import { m } from "@eris/i18n/messages.js"
+  import Popover, { type Placement } from "@eris/ui/Popover.svelte"
+  import Segmented from "@eris/ui/Segmented.svelte"
+  import Stepper from "@eris/ui/Stepper.svelte"
   import Icon from "@iconify/svelte"
   import type { Snippet } from "svelte"
   import type { DockEdge, DockStyle } from "#lib/settings/index.ts"

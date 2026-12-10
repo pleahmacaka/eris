@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ACCENTS, settings } from "@atrix/core/store/settings.svelte.ts"
+import { ACCENTS, settings } from "@eris/core/store/settings.svelte.ts"
 import Icon from "@iconify/svelte"
 </script>
 

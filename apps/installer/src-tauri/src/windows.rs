@@ -15,9 +15,9 @@ use crate::{fail, wait, VERSION};
 
 pub const NAME: &str = "windows";
 
-const UNINSTALL: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Atrix";
+const UNINSTALL: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Eris";
 
-const IMAGE: &str = "atrix.exe";
+const IMAGE: &str = "eris.exe";
 
 fn entry(name: &str) -> Option<String> {
     let value: String = RegKey::predef(HKEY_CURRENT_USER)
@@ -32,7 +32,7 @@ fn entry(name: &str) -> Option<String> {
 fn exe() -> Result<PathBuf, String> {
     entry("InstallLocation")
         .map(|dir| PathBuf::from(dir).join(IMAGE))
-        .ok_or_else(|| "Atrix is not installed".to_string())
+        .ok_or_else(|| "Eris is not installed".to_string())
 }
 
 fn hidden(program: impl AsRef<std::ffi::OsStr>) -> Command {
@@ -88,7 +88,7 @@ fn wide(text: &str) -> Vec<u16> {
 
 fn saved_shell_state() -> Option<u64> {
     let store = PathBuf::from(std::env::var_os("APPDATA")?)
-        .join("com.arixlab.atrix")
+        .join("com.arixlab.eris.desktop")
         .join("settings.json");
     let json: serde_json::Value = serde_json::from_slice(&std::fs::read(store).ok()?).ok()?;
 
@@ -141,7 +141,7 @@ pub fn stop(shell: bool) -> Result<(), String> {
     let _ = hidden("taskkill").args(["/IM", IMAGE, "/F"]).status();
 
     if !wait(|| !running(), Duration::from_secs(10)) {
-        return Err("Atrix is still running".to_string());
+        return Err("Eris is still running".to_string());
     }
 
     if shell {
@@ -153,10 +153,10 @@ pub fn stop(shell: bool) -> Result<(), String> {
 
 pub fn install(payload: &[u8]) -> Result<(), String> {
     let dir = tempfile::Builder::new()
-        .prefix("atrix-setup-")
+        .prefix("eris-setup-")
         .tempdir()
         .map_err(fail)?;
-    let setup = dir.path().join("atrix-setup.exe");
+    let setup = dir.path().join("eris-setup.exe");
 
     std::fs::write(&setup, payload).map_err(fail)?;
 
@@ -166,7 +166,7 @@ pub fn install(payload: &[u8]) -> Result<(), String> {
     run(command)?;
 
     if outdated() || !installed() {
-        return Err("setup finished without installing Atrix".to_string());
+        return Err("setup finished without installing Eris".to_string());
     }
 
     Ok(())
@@ -174,7 +174,7 @@ pub fn install(payload: &[u8]) -> Result<(), String> {
 
 // the NSIS uninstaller relaunches itself from a temp copy, so its own exit says nothing about completion
 pub fn uninstall() -> Result<(), String> {
-    let uninstaller = entry("UninstallString").ok_or("Atrix is not installed")?;
+    let uninstaller = entry("UninstallString").ok_or("Eris is not installed")?;
     let mut command = Command::new(uninstaller);
 
     command.arg("/S");

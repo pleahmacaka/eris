@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type { MenuAction } from "../components/kit/menu"
 import { VIEW_LABELS } from "../labels"
 import type { Explorer } from "./explorer.svelte"

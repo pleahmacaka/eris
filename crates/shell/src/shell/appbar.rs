@@ -184,7 +184,7 @@ fn apply_as(
     primary: bool,
     force: bool,
 ) -> tauri::Result<()> {
-    if atrix_window_kit::headless() {
+    if eris_window_kit::headless() {
         return Ok(());
     }
 
@@ -236,7 +236,7 @@ pub fn reapply(window: &WebviewWindow) {
 }
 
 pub fn release(window: &WebviewWindow) {
-    if atrix_window_kit::headless() {
+    if eris_window_kit::headless() {
         return;
     }
 

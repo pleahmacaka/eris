@@ -1,14 +1,8 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import { Attempt } from "@atrix/ui/attempt.svelte.ts"
-import ErrorAlert from "@atrix/ui/ErrorAlert.svelte"
-import Segmented from "@atrix/ui/Segmented.svelte"
-import SettingRow from "@atrix/ui/SettingRow.svelte"
-import ToggleRow from "@atrix/ui/settings/ToggleRow.svelte"
-import {
-  installUsageBridge,
-  usageBridgeInstalled,
-} from "#lib/native/usage.ts"
+import { m } from "@eris/i18n/messages.js"
+import Segmented from "@eris/ui/Segmented.svelte"
+import SettingRow from "@eris/ui/SettingRow.svelte"
+import ToggleRow from "@eris/ui/settings/ToggleRow.svelte"
 import type {
   ClockAlign,
   DeviceSettings,
@@ -133,24 +127,6 @@ const pickSpectrum = (style: SpectrumStyle | null) =>
   desktopSettings.patchDevice(
     style ? { showSpectrum: true, spectrumStyle: style } : { showSpectrum: false },
   )
-
-const bridging = new Attempt()
-
-let bridged = $state(false)
-
-const readBridge = async () => {
-  bridged = await usageBridgeInstalled()
-}
-
-$effect(() => {
-  readBridge().catch(() => undefined)
-})
-
-const toggleBridge = () =>
-  bridging.run(async () => {
-    await installUsageBridge(!bridged)
-    await readBridge()
-  })
 </script>
 
 {#snippet layout(title: string, tip: string, shown: Flag, stacked: Flag)}
@@ -229,36 +205,3 @@ const toggleBridge = () =>
     </SettingRow>
   {/if}
 </DesktopSection>
-
-<DesktopSection id="claude" title={m.desktop_claude()}>
-  {@render layout(
-    m.desktop_claude_enabled(),
-    m.desktop_claude_enabled_tip(),
-    "showClaudeUsage",
-    "claudeUsageStacked",
-  )}
-  {#if device.showClaudeUsage}
-    <SettingRow title={m.desktop_claude_bridge()} tip={m.desktop_claude_bridge_tip()}>
-      <button
-        type="button"
-        class={["btn btn-sm min-w-24", !bridged && "btn-primary"]}
-        disabled={bridging.busy}
-        onclick={toggleBridge}
-      >
-        {bridged ? m.desktop_disconnect() : m.common_connect()}
-      </button>
-    </SettingRow>
-    {#if !bridged}
-      <SettingRow title={m.desktop_claude_file()} tip={m.desktop_claude_file_tip()}>
-        <input
-          class="input input-sm w-64 max-sm:w-full"
-          aria-label={m.desktop_claude_file()}
-          spellcheck="false"
-          value={device.claudeUsageSource}
-          onchange={e => set("claudeUsageSource", e.currentTarget.value.trim())}
-        />
-      </SettingRow>
-    {/if}
-  {/if}
-</DesktopSection>
-<ErrorAlert message={bridging.failure} />

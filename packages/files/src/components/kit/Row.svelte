@@ -1,6 +1,6 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import { hoverTip } from "@atrix/ui/tooltip.ts"
+import { m } from "@eris/i18n/messages.js"
+import { hoverTip } from "@eris/ui/tooltip.ts"
 import Icon from "@iconify/svelte"
 import type { Snippet } from "svelte"
 

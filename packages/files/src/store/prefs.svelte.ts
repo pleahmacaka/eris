@@ -207,7 +207,7 @@ export const FOLDER_VIEWS: Record<FolderType, FolderView> = {
   videos: { view: "large", sort: "name", ascending: true, group: "none" },
 }
 
-const KEY = "atrix-files.prefs"
+const KEY = "eris-files.prefs"
 
 const folders = (saved?: Partial<Prefs["folders"]>): Prefs["folders"] => ({
   general: { ...FOLDER_VIEWS.general, ...saved?.general },

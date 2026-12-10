@@ -1,5 +1,5 @@
 {
-  "name": "atrix",
+  "name": "eris",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -7,8 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun run --filter @atrix/app tauri dev",
-    "tauri": "bun run --filter @atrix/app tauri",
+    "dev": "bun run --filter @eris/app tauri dev",
+    "tauri": "bun run --filter @eris/app tauri",
     "check": "bun run --filter './apps/*' check",
     "test": "bun test packages",
     "lint": "biome check .",

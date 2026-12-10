@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 
-pub const ALPN: &[u8] = b"atrix/files/1";
+pub const ALPN: &[u8] = b"eris/files/1";
 pub const REQUEST_LIMIT: usize = 16 * 1024;
 pub const REPLY_LIMIT: usize = 64 * 1024 * 1024;
 

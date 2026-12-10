@@ -159,5 +159,5 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![overview, apply, uninstall, launch])
         .run(tauri::generate_context!())
-        .expect("error while running the Atrix installer");
+        .expect("error while running the Eris installer");
 }

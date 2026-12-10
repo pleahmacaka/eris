@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import Section from "#lib/components/kit/Section.svelte"
   import Devices from "./Devices.svelte"
 </script>

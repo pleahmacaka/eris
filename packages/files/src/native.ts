@@ -154,7 +154,7 @@ export type BandizipJob =
   | "compressEach"
 
 export const call = <T>(command: string, args?: InvokeArgs) =>
-  invoke<T>(`plugin:atrix-files|${command}`, args)
+  invoke<T>(`plugin:eris-files|${command}`, args)
 
 export const listDir = (path: string) => call<Listing>("list_dir", { path })
 

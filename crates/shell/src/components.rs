@@ -13,7 +13,6 @@ static SECTION: Mutex<Option<String>> = Mutex::new(None);
 #[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Components {
-    pub agent: bool,
     pub shell: bool,
     pub files: bool,
     pub terminal: bool,
@@ -22,7 +21,6 @@ pub struct Components {
 impl Default for Components {
     fn default() -> Self {
         Self {
-            agent: true,
             shell: false,
             files: false,
             terminal: true,
@@ -33,7 +31,7 @@ impl Default for Components {
 fn path() -> PathBuf {
     std::env::home_dir()
         .unwrap_or_default()
-        .join(".atrix")
+        .join(".eris")
         .join("desktop.json")
 }
 
@@ -43,15 +41,10 @@ impl Components {
     }
 
     pub fn load() -> Self {
-        let saved: Self = std::fs::read(path())
+        std::fs::read(path())
             .ok()
             .and_then(|bytes| serde_json::from_slice(&bytes).ok())
-            .unwrap_or_default();
-
-        Self {
-            agent: saved.agent || !(cfg!(windows) && saved.shell),
-            ..saved
-        }
+            .unwrap_or_default()
     }
 
     pub fn at_launch(self, headless: bool) -> Self {
@@ -84,7 +77,7 @@ pub fn open_settings<R: Runtime>(app: &AppHandle<R>, section: Option<String>) {
         if let Some(window) = app.get_webview_window(SETTINGS) {
             let _ = app.emit_to(SETTINGS, SETTINGS_OPENED, ());
 
-            if !atrix_window_kit::headless() {
+            if !eris_window_kit::headless() {
                 let _ = window.unminimize();
                 let _ = window.show();
                 let _ = window.set_focus();
@@ -104,7 +97,7 @@ pub fn open_settings<R: Runtime>(app: &AppHandle<R>, section: Option<String>) {
         if let Some(builder) =
             config.and_then(|config| tauri::WebviewWindowBuilder::from_config(&app, &config).ok())
         {
-            let _ = atrix_window_kit::build(builder);
+            let _ = eris_window_kit::build(builder);
         }
     });
 }
@@ -143,7 +136,7 @@ pub fn desktop_components_launched(launched: State<'_, Components>) -> Component
 #[cfg(windows)]
 #[tauri::command]
 pub fn desktop_shell_start(app: AppHandle) {
-    if crate::shell::running() || atrix_window_kit::headless() {
+    if crate::shell::running() || eris_window_kit::headless() {
         return;
     }
 

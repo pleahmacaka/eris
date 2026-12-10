@@ -9,9 +9,9 @@ pub use crate::unix::{running, stop};
 
 pub const NAME: &str = "linux";
 
-const ID: &str = "com.arixlab.atrix";
+const ID: &str = "com.arixlab.eris.desktop";
 
-const ICON: &[u8] = include_bytes!("../../../atrix/src-tauri/icons/128x128.png");
+const ICON: &[u8] = include_bytes!("../../../eris/src-tauri/icons/128x128.png");
 
 fn data() -> PathBuf {
     std::env::var_os("XDG_DATA_HOME")
@@ -21,7 +21,7 @@ fn data() -> PathBuf {
 }
 
 fn image() -> PathBuf {
-    data().join("atrix").join("Atrix.AppImage")
+    data().join("eris").join("Eris.AppImage")
 }
 
 fn entry() -> PathBuf {
@@ -57,7 +57,7 @@ fn write(path: &Path, bytes: &[u8], mode: u32) -> Result<(), String> {
 pub fn install(payload: &[u8]) -> Result<(), String> {
     let image = image();
     let desktop = format!(
-        "[Desktop Entry]\nType=Application\nName=Atrix\nExec=\"{}\" %U\nIcon={ID}\nCategories=Development;\nTerminal=false\n",
+        "[Desktop Entry]\nType=Application\nName=Eris\nExec=\"{}\" %U\nIcon={ID}\nCategories=Development;\nTerminal=false\n",
         image.display(),
     );
 
@@ -75,7 +75,7 @@ pub fn uninstall() -> Result<(), String> {
         }
     }
 
-    let _ = std::fs::remove_dir(data().join("atrix"));
+    let _ = std::fs::remove_dir(data().join("eris"));
 
     Ok(())
 }

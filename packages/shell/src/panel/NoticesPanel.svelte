@@ -1,7 +1,7 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import EmptyState from "@atrix/ui/EmptyState.svelte"
-import IconButton from "@atrix/ui/IconButton.svelte"
+import { m } from "@eris/i18n/messages.js"
+import EmptyState from "@eris/ui/EmptyState.svelte"
+import IconButton from "@eris/ui/IconButton.svelte"
 import Icon from "@iconify/svelte"
 import { listen } from "@tauri-apps/api/event"
 import { untrack } from "svelte"

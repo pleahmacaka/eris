@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import Popover, { type Placement } from "@atrix/ui/Popover.svelte"
-  import Segmented from "@atrix/ui/Segmented.svelte"
+  import { m } from "@eris/i18n/messages.js"
+  import Popover, { type Placement } from "@eris/ui/Popover.svelte"
+  import Segmented from "@eris/ui/Segmented.svelte"
   import Icon from "@iconify/svelte"
   import type { Editor } from "#lib/edit/editor.svelte.ts"
   import { SIZE_LABELS, ZONE_LABELS } from "#lib/edit/labels.ts"

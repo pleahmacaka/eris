@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import { untrack } from "svelte"
 import type { Item } from "../items"
 import { CLOUD_ONLY, extensionOf, sameLocation } from "../locations"

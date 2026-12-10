@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type {
   Result,
   ResultGroup,
@@ -18,7 +18,6 @@ import type { Profile } from "#lib/settings/index.ts"
 import { boost } from "./frecency"
 import {
   appResult,
-  atrixNewResult,
   calcResult,
   clearClipsResult,
   clipResults,
@@ -27,7 +26,6 @@ import {
   openResult,
   pendingTimerResult,
   runResult,
-  todoResult,
   unitResult,
   webResult,
   windowResult,
@@ -42,16 +40,12 @@ const GROUP_LABELS: Record<ResultKind, () => string> = {
   command: m.launcher_group_command,
   calc: m.launcher_group_calc,
   unit: m.launcher_group_unit,
-  todo: m.launcher_group_todo,
   timer: m.launcher_group_timer,
   emoji: m.launcher_group_emoji,
   web: m.launcher_group_web,
   run: m.launcher_group_run,
   setting: m.common_settings,
   clip: m.launcher_group_clip,
-  atrix: m.launcher_group_atrix,
-  conversation: m.launcher_group_conversation,
-  doc: m.shell_page_knowledge,
 }
 
 const groupLabel = (kind: ResultKind) => GROUP_LABELS[kind]()
@@ -69,8 +63,6 @@ export type GroupSource = {
   pinLinks: Map<string, string>
   recentIds: string[]
   commandRows: Result[]
-  agent: boolean
-  atrixRows: Result[]
   extrasById: Map<string, Result>
 }
 
@@ -85,13 +77,7 @@ const limitFor = (s: GroupSource) => (kind: ResultKind) => {
     return Math.max(4, max)
   }
 
-  if (
-    kind === "window" ||
-    kind === "command" ||
-    kind === "setting" ||
-    kind === "conversation" ||
-    kind === "doc"
-  ) {
+  if (kind === "window" || kind === "command" || kind === "setting") {
     return Math.max(3, Math.ceil(max / 2))
   }
 
@@ -181,12 +167,6 @@ export const buildGroups = (s: GroupSource): ResultGroup[] => {
     return text ? grouped(s, [runResult(text)]) : []
   }
 
-  if (mode === "todo") {
-    const todo = todoResult(text)
-
-    return grouped(s, todo ? [todo] : [])
-  }
-
   if (mode === "calc") {
     const outcome = unitResult(text) ?? calcResult(text)
 
@@ -222,7 +202,6 @@ export const buildGroups = (s: GroupSource): ResultGroup[] => {
       ? s.windows.map(w => windowResult(w, s.icons[w.process]))
       : []),
     ...(launcher.showCommands ? s.commandRows : []),
-    ...s.atrixRows,
   ]
   const extras: Result[] = []
   const conversion = launcher.calculator ? unitResult(text) : null
@@ -242,10 +221,6 @@ export const buildGroups = (s: GroupSource): ResultGroup[] => {
 
   if (target) {
     extras.push(openResult(target))
-  }
-
-  if (s.agent) {
-    extras.push(atrixNewResult(text))
   }
 
   extras.push(webResult(text, launcher.webSearch))

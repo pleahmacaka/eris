@@ -1,7 +1,7 @@
 [package]
-name = "atrix-window-kit"
+name = "eris-window-kit"
 version = "0.1.0"
-description = "Child window helpers shared by Atrix family plugins"
+description = "Child window helpers shared by Eris family plugins"
 edition = "2021"
 rust-version = "1.92"
 publish = false

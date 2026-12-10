@@ -45,14 +45,14 @@ fn read_saved(file: &Path) -> Result<Option<Saved>> {
     Ok(None)
 }
 
-// Atrix and Atrix Files run side by side and each holds its own node, so the desktop host keeps a separate store
+// Eris and Eris Files run side by side and each holds its own node, so the desktop host keeps a separate store
 fn node_dir(app: &AppHandle) -> Result<PathBuf> {
     let base = crate::data_dir(app)?;
     let embedded = app
         .try_state::<crate::Host>()
         .is_some_and(|host| host.marker.is_some());
 
-    Ok(if embedded { base.join("atrix") } else { base })
+    Ok(if embedded { base.join("eris") } else { base })
 }
 
 impl Node {

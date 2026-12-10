@@ -1,12 +1,12 @@
 <script module lang="ts">
 import { persisted } from "../../store/persisted.svelte"
 
-const sound = persisted("atrix-files.audio", { volume: 1, muted: false })
+const sound = persisted("eris-files.audio", { volume: 1, muted: false })
 </script>
 
 <script lang="ts">
-import { currentLocale } from "@atrix/core/store/locale.ts"
-import { m } from "@atrix/i18n/messages.js"
+import { currentLocale } from "@eris/core/store/locale.ts"
+import { m } from "@eris/i18n/messages.js"
 import Icon from "@iconify/svelte"
 import Confirm from "#lib/components/kit/Confirm.svelte"
 import { toast } from "#lib/store/toast.svelte.ts"

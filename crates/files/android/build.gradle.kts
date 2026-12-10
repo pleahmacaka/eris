@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "app.atrix.files"
+    namespace = "app.eris.files"
     compileSdk = 36
 
     defaultConfig {

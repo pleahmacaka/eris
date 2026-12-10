@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: read
-        run: echo "version=$(jq -r .version apps/atrix/src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(jq -r .version apps/eris/src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,15 +51,15 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: . -> target
-          shared-key: atrix-windows
+          shared-key: eris-windows
           cache-on-failure: true
 
       - uses: actions/cache@v6
         with:
           path: |
             ~/.bun/install/cache
-            apps/atrix/node_modules/.vite
-            apps/atrix/.svelte-kit
+            apps/eris/node_modules/.vite
+            apps/eris/.svelte-kit
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
 
@@ -71,12 +71,12 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          projectPath: apps/atrix
+          projectPath: apps/eris
           tauriScript: bun run tauri
           args: --config '{"bundle":{"createUpdaterArtifacts":true}}'
           updaterJsonPreferNsis: true
           tagName: ${{ needs.version.outputs.version }}
-          releaseName: Atrix ${{ needs.version.outputs.version }}
+          releaseName: Eris ${{ needs.version.outputs.version }}
           releaseCommitish: ${{ github.sha }}
           generateReleaseNotes: true
           releaseDraft: false
@@ -89,10 +89,10 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir -p apps/installer/src-tauri/payload
-          cp "target/release/bundle/nsis/Atrix_${VERSION}_x64-setup.exe" apps/installer/src-tauri/payload/atrix.exe
+          cp "target/release/bundle/nsis/Eris_${VERSION}_x64-setup.exe" apps/installer/src-tauri/payload/eris.exe
           (cd apps/installer && bun run tauri build --no-bundle)
-          cp target/release/atrix-installer.exe "Atrix_${VERSION}_x64-installer.exe"
-          gh release upload "$VERSION" "Atrix_${VERSION}_x64-installer.exe" --clobber --repo "$GITHUB_REPOSITORY"
+          cp target/release/eris-installer.exe "Eris_${VERSION}_x64-installer.exe"
+          gh release upload "$VERSION" "Eris_${VERSION}_x64-installer.exe" --clobber --repo "$GITHUB_REPOSITORY"
 
   linux:
     needs: [version, windows]
@@ -116,7 +116,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: . -> target
-          shared-key: atrix-linux
+          shared-key: eris-linux
           cache-on-failure: true
 
       - run: bun install --frozen-lockfile
@@ -127,11 +127,11 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          projectPath: apps/atrix
+          projectPath: apps/eris
           tauriScript: bun run tauri
           args: --bundles deb,appimage --config '{"bundle":{"createUpdaterArtifacts":true}}'
           tagName: ${{ needs.version.outputs.version }}
-          releaseName: Atrix ${{ needs.version.outputs.version }}
+          releaseName: Eris ${{ needs.version.outputs.version }}
           releaseCommitish: ${{ github.sha }}
           releaseDraft: false
           prerelease: false
@@ -142,11 +142,11 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir -p apps/installer/src-tauri/payload
-          cp "target/release/bundle/appimage/Atrix_${VERSION}_amd64.AppImage" apps/installer/src-tauri/payload/atrix.AppImage
+          cp "target/release/bundle/appimage/Eris_${VERSION}_amd64.AppImage" apps/installer/src-tauri/payload/eris.AppImage
           (cd apps/installer && bun run tauri build --bundles appimage)
           installer=$(find target/release/bundle/appimage -maxdepth 1 -iname '*installer*.AppImage' | head -n 1)
-          cp "$installer" "Atrix_${VERSION}_amd64-installer.AppImage"
-          gh release upload "$VERSION" "Atrix_${VERSION}_amd64-installer.AppImage" --clobber --repo "$GITHUB_REPOSITORY"
+          cp "$installer" "Eris_${VERSION}_amd64-installer.AppImage"
+          gh release upload "$VERSION" "Eris_${VERSION}_amd64-installer.AppImage" --clobber --repo "$GITHUB_REPOSITORY"
 
   macos:
     needs: [version, linux]
@@ -162,7 +162,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.3
         with:
           workspaces: . -> target
-          shared-key: atrix-macos
+          shared-key: eris-macos
           cache-on-failure: true
 
       - run: bun install --frozen-lockfile
@@ -173,11 +173,11 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          projectPath: apps/atrix
+          projectPath: apps/eris
           tauriScript: bun run tauri
           args: --bundles app,dmg --config '{"bundle":{"createUpdaterArtifacts":true}}'
           tagName: ${{ needs.version.outputs.version }}
-          releaseName: Atrix ${{ needs.version.outputs.version }}
+          releaseName: Eris ${{ needs.version.outputs.version }}
           releaseCommitish: ${{ github.sha }}
           releaseDraft: false
           prerelease: false
@@ -188,61 +188,8 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir -p apps/installer/src-tauri/payload
-          cp target/release/bundle/macos/Atrix.app.tar.gz apps/installer/src-tauri/payload/atrix.app.tar.gz
+          cp target/release/bundle/macos/Eris.app.tar.gz apps/installer/src-tauri/payload/eris.app.tar.gz
           (cd apps/installer && bun run tauri build --bundles dmg)
           installer=$(find target/release/bundle/dmg -maxdepth 1 -iname '*installer*.dmg' | head -n 1)
-          cp "$installer" "Atrix_${VERSION}_aarch64-installer.dmg"
-          gh release upload "$VERSION" "Atrix_${VERSION}_aarch64-installer.dmg" --clobber --repo "$GITHUB_REPOSITORY"
-
-  android:
-    needs: [version, windows]
-    if: needs.version.outputs.released == 'false'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: oven-sh/setup-bun@v2
-
-      - run: |
-          rustup toolchain install
-          rustup target add aarch64-linux-android
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: . -> target
-          shared-key: atrix-android
-          cache-on-failure: true
-
-      - run: bun install --frozen-lockfile
-
-      - name: Write signing key
-        env:
-          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: |
-          echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
-          {
-            echo "storeFile=$RUNNER_TEMP/release.jks"
-            echo "storePassword=$ANDROID_STORE_PASSWORD"
-            echo "keyPassword=$ANDROID_KEY_PASSWORD"
-            echo "keyAlias=$ANDROID_KEY_ALIAS"
-          } > apps/atrix/src-tauri/gen/android/key.properties
-
-      - name: Build APK
-        working-directory: apps/atrix
-        run: NDK_HOME="$ANDROID_NDK_LATEST_HOME" bun run tauri android build --apk --target aarch64
-
-      - name: Upload APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          cp apps/atrix/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk "Atrix_${VERSION}_android-arm64.apk"
-          gh release upload "$VERSION" "Atrix_${VERSION}_android-arm64.apk" --clobber --repo "$GITHUB_REPOSITORY"
+          cp "$installer" "Eris_${VERSION}_aarch64-installer.dmg"
+          gh release upload "$VERSION" "Eris_${VERSION}_aarch64-installer.dmg" --clobber --repo "$GITHUB_REPOSITORY"

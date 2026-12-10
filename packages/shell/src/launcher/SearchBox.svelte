@@ -1,7 +1,7 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import IconButton from "@atrix/ui/IconButton.svelte"
-import SearchField from "@atrix/ui/SearchField.svelte"
+import { m } from "@eris/i18n/messages.js"
+import IconButton from "@eris/ui/IconButton.svelte"
+import SearchField from "@eris/ui/SearchField.svelte"
 import Icon from "@iconify/svelte"
 import type { Attachment } from "svelte/attachments"
 import { type PowerAction, powerAction } from "../native"
@@ -12,7 +12,6 @@ let { launcher }: { launcher: Launcher } = $props()
 
 const MODE_LABELS = {
   run: m.launcher_mode_run,
-  todo: m.launcher_mode_todo,
   calc: m.launcher_mode_calc,
   clip: m.launcher_mode_clip,
   emoji: m.launcher_mode_emoji,

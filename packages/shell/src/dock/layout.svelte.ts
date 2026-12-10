@@ -1,4 +1,4 @@
-import { contextMenu } from "@atrix/ui/contextMenu.svelte.ts"
+import { contextMenu } from "@eris/ui/contextMenu.svelte.ts"
 import { emit } from "@tauri-apps/api/event"
 import { getCurrentWindow } from "@tauri-apps/api/window"
 import { cubicOut } from "svelte/easing"
@@ -270,7 +270,7 @@ export class DockLayout {
 
   closeMenus = () => {
     this.closeLocal()
-    emit("atrix-close-menus").catch(() => undefined)
+    emit("eris-close-menus").catch(() => undefined)
   }
 
   #blurCheck: ReturnType<typeof setTimeout> | undefined

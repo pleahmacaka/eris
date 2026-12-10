@@ -1,5 +1,5 @@
 <script module lang="ts">
-import type { MenuGroup } from "@atrix/ui/contextMenu.svelte.ts"
+import type { MenuGroup } from "@eris/ui/contextMenu.svelte.ts"
 import { shellIcon } from "../shell-icons"
 import { openTab, session } from "./tabs.svelte"
 
@@ -27,12 +27,12 @@ export const newTerminalMenu = (): MenuGroup => ({
 </script>
 
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import IconButton from "@atrix/ui/IconButton.svelte"
-import MenuItem from "@atrix/ui/MenuItem.svelte"
-import { menuKeys } from "@atrix/ui/menu.ts"
-import Popover from "@atrix/ui/Popover.svelte"
-import Separator from "@atrix/ui/Separator.svelte"
+import { m } from "@eris/i18n/messages.js"
+import IconButton from "@eris/ui/IconButton.svelte"
+import MenuItem from "@eris/ui/MenuItem.svelte"
+import { menuKeys } from "@eris/ui/menu.ts"
+import Popover from "@eris/ui/Popover.svelte"
+import Separator from "@eris/ui/Separator.svelte"
 import Icon from "@iconify/svelte"
 import SerialDialog from "./SerialDialog.svelte"
 

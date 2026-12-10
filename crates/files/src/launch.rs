@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use atrix_window_kit::Intents;
+use eris_window_kit::Intents;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State, WebviewWindow, WindowEvent};
 
@@ -78,8 +78,8 @@ fn build(
     intent: Intent,
     native_drop: bool,
 ) -> Result<WebviewWindow> {
-    let label = atrix_window_kit::label(prefix);
-    let mut builder = atrix_window_kit::child(app, &label, route)
+    let label = eris_window_kit::label(prefix);
+    let mut builder = eris_window_kit::child(app, &label, route)
         .title(title)
         .inner_size(1180.0, 740.0)
         .min_inner_size(560.0, 380.0)
@@ -93,7 +93,7 @@ fn build(
         .state::<Intents<Intent>>()
         .open(&label, intent, builder)?;
 
-    atrix_window_kit::set_app_id(&window, crate::APP_ID);
+    eris_window_kit::set_app_id(&window, crate::APP_ID);
     track(&window);
 
     #[cfg(windows)]
@@ -126,7 +126,7 @@ fn skip_open_animation(window: &WebviewWindow) {
 pub fn open_window(app: &AppHandle, intent: Intent) -> Result<WebviewWindow> {
     let route = app.state::<Host>().main_route;
 
-    build(app, "files", route, "Atrix Files", intent, true)
+    build(app, "files", route, "Eris Files", intent, true)
 }
 
 pub fn open_viewer(app: &AppHandle, path: String) -> Result<WebviewWindow> {
@@ -205,7 +205,7 @@ fn is_model(path: &str) -> bool {
 }
 
 fn open_file(app: &AppHandle, path: String) -> bool {
-    // Atrix Files can be the .obj handler, so executing a model would relaunch us forever
+    // Eris Files can be the .obj handler, so executing a model would relaunch us forever
     if is_model(&path) {
         return open_viewer(app, path).is_ok();
     }

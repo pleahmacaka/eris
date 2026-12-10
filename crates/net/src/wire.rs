@@ -3,9 +3,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Info, Member};
 
-pub(crate) const HOST_ALPN: &[u8] = b"atrix/host/1";
+pub(crate) const HOST_ALPN: &[u8] = b"eris/host/1";
 
-pub(crate) const PAIR_ALPN: &[u8] = b"atrix/pair/1";
+pub(crate) const PAIR_ALPN: &[u8] = b"eris/pair/1";
 
 pub(crate) const FRAME_LIMIT: usize = 64 << 20;
 

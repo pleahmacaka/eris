@@ -1,5 +1,5 @@
 {
-  "name": "@atrix/terminal",
+  "name": "@eris/terminal",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,9 +9,9 @@
     "#lib/*": "./src/*"
   },
   "dependencies": {
-    "@atrix/core": "workspace:*",
-    "@atrix/i18n": "workspace:*",
-    "@atrix/ui": "workspace:*",
+    "@eris/core": "workspace:*",
+    "@eris/i18n": "workspace:*",
+    "@eris/ui": "workspace:*",
     "@azurity/pure-nerd-font": "^3.0.5",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@iconify/svelte": "^5.2.4",

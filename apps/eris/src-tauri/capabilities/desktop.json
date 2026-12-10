@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop",
+  "platforms": ["windows", "macOS", "linux"],
+  "windows": ["settings"],
+  "permissions": ["updater:default", "process:allow-restart"]
+}

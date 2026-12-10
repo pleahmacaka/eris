@@ -1,25 +1,19 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import { getLocale } from "@atrix/i18n/runtime.js"
-  import type { PopoverTrigger } from "@atrix/ui/Popover.svelte"
+  import { getLocale } from "@eris/i18n/runtime.js"
   import type { ClockAlign } from "#lib/settings/index.ts"
 
   type Props = {
     clock24h: boolean
     showSeconds: boolean
     align?: ClockAlign
-    active?: boolean
     compact?: boolean
-    trigger: PopoverTrigger
   }
 
   let {
     clock24h,
     showSeconds,
     align = "end",
-    active = false,
     compact = false,
-    trigger,
   }: Props = $props()
 
   const ALIGN: Record<ClockAlign, string> = {
@@ -64,19 +58,14 @@
   )
 </script>
 
-<button
-  {...trigger}
-  type="button"
+<div
   class={[
-    "btn btn-ghost h-auto min-h-0 gap-0 px-2.5 font-normal",
+    "flex h-auto min-h-0 gap-0 px-2.5 font-normal",
     "leading-tight tabular-nums",
-    compact ? "flex-row-reverse gap-2 py-1" : ["flex-col py-1", ALIGN[align]],
-    active && "bg-primary/8 text-primary",
+    compact ? "flex-row-reverse items-center gap-2 py-1" : ["flex-col py-1", ALIGN[align]],
   ]}
-  title={m.dock_calendar()}
-  aria-label={m.dock_open_calendar()}
 >
   <span class="text-xs font-medium whitespace-nowrap">{time}</span>
 
-  <span class={["text-xs whitespace-nowrap", !active && "text-base-content/60"]}>{date}</span>
-</button>
+  <span class="text-xs whitespace-nowrap text-base-content/60">{date}</span>
+</div>

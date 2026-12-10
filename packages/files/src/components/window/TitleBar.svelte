@@ -1,5 +1,5 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import Icon from "@iconify/svelte"
 import { emit, listen } from "@tauri-apps/api/event"
 import { cursorPosition, getCurrentWindow } from "@tauri-apps/api/window"

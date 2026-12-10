@@ -6,7 +6,7 @@ import {
 } from "#lib/settings/index.ts"
 import { machineName } from "./native"
 
-const LOCK = "atrix-device"
+const LOCK = "eris-device"
 
 let inflight: Promise<DeviceSettings> | undefined
 

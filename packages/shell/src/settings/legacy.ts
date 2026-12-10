@@ -8,8 +8,8 @@ const MARK = "erisDevice"
 const LISTS = ["pinnedApps", "hiddenApps", "dockOrder", "trayOrder"] as const
 
 const RENAMED: Record<string, string> = {
-  "eris-files.exe": "atrix:files",
-  "eris-terminal.exe": "atrix:terminal",
+  "eris-files.exe": "eris:files",
+  "eris-terminal.exe": "eris:terminal",
 }
 
 type ErisData = { data: string; settings: string | null }

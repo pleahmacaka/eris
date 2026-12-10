@@ -2,7 +2,7 @@ import type { DockGroup } from "./dock.svelte"
 
 const NO_HIDDEN = new Set<string>()
 
-// Hiding a Windows pin unpins it only in Atrix; keep its source for menu actions.
+// Hiding a Windows pin unpins it only in Eris; keep its source for menu actions.
 export const isDockPinned = (
   group: DockGroup,
   hidden: ReadonlySet<string> = NO_HIDDEN,

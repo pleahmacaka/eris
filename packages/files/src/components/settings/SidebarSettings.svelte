@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import { SECTION_LABELS } from "../../labels"
   import { prefs } from "../../store/prefs.svelte"
   import {

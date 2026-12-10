@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import { contextMenu, type MenuItem } from "@atrix/ui/contextMenu.svelte.ts"
+  import { m } from "@eris/i18n/messages.js"
+  import { contextMenu, type MenuItem } from "@eris/ui/contextMenu.svelte.ts"
   import Icon from "@iconify/svelte"
   import { tick } from "svelte"
   import { BARS, canPlace, locate, removable, ZONES, zoneEnd } from "#lib/dock/zones.ts"

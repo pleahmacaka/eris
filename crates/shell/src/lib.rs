@@ -23,7 +23,7 @@ use tauri::Manager;
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub use components::Components;
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
-use tauri_plugin_atrix_files::Host;
+use tauri_plugin_eris_files::Host;
 
 // a second launch forwards to the running instance, which may only raise its window with this grant
 #[cfg(windows)]
@@ -41,12 +41,12 @@ pub fn plugins(
     host: Host,
 ) -> tauri::Builder<tauri::Wry> {
     let builder = builder
-        .plugin(atrix_window_kit::init(headless))
+        .plugin(eris_window_kit::init(headless))
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_atrix_terminal::init("/shell/terminal"));
+        .plugin(tauri_plugin_eris_terminal::init("/shell/terminal"));
 
     #[cfg(windows)]
     let builder = builder.plugin(tauri_plugin_global_shortcut::Builder::new().build());
@@ -59,9 +59,9 @@ pub fn plugins(
     ));
 
     if components.files {
-        tauri_plugin_atrix_files::log_panics();
+        tauri_plugin_eris_files::log_panics();
 
-        builder.plugin(tauri_plugin_atrix_files::init(host))
+        builder.plugin(tauri_plugin_eris_files::init(host))
     } else {
         builder
     }
@@ -71,9 +71,9 @@ pub fn plugins(
 pub fn setup(app: &tauri::AppHandle, components: Components, host: &Host) {
     let args: Vec<String> = std::env::args().skip(1).collect();
 
-    if components.files && tauri_plugin_atrix_files::claims(host, &args) {
+    if components.files && tauri_plugin_eris_files::claims(host, &args) {
         // Explorer starts the debug exe directly once tauri dev is gone, so give the folder back to the owner
-        if cfg!(debug_assertions) && tauri_plugin_atrix_files::hand_back(host, &args) {
+        if cfg!(debug_assertions) && tauri_plugin_eris_files::hand_back(host, &args) {
             app.exit(0);
 
             return;
@@ -85,7 +85,7 @@ pub fn setup(app: &tauri::AppHandle, components: Components, host: &Host) {
             let _ = main.hide();
         }
 
-        tauri_plugin_atrix_files::start(app, args, &cwd);
+        tauri_plugin_eris_files::start(app, args, &cwd);
     }
 
     #[cfg(windows)]
@@ -95,7 +95,7 @@ pub fn setup(app: &tauri::AppHandle, components: Components, host: &Host) {
         shell::appbar::recover_taskbar(app);
 
         // the plain setup.exe installs without the component choice the installer offers
-        if !Components::chosen() && !atrix_window_kit::headless() {
+        if !Components::chosen() && !eris_window_kit::headless() {
             shell::windowing::show(app, "onboarding");
         }
     }
@@ -109,11 +109,11 @@ pub fn forward(
     args: &[String],
     cwd: &str,
 ) -> bool {
-    if !components.files || !tauri_plugin_atrix_files::claims(host, args) {
+    if !components.files || !tauri_plugin_eris_files::claims(host, args) {
         return false;
     }
 
-    tauri_plugin_atrix_files::forward(app, args.to_vec(), cwd.to_string());
+    tauri_plugin_eris_files::forward(app, args.to_vec(), cwd.to_string());
 
     true
 }

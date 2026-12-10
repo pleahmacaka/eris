@@ -107,12 +107,6 @@ describe("groupResults", () => {
 describe("parseQuery", () => {
   test("routes prefixes", () => {
     expect(parseQuery("> notepad")).toEqual({ mode: "run", text: "notepad" })
-    expect(parseQuery("todo buy milk")).toEqual({
-      mode: "todo",
-      text: "buy milk",
-    })
-    expect(parseQuery("t buy milk")).toEqual({ mode: "todo", text: "buy milk" })
-    expect(parseQuery("+buy milk")).toEqual({ mode: "todo", text: "buy milk" })
     expect(parseQuery("= 1 + 1")).toEqual({ mode: "calc", text: "1 + 1" })
     expect(parseQuery("clip x")).toEqual({ mode: "clip", text: "x" })
     expect(parseQuery("v x")).toEqual({ mode: "clip", text: "x" })

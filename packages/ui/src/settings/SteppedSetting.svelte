@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { Bounds } from "@atrix/core/store/settings.svelte.ts"
-import { m } from "@atrix/i18n/messages.js"
+import type { Bounds } from "@eris/core/store/settings.svelte.ts"
+import { m } from "@eris/i18n/messages.js"
 import SettingRow from "#lib/SettingRow.svelte"
 import Stepper from "#lib/Stepper.svelte"
 

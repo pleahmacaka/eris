@@ -1,12 +1,10 @@
 <script lang="ts">
-  import { platform } from "@atrix/core/platform.ts"
-  import { currentLocale } from "@atrix/core/store/locale.ts"
-  import { m } from "@atrix/i18n/messages.js"
+  import { currentLocale } from "@eris/core/store/locale.ts"
+  import { m } from "@eris/i18n/messages.js"
   import Icon from "@iconify/svelte"
   import { toast } from "#lib/store/toast.svelte.ts"
   import { formatBytes } from "../../format"
   import { openItem } from "../../native"
-  import { openFile } from "../mobile/mobile"
   import {
     browseDevice,
     fetchRemote,
@@ -39,8 +37,7 @@
 
   const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
-  const reveal = (path: string) =>
-    platform === "android" ? openFile(path) : openItem(path)
+  const reveal = (path: string) => openItem(path)
 
   const load = async (path: string | null) => {
     const mine = ++token

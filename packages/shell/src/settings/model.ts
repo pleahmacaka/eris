@@ -13,7 +13,6 @@ export type SpectrumStyle =
   | "ribbon"
   | "peaks"
 export type LauncherTrigger = "win" | "shortcut" | "both"
-export type PanelStart = "compact" | "full"
 export type Features = {
   dock: boolean
   launcher: boolean
@@ -35,7 +34,6 @@ export type ShellItemKind =
   | "launcher"
   | "apps"
   | "taskview"
-  | "claude"
   | "tray"
   | "media"
   | "input"
@@ -69,17 +67,10 @@ export type ShellBar = Record<ShellZoneId, ShellZone>
 export type ShellLayout = { dock: ShellBar; top: ShellBar }
 
 export type WebSearchEngine = "google" | "duckduckgo" | "bing" | "naver"
-export type TerminalApp =
-  | "auto"
-  | "atrix"
-  | "wt"
-  | "pwsh"
-  | "powershell"
-  | "cmd"
+export type TerminalApp = "auto" | "eris" | "wt" | "pwsh" | "powershell" | "cmd"
 
 export type TraySlot =
   | "taskview"
-  | "claude"
   | "tray"
   | "media"
   | "input"
@@ -113,7 +104,6 @@ export type DeviceSettings = {
   dockIslandGap: number
   dockDesktop: boolean
   topBar: boolean
-  panelStart: PanelStart
   clockAlign: ClockAlign
   editMode: boolean
   features: Features
@@ -123,10 +113,6 @@ export type DeviceSettings = {
   showTrayIcons: boolean
   showKeymap: boolean
   showSettingsButton: boolean
-  showClaudeUsage: boolean
-  claudeUsageSource: string
-  claudeUsageSide: DockSide
-  claudeUsageStacked: boolean
   metersStacked: boolean
   mediaSide: DockSide
   showSpectrum: boolean
@@ -160,7 +146,6 @@ export type LauncherPrefs = {
   maxResults: number
   showWindows: boolean
   showCommands: boolean
-  showTodos: boolean
   calculator: boolean
   webSearch: WebSearchEngine
 }

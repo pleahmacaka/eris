@@ -228,10 +228,8 @@ const receive = (handoff: Handoff, adopt: (handoff: Handoff) => void) => {
 export const acceptTabs = (adopt: (handoff: Handoff) => void) => {
   const view = getCurrentWebviewWindow()
   const stops = [
-    view.listen<Point | null>("atrix-terminal:hover", e => hover(e.payload)),
-    view.listen<Handoff>("atrix-terminal:adopt", e =>
-      receive(e.payload, adopt),
-    ),
+    view.listen<Point | null>("eris-terminal:hover", e => hover(e.payload)),
+    view.listen<Handoff>("eris-terminal:adopt", e => receive(e.payload, adopt)),
   ]
 
   registerHost().catch(() => undefined)

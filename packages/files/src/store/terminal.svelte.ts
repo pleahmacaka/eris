@@ -1,4 +1,4 @@
-import { loadShells, openTab, session } from "@atrix/terminal/index.ts"
+import { loadShells, openTab, session } from "@eris/terminal/index.ts"
 import { packageManagers } from "../native"
 import { persisted } from "./persisted.svelte"
 
@@ -12,7 +12,7 @@ export type TerminalPrefs = {
   packageManager: string | null
 }
 
-export const terminalPrefs = persisted<TerminalPrefs>("atrix-files.terminal", {
+export const terminalPrefs = persisted<TerminalPrefs>("eris-files.terminal", {
   position: "bottom",
   shell: null,
   height: 16,

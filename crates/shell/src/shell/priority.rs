@@ -20,7 +20,9 @@ fn rank() -> usize {
 }
 
 fn name(kind: &str, rank: usize) -> HSTRING {
-    HSTRING::from(format!(r"Local\com.arixlab.atrix.shell.{kind}.{rank}"))
+    HSTRING::from(format!(
+        r"Local\com.arixlab.eris.desktop.shell.{kind}.{rank}"
+    ))
 }
 
 fn hold(kind: &str, rank: usize) -> Option<OwnedHandle> {

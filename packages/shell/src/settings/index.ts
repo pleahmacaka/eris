@@ -12,7 +12,6 @@ export {
   isLastEntryPoint,
   type LauncherPrefs,
   type LauncherTrigger,
-  type PanelStart,
   type Profile,
   type ShellBar,
   type ShellGroup,

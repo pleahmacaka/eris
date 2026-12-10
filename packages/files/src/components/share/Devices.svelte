@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { openDesktopSettings, openMainSettings } from "@atrix/core/components.ts"
-  import { desktop } from "@atrix/core/platform.ts"
-  import { m } from "@atrix/i18n/messages.js"
+  import { openDesktopSettings } from "@eris/core/components.ts"
+  import { m } from "@eris/i18n/messages.js"
   import Icon from "@iconify/svelte"
   import { open } from "@tauri-apps/plugin-dialog"
   import Segmented from "#lib/components/kit/Segmented.svelte"
@@ -18,11 +17,7 @@
 
   const report = (reason: unknown) => toast(shareError(reason), "error")
 
-  const pair = () =>
-    (desktop
-      ? openDesktopSettings("devices")
-      : openMainSettings("devices")
-    ).catch(() => undefined)
+  const pair = () => openDesktopSettings("devices").catch(() => undefined)
 
   const changeScope = (scope: Scope) =>
     setBrowseScope(scope, browse.folders).catch(report)

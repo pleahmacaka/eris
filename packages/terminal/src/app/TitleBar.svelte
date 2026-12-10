@@ -1,7 +1,7 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import IconButton from "@atrix/ui/IconButton.svelte"
-import WindowControls from "@atrix/ui/WindowControls.svelte"
+import { m } from "@eris/i18n/messages.js"
+import IconButton from "@eris/ui/IconButton.svelte"
+import WindowControls from "@eris/ui/WindowControls.svelte"
 import { prefs } from "./prefs.svelte"
 import SideTools from "./SideTools.svelte"
 import TabStrip from "./TabStrip.svelte"

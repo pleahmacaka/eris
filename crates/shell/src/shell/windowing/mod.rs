@@ -62,7 +62,7 @@ pub fn toggle_window(app: AppHandle, label: String) {
 
 // building a webview inside a main-thread callback deadlocks the event loop, so lazy windows are built from a helper thread
 pub fn show(app: &AppHandle, label: &str) {
-    if label == "main" && !app.state::<crate::Components>().agent {
+    if label == "main" {
         return;
     }
 
@@ -72,7 +72,7 @@ pub fn show(app: &AppHandle, label: &str) {
     std::thread::spawn(move || {
         for _ in 0..3 {
             if window_for(&app, &label).is_some() {
-                if !atrix_window_kit::headless() {
+                if !eris_window_kit::headless() {
                     on_main(&app, &label, show_now);
                 }
 
@@ -267,7 +267,7 @@ pub fn window_for(app: &AppHandle, label: &str) -> Option<WebviewWindow> {
 
     let config = lazy_config(app, label)?;
     let builder = tauri::WebviewWindowBuilder::from_config(app, &config).ok()?;
-    let window = atrix_window_kit::build(builder).ok()?;
+    let window = eris_window_kit::build(builder).ok()?;
 
     if config.skip_taskbar {
         hide_from_switcher(&window);
@@ -354,7 +354,7 @@ unsafe extern "system" fn keep_tool_window(
 }
 
 fn reveal(window: &WebviewWindow) {
-    if atrix_window_kit::headless() || crate::shell::features::dock_deferred(window.label()) {
+    if eris_window_kit::headless() || crate::shell::features::dock_deferred(window.label()) {
         return;
     }
 

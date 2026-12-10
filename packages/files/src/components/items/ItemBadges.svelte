@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import type { Item } from "../../items"
   import { hoursLeft, isKept } from "../../store/cleanup.svelte"
   import type { Explorer } from "../../store/explorer.svelte"

@@ -1,7 +1,7 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import EmptyState from "@atrix/ui/EmptyState.svelte"
-import MenuLabel from "@atrix/ui/MenuLabel.svelte"
+import { m } from "@eris/i18n/messages.js"
+import EmptyState from "@eris/ui/EmptyState.svelte"
+import MenuLabel from "@eris/ui/MenuLabel.svelte"
 import { appIcon } from "#lib/apps.js"
 import type { Launcher } from "./launcher.svelte"
 import ResultRow from "./ResultRow.svelte"
@@ -22,10 +22,6 @@ const empty = $derived.by(() => {
 
   if (route.mode === "run") {
     return { icon: GUIDE, text: m.launcher_empty_run() }
-  }
-
-  if (route.mode === "todo") {
-    return { icon: GUIDE, text: m.launcher_empty_todo() }
   }
 
   if (route.mode === "calc") {

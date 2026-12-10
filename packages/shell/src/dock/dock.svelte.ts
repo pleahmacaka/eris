@@ -14,7 +14,7 @@ import {
   type WindowEntry,
 } from "#lib/native/windows.js"
 import { type DeviceSettings, updateDevice } from "#lib/settings/index.ts"
-import { atrixApps, fallbackPin, matchPin, windowIdentity } from "./identity"
+import { erisApps, fallbackPin, matchPin, windowIdentity } from "./identity"
 
 export type DockPin = "windows" | "device" | null
 
@@ -51,7 +51,7 @@ const displayName = (file: string) => {
 }
 
 export const resolvePins = (paths: string[], apps: AppEntry[]): AppEntry[] => {
-  const byPath = new Map([...apps, ...atrixApps()].map(a => [a.path, a]))
+  const byPath = new Map([...apps, ...erisApps()].map(a => [a.path, a]))
 
   return paths.map(
     (path): AppEntry =>
@@ -59,9 +59,9 @@ export const resolvePins = (paths: string[], apps: AppEntry[]): AppEntry[] => {
   )
 }
 
-const ATRIX_PREFIX = "atrix:"
+const ERIS_PREFIX = "eris:"
 
-const pinnable = (path: string) => !path.startsWith(ATRIX_PREFIX)
+const pinnable = (path: string) => !path.startsWith(ERIS_PREFIX)
 
 const PIN_SETTLE = 1_500
 
@@ -145,7 +145,7 @@ export const groupWindows = (
   const seen = new Set<string>()
   const byExe = new Map<string, DockGroup>()
   const pinGroups: { app: AppEntry; group: DockGroup }[] = []
-  const own = atrixApps()
+  const own = erisApps()
 
   const pin = (app: AppEntry, source: DockPin) => {
     const path = app.path.toLowerCase()

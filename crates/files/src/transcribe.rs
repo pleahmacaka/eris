@@ -103,7 +103,7 @@ struct ProviderMessage {
 fn target(provider: &str) -> String {
     format!(
         "{}/transcription/{provider}",
-        atrix_window_kit::channel_name("Atrix Files")
+        eris_window_kit::channel_name("Eris Files")
     )
 }
 

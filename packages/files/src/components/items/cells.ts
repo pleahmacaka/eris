@@ -1,4 +1,4 @@
-import { currentLocale } from "@atrix/core/store/locale.ts"
+import { currentLocale } from "@eris/core/store/locale.ts"
 import { formatDate, formatKilobytes } from "../../format"
 import { displayName, type Item, sizeless } from "../../items"
 import { prefs, type SortKey } from "../../store/prefs.svelte"

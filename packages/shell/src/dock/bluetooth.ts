@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type { BluetoothKind } from "#lib/native/bluetooth.js"
 
 export const KIND_ICONS: Record<BluetoothKind, string> = {

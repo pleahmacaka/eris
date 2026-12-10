@@ -78,7 +78,7 @@ pub fn machine_name() -> String {
     ["COMPUTERNAME", "HOSTNAME"]
         .iter()
         .find_map(|var| std::env::var(var).ok())
-        .unwrap_or_else(|| "Atrix".into())
+        .unwrap_or_else(|| "Eris".into())
 }
 
 #[tauri::command]

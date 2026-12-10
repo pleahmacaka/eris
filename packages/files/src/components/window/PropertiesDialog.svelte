@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { currentLocale } from "@atrix/core/store/locale.ts"
-  import { m } from "@atrix/i18n/messages.js"
+  import { currentLocale } from "@eris/core/store/locale.ts"
+  import { m } from "@eris/i18n/messages.js"
   import { formatBytes } from "../../format"
   import { parentOf } from "../../locations"
   import {

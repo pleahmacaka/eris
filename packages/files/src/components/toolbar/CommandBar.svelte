@@ -1,5 +1,5 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import Icon from "@iconify/svelte"
 import { GROUP_BY_LABELS, SORT_LABELS, VIEW_LABELS } from "../../labels"
 import { THIS_PC } from "../../locations"

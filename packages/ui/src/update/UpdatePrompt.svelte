@@ -1,6 +1,6 @@
 <script lang="ts">
-import { desktop } from "@atrix/core/platform.ts"
-import { m } from "@atrix/i18n/messages.js"
+import { desktop } from "@eris/core/platform.ts"
+import { m } from "@eris/i18n/messages.js"
 import Icon from "@iconify/svelte"
 import { isTauri } from "@tauri-apps/api/core"
 import { onMount } from "svelte"

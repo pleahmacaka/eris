@@ -1,6 +1,6 @@
 <script lang="ts">
-import { currentLocale } from "@atrix/core/store/locale.ts"
-import { m } from "@atrix/i18n/messages.js"
+import { currentLocale } from "@eris/core/store/locale.ts"
+import { m } from "@eris/i18n/messages.js"
 import Icon from "@iconify/svelte"
 import { formatBytes } from "../../format"
 import { VIEW_LABELS } from "../../labels"

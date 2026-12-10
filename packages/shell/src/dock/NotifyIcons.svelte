@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import { contextMenu } from "@atrix/ui/contextMenu.svelte.ts"
-  import Popover, { type Placement } from "@atrix/ui/Popover.svelte"
+  import { m } from "@eris/i18n/messages.js"
+  import { contextMenu } from "@eris/ui/contextMenu.svelte.ts"
+  import Popover, { type Placement } from "@eris/ui/Popover.svelte"
   import Icon from "@iconify/svelte"
   import { flip } from "svelte/animate"
   import {
@@ -33,7 +33,7 @@
     onhide,
   }: Props = $props()
 
-  const TRAY_ICON = "application/x-atrix-tray-icon"
+  const TRAY_ICON = "application/x-eris-tray-icon"
 
   let icons = $state<TrayIcon[]>([])
   let stashOpen = $state(false)

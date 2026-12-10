@@ -1,8 +1,8 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import JSZip from "jszip"
 import { rem } from "./rem"
 
-const CLASS = "atrix-slides"
+const CLASS = "eris-slides"
 
 const NS = {
   a: "http://schemas.openxmlformats.org/drawingml/2006/main",

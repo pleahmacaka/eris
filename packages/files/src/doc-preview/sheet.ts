@@ -1,8 +1,8 @@
-import { m } from "@atrix/i18n/messages.js"
 import { type CellObject, read, utils, type WorkSheet } from "@e965/xlsx"
+import { m } from "@eris/i18n/messages.js"
 import { rem } from "./rem"
 
-const CLASS = "atrix-sheet"
+const CLASS = "eris-sheet"
 
 const MAX_ROWS = 500
 

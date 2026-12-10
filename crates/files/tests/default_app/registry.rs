@@ -2,10 +2,10 @@ use std::collections::BTreeMap;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use tauri_plugin_atrix_files::default_app::{
+use tauri_plugin_eris_files::default_app::{
     disable_with, enable_with, status_with, DefaultState, Registry,
 };
-use tauri_plugin_atrix_files::STANDALONE;
+use tauri_plugin_eris_files::STANDALONE;
 
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
 struct Mem {
@@ -74,7 +74,7 @@ impl Registry for Mem {
 }
 
 fn exe() -> PathBuf {
-    PathBuf::from(r"C:\Users\x\AppData\Local\atrix\atrix-files.exe")
+    PathBuf::from(r"C:\Users\x\AppData\Local\eris\eris-files.exe")
 }
 
 // HKCU\Software\Classes always exists on a real user hive; seed it so the
@@ -99,7 +99,7 @@ fn clean_enable_disable_restores_empty_registry() {
     let cmd = reg
         .read(r"Software\Classes\Folder\shell\open\command", "")
         .unwrap();
-    assert!(cmd.contains("atrix-files.exe"));
+    assert!(cmd.contains("eris-files.exe"));
     assert_eq!(
         reg.read(
             r"Software\Classes\Folder\shell\open\command",
@@ -153,11 +153,11 @@ fn disable_restores_pre_existing_values_and_keeps_siblings() {
 #[test]
 fn status_reports_other_exe_when_binary_moved() {
     let mut reg = Mem::default();
-    enable_with(&mut reg, &STANDALONE, Path::new(r"C:\old\atrix-files.exe")).unwrap();
+    enable_with(&mut reg, &STANDALONE, Path::new(r"C:\old\eris-files.exe")).unwrap();
 
     assert_eq!(
         status_with(&reg, &exe()),
-        DefaultState::EnabledForOtherExe(PathBuf::from(r"C:\old\atrix-files.exe"))
+        DefaultState::EnabledForOtherExe(PathBuf::from(r"C:\old\eris-files.exe"))
     );
 }
 
@@ -166,7 +166,7 @@ fn repoint_updates_binding_without_losing_backup() {
     let mut reg = seeded();
     let before = reg.clone();
 
-    enable_with(&mut reg, &STANDALONE, Path::new(r"C:\old\atrix-files.exe")).unwrap();
+    enable_with(&mut reg, &STANDALONE, Path::new(r"C:\old\eris-files.exe")).unwrap();
     enable_with(&mut reg, &STANDALONE, &exe()).unwrap();
 
     assert_eq!(status_with(&reg, &exe()), DefaultState::Enabled);

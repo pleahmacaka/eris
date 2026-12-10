@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import { answerRemoval, removal } from "../../store/removal.svelte"
   import Confirm from "../kit/Confirm.svelte"
 

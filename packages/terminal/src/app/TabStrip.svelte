@@ -1,7 +1,7 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import { contextMenu, type MenuAction } from "@atrix/ui/contextMenu.svelte.ts"
-import IconButton from "@atrix/ui/IconButton.svelte"
+import { m } from "@eris/i18n/messages.js"
+import { contextMenu, type MenuAction } from "@eris/ui/contextMenu.svelte.ts"
+import IconButton from "@eris/ui/IconButton.svelte"
 import Icon from "@iconify/svelte"
 import { shellIcon } from "../shell-icons"
 import {

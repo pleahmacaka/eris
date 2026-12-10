@@ -4,7 +4,6 @@ import { listen } from "@tauri-apps/api/event"
 export type Platform = "windows" | "linux" | "macos"
 
 export type Components = {
-  agent: boolean
   shell: boolean
   files: boolean
   terminal: boolean
@@ -40,7 +39,4 @@ export const onStep = (handler: (step: Step) => void) =>
   listen<Step>("step", e => handler(e.payload))
 
 export const differs = (a: Components, b: Components) =>
-  a.agent !== b.agent ||
-  a.shell !== b.shell ||
-  a.files !== b.files ||
-  a.terminal !== b.terminal
+  a.shell !== b.shell || a.files !== b.files || a.terminal !== b.terminal

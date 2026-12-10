@@ -1,12 +1,12 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import { Attempt } from "@atrix/ui/attempt.svelte.ts"
-import ErrorAlert from "@atrix/ui/ErrorAlert.svelte"
-import Segmented from "@atrix/ui/Segmented.svelte"
-import Select from "@atrix/ui/Select.svelte"
-import SettingRow from "@atrix/ui/SettingRow.svelte"
-import SteppedSetting from "@atrix/ui/settings/SteppedSetting.svelte"
-import ToggleRow from "@atrix/ui/settings/ToggleRow.svelte"
+import { m } from "@eris/i18n/messages.js"
+import { Attempt } from "@eris/ui/attempt.svelte.ts"
+import ErrorAlert from "@eris/ui/ErrorAlert.svelte"
+import Segmented from "@eris/ui/Segmented.svelte"
+import Select from "@eris/ui/Select.svelte"
+import SettingRow from "@eris/ui/SettingRow.svelte"
+import SteppedSetting from "@eris/ui/settings/SteppedSetting.svelte"
+import ToggleRow from "@eris/ui/settings/ToggleRow.svelte"
 import { setLauncherShortcut } from "#lib/native/dock.ts"
 import { installedTerminals } from "#lib/native/system.ts"
 import {
@@ -23,7 +23,7 @@ import { desktopSettings } from "./desktop.svelte.ts"
 import { TRIGGERS } from "./desktopSettings.ts"
 import LauncherShortcut from "./LauncherShortcut.svelte"
 
-type Source = "showWindows" | "showCommands" | "showTodos" | "calculator"
+type Source = "showWindows" | "showCommands" | "calculator"
 
 let {
   device,
@@ -50,7 +50,7 @@ const ENGINES: { value: WebSearchEngine; label: string }[] = [
 
 const TERMINAL_NAMES: Record<TerminalApp, string> = {
   auto: m.desktop_auto(),
-  atrix: m.desktop_terminal_atrix(),
+  eris: m.desktop_terminal_eris(),
   wt: m.desktop_terminal_wt(),
   pwsh: m.desktop_terminal_pwsh(),
   powershell: m.desktop_terminal_powershell(),
@@ -69,11 +69,6 @@ const SOURCES: { key: Source; title: string; tip: string }[] = [
     tip: m.desktop_launcher_commands_tip(),
   },
   {
-    key: "showTodos",
-    title: m.desktop_launcher_todos(),
-    tip: m.desktop_launcher_todos_tip(),
-  },
-  {
     key: "calculator",
     title: m.desktop_launcher_calculator(),
     tip: m.desktop_launcher_calculator_tip(),
@@ -90,13 +85,13 @@ $effect(() => {
     .catch(() => undefined)
 })
 
-const atrixTerminal = $derived(desktopSettings.components?.terminal !== false)
+const erisTerminal = $derived(desktopSettings.components?.terminal !== false)
 
 const terminals = $derived(
   [
     ...new Set<TerminalApp>([
       "auto",
-      ...(atrixTerminal ? (["atrix"] as const) : []),
+      ...(erisTerminal ? (["eris"] as const) : []),
       ...installed,
       device.terminal,
     ]),

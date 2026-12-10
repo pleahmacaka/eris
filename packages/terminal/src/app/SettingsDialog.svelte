@@ -5,14 +5,14 @@ import {
   TERMINAL_SCROLL,
   TERMINAL_SIZE,
   TERMINAL_WEIGHT,
-} from "@atrix/core/store/settings.svelte.ts"
-import { m } from "@atrix/i18n/messages.js"
-import IconButton from "@atrix/ui/IconButton.svelte"
-import Modal from "@atrix/ui/Modal.svelte"
-import Section from "@atrix/ui/Section.svelte"
-import Select from "@atrix/ui/Select.svelte"
-import SettingRow from "@atrix/ui/SettingRow.svelte"
-import SteppedSetting from "@atrix/ui/settings/SteppedSetting.svelte"
+} from "@eris/core/store/settings.svelte.ts"
+import { m } from "@eris/i18n/messages.js"
+import IconButton from "@eris/ui/IconButton.svelte"
+import Modal from "@eris/ui/Modal.svelte"
+import Section from "@eris/ui/Section.svelte"
+import Select from "@eris/ui/Select.svelte"
+import SettingRow from "@eris/ui/SettingRow.svelte"
+import SteppedSetting from "@eris/ui/settings/SteppedSetting.svelte"
 import { shellIcon } from "../shell-icons"
 import { prefs } from "./prefs.svelte"
 import { defaultShell, session } from "./tabs.svelte"

@@ -1,13 +1,11 @@
 <script lang="ts">
-import { desktop } from "@atrix/core/platform.ts"
-import { CHAT_WIDTH, chatWidth, setChatWidth } from "@atrix/core/store/chatWidth.svelte.ts"
-import { chooseLanguage, LANGUAGES, languageChoice } from "@atrix/core/store/locale.ts"
+import { desktop } from "@eris/core/platform.ts"
+import { chooseLanguage, LANGUAGES, languageChoice } from "@eris/core/store/locale.ts"
 import {
   CONTENT_SCALE,
   type Layout,
   type PanelShape,
   SCALE,
-  type SidebarCollapse,
   settings,
   TERMINAL_FONT,
   TERMINAL_SCROLL,
@@ -15,9 +13,8 @@ import {
   TERMINAL_WEIGHT,
   type Texture,
   type Theme,
-  type UsageRing,
-} from "@atrix/core/store/settings.svelte.ts"
-import { m } from "@atrix/i18n/messages.js"
+} from "@eris/core/store/settings.svelte.ts"
+import { m } from "@eris/i18n/messages.js"
 import Section from "#lib/Section.svelte"
 import Segmented from "#lib/Segmented.svelte"
 import Select from "#lib/Select.svelte"
@@ -25,8 +22,6 @@ import SettingRow from "#lib/SettingRow.svelte"
 import AccentPicker from "./AccentPicker.svelte"
 import SteppedSetting from "./SteppedSetting.svelte"
 import WindowEffect from "./WindowEffect.svelte"
-
-let { client = true }: { client?: boolean } = $props()
 
 const THEMES: { id: Theme; label: string }[] = [
   { id: "system", label: m.appearance_system() },
@@ -42,17 +37,6 @@ const LAYOUTS: { id: Layout; label: string }[] = [
 const SHAPES: { id: PanelShape; label: string }[] = [
   { id: "rounded", label: m.appearance_shape_rounded() },
   { id: "square", label: m.appearance_shape_square() },
-]
-
-const SIDEBAR_MODES: { id: SidebarCollapse; label: string }[] = [
-  { id: "compact", label: m.appearance_sidebar_compact() },
-  { id: "hidden", label: m.appearance_sidebar_hidden() },
-]
-
-const RINGS: { id: UsageRing; label: string }[] = [
-  { id: "both", label: m.appearance_ring_both() },
-  { id: "context", label: m.appearance_ring_context() },
-  { id: "week", label: m.appearance_ring_week() },
 ]
 
 const TEXTURES: { id: Texture; label: string }[] = [
@@ -85,27 +69,12 @@ const TEXTURES: { id: Texture; label: string }[] = [
     <SettingRow title={m.appearance_shape()} tip={m.appearance_shape_tip()}>
       <Segmented label={m.appearance_shape()} items={SHAPES} value={settings.shape} onpick={settings.setShape} />
     </SettingRow>
-    {#if client}
-      <SettingRow title={m.appearance_sidebar()} tip={m.appearance_sidebar_tip()}>
-        <Segmented
-          label={m.appearance_sidebar()}
-          items={SIDEBAR_MODES}
-          value={settings.sidebarCollapse}
-          onpick={settings.setSidebarCollapse}
-        />
-      </SettingRow>
-    {/if}
     <SettingRow title={m.appearance_texture()} tip={m.appearance_texture_tip()}>
       <Segmented label={m.appearance_texture()} items={TEXTURES} value={settings.texture} onpick={settings.setTexture} />
     </SettingRow>
     {#if desktop}
       <SettingRow title={m.appearance_window()} tip={m.appearance_window_tip()}>
         <WindowEffect />
-      </SettingRow>
-    {/if}
-    {#if client}
-      <SettingRow title={m.appearance_ring()} tip={m.appearance_ring_tip()}>
-        <Segmented label={m.appearance_ring()} items={RINGS} value={settings.usageRing} onpick={settings.setUsageRing} />
       </SettingRow>
     {/if}
   </Section>
@@ -120,16 +89,6 @@ const TEXTURES: { id: Texture; label: string }[] = [
       onchange={settings.setContentScale}
       unit="%"
     />
-    {#if client}
-      <SteppedSetting
-        title={m.chat_width()}
-        tip={m.chat_width_tip()}
-        value={chatWidth()}
-        range={CHAT_WIDTH}
-        onchange={setChatWidth}
-        unit="rem"
-      />
-    {/if}
     <SettingRow title={m.appearance_interface_font()} tip={m.appearance_interface_font_tip()}>
       <input
         class="input input-sm w-56 max-sm:w-full"

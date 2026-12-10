@@ -1,7 +1,6 @@
-import { openDesktopSettings } from "@atrix/core/components.ts"
-import { m } from "@atrix/i18n/messages.js"
-import type { MenuItem } from "@atrix/ui/contextMenu.svelte.ts"
-import { emit } from "@tauri-apps/api/event"
+import { openDesktopSettings } from "@eris/core/components.ts"
+import { m } from "@eris/i18n/messages.js"
+import type { MenuItem } from "@eris/ui/contextMenu.svelte.ts"
 import { exit } from "@tauri-apps/plugin-process"
 import { startEdit } from "#lib/edit/edit.svelte.ts"
 import * as native from "#lib/native/index.js"
@@ -59,11 +58,6 @@ export const barMenu = (settingsShown: boolean): MenuItem[] => [
 
 const settingsMenu = (): MenuItem[] => [
   { label: m.common_settings(), icon: "lucide:settings", run: openSettings },
-  {
-    label: m.dock_calendar(),
-    icon: "lucide:calendar",
-    run: () => emit("dock-calendar"),
-  },
   "separator",
   {
     label: m.dock_lock(),

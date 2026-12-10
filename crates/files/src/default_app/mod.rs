@@ -131,7 +131,7 @@ pub fn repoint(host: &Host) {
 
     let _ = register(&mut registry, host, &exe);
 
-    // only follow our own host after a reinstall; the standalone app and Atrix must not steal from each other
+    // only follow our own host after a reinstall; the standalone app and Eris must not steal from each other
     if let DefaultState::EnabledForOtherExe(other) = status_with(&registry, &exe) {
         if other.file_name() == exe.file_name() {
             let _ = enable_with(&mut registry, host, &exe);

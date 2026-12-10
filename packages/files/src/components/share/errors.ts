@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 
 const PROBLEMS: Record<string, () => string> = {
   empty: m.files_share_errors_empty,

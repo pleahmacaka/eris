@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import ConfirmButton from "@atrix/ui/ConfirmButton.svelte"
-  import IconButton from "@atrix/ui/IconButton.svelte"
-  import MenuItem from "@atrix/ui/MenuItem.svelte"
-  import Popover, { type Placement } from "@atrix/ui/Popover.svelte"
+  import { m } from "@eris/i18n/messages.js"
+  import ConfirmButton from "@eris/ui/ConfirmButton.svelte"
+  import IconButton from "@eris/ui/IconButton.svelte"
+  import MenuItem from "@eris/ui/MenuItem.svelte"
+  import Popover, { type Placement } from "@eris/ui/Popover.svelte"
   import Icon from "@iconify/svelte"
   import {
     type BluetoothDevice,

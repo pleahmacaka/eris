@@ -53,7 +53,7 @@ mod usage;
 pub use diagnostics::log_panics;
 pub use share::mount as mount_share;
 
-pub const APP_ID: &str = "Atrix.Files";
+pub const APP_ID: &str = "Eris.Files";
 
 pub const ICON: &[u8] = include_bytes!("../icons/128x128.png");
 #[cfg(desktop)]
@@ -70,7 +70,7 @@ mod verbs;
 #[cfg_attr(not(windows), path = "unix/watch.rs")]
 mod watch;
 
-pub(crate) const IDENTIFIER: &str = "com.arixlab.atrix.files";
+pub(crate) const IDENTIFIER: &str = "com.arixlab.eris.desktop.files";
 
 pub type PeerList = fn(&AppHandle) -> Vec<(String, String)>;
 
@@ -88,8 +88,8 @@ pub const STANDALONE: Host = Host {
     main_route: "/",
     viewer_route: "/viewer",
     marker: None,
-    app_name: "Atrix Files",
-    prog_prefix: "AtrixFiles",
+    app_name: "Eris Files",
+    prog_prefix: "ErisFiles",
     peers: None,
 };
 
@@ -97,11 +97,11 @@ pub(crate) fn data_dir(app: &AppHandle) -> tauri::Result<std::path::PathBuf> {
     Ok(app
         .path()
         .local_data_dir()?
-        .join(atrix_window_kit::channel_name(IDENTIFIER)))
+        .join(eris_window_kit::channel_name(IDENTIFIER)))
 }
 
 pub fn init(host: Host) -> TauriPlugin<Wry> {
-    let builder = Builder::new("atrix-files");
+    let builder = Builder::new("eris-files");
 
     #[cfg(desktop)]
     let builder = builder.register_asynchronous_uri_scheme_protocol("shell", thumbs::serve);
@@ -271,7 +271,7 @@ pub fn init(host: Host) -> TauriPlugin<Wry> {
         .setup(move |app, api| {
             #[cfg(target_os = "android")]
             app.manage(share::Mobile(
-                api.register_android_plugin("app.atrix.files", "FilesPlugin")?,
+                api.register_android_plugin("app.eris.files", "FilesPlugin")?,
             ));
             #[cfg(not(target_os = "android"))]
             let _ = api;
@@ -284,7 +284,7 @@ pub fn init(host: Host) -> TauriPlugin<Wry> {
 
             app.manage(host);
             #[cfg(desktop)]
-            app.manage(atrix_window_kit::Intents::<launch::Intent>::default());
+            app.manage(eris_window_kit::Intents::<launch::Intent>::default());
             share::start(app);
             diagnostics::watch_main_thread(app.clone());
             #[cfg(desktop)]

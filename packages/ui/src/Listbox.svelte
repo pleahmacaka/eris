@@ -3,7 +3,7 @@ export type ListGroup<T> = { name: string; items: T[] }
 </script>
 
 <script lang="ts" generics="T">
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type { Snippet } from "svelte"
 import type { HTMLAttributes } from "svelte/elements"
 import { popoverMotion, popoverSheet, reveal } from "./popover.ts"

@@ -1,6 +1,8 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import ToggleRow from "@atrix/ui/settings/ToggleRow.svelte"
+import { m } from "@eris/i18n/messages.js"
+import SettingRow from "@eris/ui/SettingRow.svelte"
+import ToggleRow from "@eris/ui/settings/ToggleRow.svelte"
+import UpdateButton from "@eris/ui/update/UpdateButton.svelte"
 import Icon from "@iconify/svelte"
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart"
 import DesktopSection from "./DesktopSection.svelte"
@@ -27,15 +29,12 @@ $effect(() => {
 </script>
 
 {#if components}
-  <DesktopSection id="components" title={m.desktop_product_de()}>
+  <DesktopSection id="components">
     {#if windows}
       <ToggleRow
         title={m.desktop_component_shell()}
-        tip={components.agent
-          ? m.desktop_component_shell_tip()
-          : m.desktop_component_keep_one_tip()}
+        tip={m.desktop_component_shell_tip()}
         checked={components.shell}
-        disabled={!components.agent}
         onchange={on => desktopSettings.setShell(on)}
       />
     {/if}
@@ -62,19 +61,9 @@ $effect(() => {
         onchange={setAutostart}
       />
     {/if}
-  </DesktopSection>
-  <DesktopSection title={m.desktop_product_ai()}>
-    <ToggleRow
-      title={m.desktop_component_agent()}
-      tip={!windows
-        ? m.desktop_component_agent_required_tip()
-        : components.shell
-          ? m.desktop_component_agent_tip()
-          : m.desktop_component_keep_one_tip()}
-      checked={components.agent}
-      disabled={!windows || !components.shell}
-      onchange={on => desktopSettings.setComponent("agent", on)}
-    />
+    <SettingRow title={m.update_title()} tip={m.update_title_tip()}>
+      <UpdateButton />
+    </SettingRow>
   </DesktopSection>
   {#if desktopSettings.restartPending}
     <div role="status" class="alert alert-info alert-soft text-sm">

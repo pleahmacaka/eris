@@ -1,5 +1,5 @@
-import { currentLocale } from "@atrix/core/store/locale.ts"
-import { m } from "@atrix/i18n/messages.js"
+import { currentLocale } from "@eris/core/store/locale.ts"
+import { m } from "@eris/i18n/messages.js"
 import { collator } from "./format"
 import type { Item } from "./items"
 import { GROUP_LABELS } from "./labels"

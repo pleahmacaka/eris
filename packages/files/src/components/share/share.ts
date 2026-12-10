@@ -28,25 +28,25 @@ export type ShareState = {
 export type Answer = "once" | "always" | "deny"
 
 export const shareState = () =>
-  invoke<ShareState>("plugin:atrix-files|share_state")
+  invoke<ShareState>("plugin:eris-files|share_state")
 
 export const takeAttention = () =>
-  invoke<boolean>("plugin:atrix-files|share_take_attention")
+  invoke<boolean>("plugin:eris-files|share_take_attention")
 
 export const browseDevice = (device: string, path: string | null) =>
-  invoke<Browsed>("plugin:atrix-files|share_browse", { device, path })
+  invoke<Browsed>("plugin:eris-files|share_browse", { device, path })
 
 export const fetchRemote = (device: string, path: string) =>
-  invoke<string | null>("plugin:atrix-files|share_browse_fetch", {
+  invoke<string | null>("plugin:eris-files|share_browse_fetch", {
     device,
     path,
   })
 
 export const answerBrowse = (device: string, answer: Answer) =>
-  invoke<void>("plugin:atrix-files|share_browse_answer", { device, answer })
+  invoke<void>("plugin:eris-files|share_browse_answer", { device, answer })
 
 export const revokeBrowse = (device: string) =>
-  invoke<void>("plugin:atrix-files|share_browse_revoke", { device })
+  invoke<void>("plugin:eris-files|share_browse_revoke", { device })
 
 export const setBrowseScope = (scope: Scope, folders: string[]) =>
-  invoke<void>("plugin:atrix-files|share_browse_scope", { scope, folders })
+  invoke<void>("plugin:eris-files|share_browse_scope", { scope, folders })

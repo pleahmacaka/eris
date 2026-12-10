@@ -1,5 +1,5 @@
 {
-  "name": "@atrix/core",
+  "name": "@eris/core",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,7 +9,7 @@
     "#lib/*": "./src/*"
   },
   "dependencies": {
-    "@atrix/i18n": "workspace:*",
+    "@eris/i18n": "workspace:*",
     "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-log": "^2.10.2",
     "@tauri-apps/plugin-opener": "~2.7.3",

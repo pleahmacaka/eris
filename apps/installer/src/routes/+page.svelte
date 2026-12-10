@@ -42,7 +42,6 @@ const FAILED: Record<Task, string> = {
 
 let info = $state<Overview>()
 let chosen = $state<Components>({
-  agent: true,
   shell: false,
   files: false,
   terminal: true,

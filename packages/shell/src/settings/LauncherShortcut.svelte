@@ -1,6 +1,6 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import ShortcutKeys from "@atrix/ui/settings/ShortcutKeys.svelte"
+import { m } from "@eris/i18n/messages.js"
+import ShortcutKeys from "@eris/ui/settings/ShortcutKeys.svelte"
 import Icon from "@iconify/svelte"
 
 let {

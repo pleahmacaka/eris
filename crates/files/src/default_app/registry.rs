@@ -6,8 +6,8 @@ use crate::Host;
 pub type Result<T> = io::Result<T>;
 
 const CLASSES: &str = r"Software\Classes";
-const MARKER: &str = r"Software\Atrix\ExplorerDefault";
-const MARKER_PARENT: &str = r"Software\Atrix";
+const MARKER: &str = r"Software\Eris\ExplorerDefault";
+const MARKER_PARENT: &str = r"Software\Eris";
 const LENT_FROM: &str = "LentFrom";
 const WIN_E_CLSID: &str = "{52205fd8-5dfb-447d-801a-d0b52f2e83e1}";
 
@@ -15,7 +15,7 @@ pub const MODEL_TYPES: [&str; 5] = ["obj", "stl", "step", "stp", "mjb"];
 const REGISTERED: &str = r"Software\RegisteredApplications";
 const VENDOR: &str = r"Software\ArixLab";
 const COMPANY: &str = "ArixLab";
-const DESCRIPTION: &str = "File explorer for the Atrix desktop shell";
+const DESCRIPTION: &str = "File explorer for the Eris desktop shell";
 const MODEL_TYPE_NAME: &str = "3D Object";
 
 #[derive(Debug, Clone, PartialEq, Eq)]

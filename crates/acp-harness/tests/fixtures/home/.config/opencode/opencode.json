@@ -1,5 +1,0 @@
-{
-  "mcp": {
-    "local-tool": { "type": "local", "command": ["bun", "x", "tool"], "environment": { "A": "1" } }
-  }
-}

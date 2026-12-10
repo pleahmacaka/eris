@@ -1,17 +1,5 @@
-import { isBusyError, isGoneError } from "@atrix/core/errors.ts"
-import { m } from "@atrix/i18n/messages.js"
-
-export const errorText = (e: unknown) => {
-  if (isBusyError(e)) {
-    return m.chat_session_busy()
-  }
-
-  if (isGoneError(e)) {
-    return m.chat_session_gone()
-  }
-
-  return e instanceof Error ? e.message : String(e)
-}
+export const errorText = (e: unknown) =>
+  e instanceof Error ? e.message : String(e)
 
 export class Attempt {
   busy = $state(false)

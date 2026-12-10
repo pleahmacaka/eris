@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import Popover, { type Placement } from "@atrix/ui/Popover.svelte"
+  import { m } from "@eris/i18n/messages.js"
+  import Popover, { type Placement } from "@eris/ui/Popover.svelte"
   import Icon from "@iconify/svelte"
   import { type Meters, runCommand, systemMeters } from "#lib/native/system.js"
   import { dockAwake } from "./dock.svelte"

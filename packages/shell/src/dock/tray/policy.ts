@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type { Battery } from "#lib/native/index.js"
 
 export function batteryIcon(battery: Battery): string {

@@ -1,4 +1,4 @@
-import type { Placement } from "@atrix/ui/Popover.svelte"
+import type { Placement } from "@eris/ui/Popover.svelte"
 import type { MenuBox } from "./layout.svelte"
 
 const CLOSE_MS = 160

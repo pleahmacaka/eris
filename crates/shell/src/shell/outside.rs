@@ -47,7 +47,7 @@ mod win {
         std::thread::spawn(move || {
             while let Ok(point) = receiver.recv() {
                 if WANT.load(Ordering::SeqCst) && !ours(point) {
-                    let _ = app.emit("atrix-close-menus", ());
+                    let _ = app.emit("eris-close-menus", ());
                 }
             }
         });

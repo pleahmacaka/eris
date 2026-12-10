@@ -1,16 +1,16 @@
 <script module lang="ts">
   export const MAGNIFY_BOOST = 0.55
   export const MAGNIFY_SPREAD = 78
-  export const APP_DRAG = "application/x-atrix-app"
+  export const APP_DRAG = "application/x-eris-app"
 </script>
 
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import { contextMenu, type MenuItem } from "@atrix/ui/contextMenu.svelte.ts"
-  import IconButton from "@atrix/ui/IconButton.svelte"
-  import { motion } from "@atrix/ui/motion.ts"
-  import Popover from "@atrix/ui/Popover.svelte"
-  import { hideTip, showTip } from "@atrix/ui/tooltip.ts"
+  import { m } from "@eris/i18n/messages.js"
+  import { contextMenu, type MenuItem } from "@eris/ui/contextMenu.svelte.ts"
+  import IconButton from "@eris/ui/IconButton.svelte"
+  import { motion } from "@eris/ui/motion.ts"
+  import Popover from "@eris/ui/Popover.svelte"
+  import { hideTip, showTip } from "@eris/ui/tooltip.ts"
   import Icon from "@iconify/svelte"
   import { cubicOut } from "svelte/easing"
   import { fade } from "svelte/transition"

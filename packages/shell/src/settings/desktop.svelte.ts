@@ -5,9 +5,9 @@ import {
   loadComponents,
   saveComponents,
   startShell,
-} from "@atrix/core/components.ts"
-import { platform } from "@atrix/core/platform.ts"
-import { Attempt } from "@atrix/ui/attempt.svelte.ts"
+} from "@eris/core/components.ts"
+import { platform } from "@eris/core/platform.ts"
+import { Attempt } from "@eris/ui/attempt.svelte.ts"
 import { relaunch } from "@tauri-apps/plugin-process"
 import { isEqual } from "es-toolkit"
 import {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import type { GitHead } from "../../native"
   import { CLEANUP_HOURS, enableCleanup } from "../../store/cleanup.svelte"
   import {

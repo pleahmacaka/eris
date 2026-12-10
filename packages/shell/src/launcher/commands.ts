@@ -1,6 +1,6 @@
-import { type Components, openDesktopSettings } from "@atrix/core/components.ts"
-import { m } from "@atrix/i18n/messages.js"
-import { newWindow as newTerminalWindow } from "@atrix/terminal/app/windows.ts"
+import { type Components, openDesktopSettings } from "@eris/core/components.ts"
+import { m } from "@eris/i18n/messages.js"
+import { newWindow as newTerminalWindow } from "@eris/terminal/app/windows.ts"
 import { emit } from "@tauri-apps/api/event"
 import { exit } from "@tauri-apps/plugin-process"
 import type { Result } from "#lib/launcher/core/index.ts"
@@ -9,7 +9,7 @@ import { loadDevice, type TerminalApp } from "#lib/settings/index.ts"
 import {
   editMode,
   emptyRecycleBin,
-  openAtrixFiles,
+  openErisFiles,
   openUrl,
   type PowerAction,
   powerAction,
@@ -37,7 +37,7 @@ const command = (
 })
 
 const TERMINAL_COMMANDS: Record<
-  Exclude<TerminalApp, "auto" | "atrix">,
+  Exclude<TerminalApp, "auto" | "eris">,
   string
 > = {
   wt: "wt",
@@ -46,13 +46,13 @@ const TERMINAL_COMMANDS: Record<
   cmd: "cmd",
 }
 
-const opensAtrixTerminal = (terminal: TerminalApp) =>
-  terminal === "auto" || terminal === "atrix"
+const opensErisTerminal = (terminal: TerminalApp) =>
+  terminal === "auto" || terminal === "eris"
 
 const openTerminal = async () => {
   const { terminal } = await loadDevice()
 
-  if (opensAtrixTerminal(terminal)) {
+  if (opensErisTerminal(terminal)) {
     await newTerminalWindow()
 
     return
@@ -143,17 +143,17 @@ export const systemCommands = (
   ...(components.files
     ? [
         command(
-          "atrix-files",
+          "eris-files",
           m.launcher_cmd_files(),
           m.launcher_sub_desktop(),
           "lucide:folder-open",
-          () => openAtrixFiles(),
+          () => openErisFiles(),
           ["explorer", "files"],
         ),
       ]
     : []),
   command(
-    "atrix-settings",
+    "eris-settings",
     m.launcher_cmd_desktop_settings(),
     m.launcher_sub_desktop(),
     "lucide:settings",
@@ -161,15 +161,7 @@ export const systemCommands = (
     ["preferences", "options"],
   ),
   command(
-    "atrix-panel",
-    m.launcher_cmd_panel(),
-    m.launcher_sub_desktop(),
-    "lucide:calendar",
-    () => emit("dock-calendar", true),
-    ["calendar", "schedule", "events"],
-  ),
-  command(
-    "atrix-quit",
+    "eris-quit",
     m.launcher_cmd_quit(),
     m.launcher_sub_desktop(),
     "lucide:circle-x",
@@ -177,7 +169,7 @@ export const systemCommands = (
     ["exit", "close"],
   ),
   command(
-    "atrix-edit",
+    "eris-edit",
     m.launcher_cmd_edit(),
     m.launcher_sub_desktop(),
     "lucide:pencil-ruler",
@@ -186,7 +178,7 @@ export const systemCommands = (
   ),
   {
     ...command(
-      "atrix-clipboard",
+      "eris-clipboard",
       m.launcher_cmd_clipboard(),
       m.launcher_sub_desktop(),
       "lucide:clipboard",
@@ -211,7 +203,7 @@ export const systemCommands = (
     () => runCommand("explorer"),
     ["files", "folders"],
   ),
-  ...(components.terminal || !opensAtrixTerminal(terminal)
+  ...(components.terminal || !opensErisTerminal(terminal)
     ? [
         command(
           "terminal",

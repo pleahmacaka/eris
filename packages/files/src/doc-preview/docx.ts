@@ -1,7 +1,7 @@
 import { renderAsync } from "docx-preview"
 import { rem } from "./rem"
 
-const CLASS = "atrix-docx"
+const CLASS = "eris-docx"
 
 const STYLE = `
 :host { display: block; height: 100%; }

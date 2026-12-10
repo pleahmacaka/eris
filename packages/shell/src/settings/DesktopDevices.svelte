@@ -1,10 +1,10 @@
 <script lang="ts">
-import { settings } from "@atrix/core/store/settings.svelte.ts"
-import PairPanel from "@atrix/host/devices/PairPanel.svelte"
-import { roster } from "@atrix/host/devices/roster.svelte.ts"
-import { m } from "@atrix/i18n/messages.js"
-import EmptyState from "@atrix/ui/EmptyState.svelte"
-import SettingRow from "@atrix/ui/SettingRow.svelte"
+import { settings } from "@eris/core/store/settings.svelte.ts"
+import { m } from "@eris/i18n/messages.js"
+import EmptyState from "@eris/ui/EmptyState.svelte"
+import SettingRow from "@eris/ui/SettingRow.svelte"
+import PairPanel from "#lib/devices/PairPanel.svelte"
+import { roster } from "#lib/devices/roster.svelte.ts"
 import DesktopSection from "./DesktopSection.svelte"
 
 $effect(() => roster.watch())

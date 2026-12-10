@@ -564,7 +564,7 @@ mod win {
         }
     }
 
-    // moving an icon must never touch the shell's own IsPromoted, so the choice lives in atrix' store
+    // moving an icon must never touch the shell's own IsPromoted, so the choice lives in eris' store
     fn local_promotions() -> HashMap<String, bool> {
         let Some(app) = APP.get() else {
             return HashMap::new();
@@ -933,7 +933,7 @@ mod win {
             let host = CreateWindowExW(
                 WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
                 class,
-                w!("Atrix"),
+                w!("Eris"),
                 WS_POPUP,
                 0,
                 0,

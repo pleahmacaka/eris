@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import { getVersion } from "@tauri-apps/api/app"
   import { toast } from "#lib/store/toast.svelte.ts"
   import { parentOf } from "../../locations"

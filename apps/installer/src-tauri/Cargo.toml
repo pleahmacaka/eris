@@ -1,8 +1,8 @@
 [package]
-name = "atrix-installer"
+name = "eris-installer"
 version = "0.1.0"
 publish = false
-description = "Atrix installer"
+description = "Eris installer"
 edition = "2021"
 rust-version = "1.92"
 

@@ -1,4 +1,4 @@
-package app.atrix.files
+package app.eris.files
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -18,7 +18,7 @@ class NodeService : Service() {
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       manager.createNotificationChannel(
-        NotificationChannel(CHANNEL, getString(R.string.atrix_node_channel), NotificationManager.IMPORTANCE_MIN),
+        NotificationChannel(CHANNEL, getString(R.string.eris_node_channel), NotificationManager.IMPORTANCE_MIN),
       )
     }
 
@@ -26,8 +26,8 @@ class NodeService : Service() {
     val open = PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE)
     val notification = NotificationCompat.Builder(this, CHANNEL)
       .setSmallIcon(applicationInfo.icon)
-      .setContentTitle(getString(R.string.atrix_node_title))
-      .setContentText(getString(R.string.atrix_node_text))
+      .setContentTitle(getString(R.string.eris_node_title))
+      .setContentText(getString(R.string.eris_node_text))
       .setContentIntent(open)
       .setOngoing(true)
       .build()
@@ -42,7 +42,7 @@ class NodeService : Service() {
   }
 
   companion object {
-    const val CHANNEL = "atrix-node"
+    const val CHANNEL = "eris-node"
     const val ID = 7301
   }
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import Icon from "@iconify/svelte"
   import { imageIcon } from "../../image-icon"
   import { type GitHost, prefs } from "../../store/prefs.svelte"

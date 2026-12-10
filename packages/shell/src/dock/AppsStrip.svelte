@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import MenuItem from "@atrix/ui/MenuItem.svelte"
-  import Popover, { type Placement } from "@atrix/ui/Popover.svelte"
+  import { m } from "@eris/i18n/messages.js"
+  import MenuItem from "@eris/ui/MenuItem.svelte"
+  import Popover, { type Placement } from "@eris/ui/Popover.svelte"
   import Icon from "@iconify/svelte"
   import { flip } from "svelte/animate"
   import * as native from "#lib/native/index.js"

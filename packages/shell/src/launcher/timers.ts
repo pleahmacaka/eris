@@ -1,5 +1,5 @@
-import { m } from "@atrix/i18n/messages.js"
-import { getLocale } from "@atrix/i18n/runtime.js"
+import { m } from "@eris/i18n/messages.js"
+import { getLocale } from "@eris/i18n/runtime.js"
 import { emit, listen } from "@tauri-apps/api/event"
 import {
   isPermissionGranted,

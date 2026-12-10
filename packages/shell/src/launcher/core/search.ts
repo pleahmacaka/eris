@@ -3,14 +3,12 @@ import type { Result, ResultGroup, ResultKind, TimerKind } from "./types"
 
 export type Route =
   | { mode: "run"; text: string }
-  | { mode: "todo"; text: string }
   | { mode: "calc"; text: string }
   | { mode: "clip"; text: string }
   | { mode: "emoji"; text: string }
   | { mode: "timer"; text: string; kind: TimerKind }
   | { mode: "search"; text: string }
 
-const TODO_PREFIXES = ["todo ", "t "]
 const CLIP_PREFIXES = ["clip ", "v ", "c "]
 const EMOJI_PREFIXES = ["emoji ", "e "]
 const TIMER_KINDS: TimerKind[] = ["timer", "alarm"]
@@ -22,10 +20,6 @@ export const parseQuery = (raw: string): Route => {
     return { mode: "run", text: text.slice(1).trim() }
   }
 
-  if (text.startsWith("+")) {
-    return { mode: "todo", text: text.slice(1).trim() }
-  }
-
   if (text.startsWith("=")) {
     return { mode: "calc", text: text.slice(1).trim() }
   }
@@ -35,12 +29,6 @@ export const parseQuery = (raw: string): Route => {
   }
 
   const lower = text.toLowerCase()
-  const prefix = TODO_PREFIXES.find(p => lower.startsWith(p))
-
-  if (prefix) {
-    return { mode: "todo", text: text.slice(prefix.length).trim() }
-  }
-
   const clip = CLIP_PREFIXES.find(p => lower.startsWith(p))
 
   if (clip) {
@@ -285,16 +273,12 @@ const KIND_ORDER: ResultKind[] = [
   "calc",
   "emoji",
   "timer",
-  "todo",
   "run",
   "clip",
   "app",
   "window",
-  "conversation",
-  "doc",
   "setting",
   "command",
-  "atrix",
   "web",
 ]
 

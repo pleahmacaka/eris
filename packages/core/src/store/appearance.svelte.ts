@@ -51,7 +51,7 @@ export const paintTheme = () => {
   const root = document.documentElement
   const font = settings.interfaceFont.trim()
 
-  root.dataset.theme = isDark ? "atrix-dark" : "atrix-light"
+  root.dataset.theme = isDark ? "eris-dark" : "eris-light"
   root.dataset.shape = settings.shape
 
   if (font) {

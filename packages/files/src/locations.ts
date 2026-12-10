@@ -4,7 +4,7 @@ export const THIS_PC = "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"
 
 export const RECYCLE_BIN = "::{645FF040-5081-101B-9F08-00AA002F954E}"
 
-export const DEVICE = "atrix-device:"
+export const DEVICE = "eris-device:"
 
 export const HIDDEN = 0x2
 

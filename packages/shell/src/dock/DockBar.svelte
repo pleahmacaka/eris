@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import { contextMenu } from "@atrix/ui/contextMenu.svelte.ts"
+  import { m } from "@eris/i18n/messages.js"
+  import { contextMenu } from "@eris/ui/contextMenu.svelte.ts"
   import type { Editor } from "#lib/edit/editor.svelte.ts"
   import BarZones from "./BarZones.svelte"
   import type { DockLayout } from "./layout.svelte"

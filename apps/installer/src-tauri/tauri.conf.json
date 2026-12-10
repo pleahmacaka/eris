@@ -1,9 +1,9 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Atrix Installer",
-  "mainBinaryName": "atrix-installer",
-  "version": "../../atrix/package.json",
-  "identifier": "com.arixlab.atrix.installer",
+  "productName": "Eris Installer",
+  "mainBinaryName": "eris-installer",
+  "version": "../../eris/package.json",
+  "identifier": "com.arixlab.eris.desktop.installer",
   "build": {
     "frontendDist": "../build",
     "devUrl": "http://localhost:1470",
@@ -18,7 +18,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Atrix",
+        "title": "Eris",
         "width": 560,
         "height": 600,
         "resizable": false,
@@ -35,11 +35,11 @@
     "active": true,
     "targets": ["appimage", "dmg"],
     "icon": [
-      "../../atrix/src-tauri/icons/32x32.png",
-      "../../atrix/src-tauri/icons/128x128.png",
-      "../../atrix/src-tauri/icons/128x128@2x.png",
-      "../../atrix/src-tauri/icons/icon.icns",
-      "../../atrix/src-tauri/icons/icon.ico"
+      "../../eris/src-tauri/icons/32x32.png",
+      "../../eris/src-tauri/icons/128x128.png",
+      "../../eris/src-tauri/icons/128x128@2x.png",
+      "../../eris/src-tauri/icons/icon.icns",
+      "../../eris/src-tauri/icons/icon.ico"
     ],
     "macOS": {
       "signingIdentity": "-"

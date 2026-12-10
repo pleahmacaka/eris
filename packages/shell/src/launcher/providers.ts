@@ -1,11 +1,4 @@
-import { addTodoInMain } from "@atrix/host/calendar/desktop.ts"
-import { dueLabel, quickTodo } from "@atrix/host/calendar/todo.ts"
-import {
-  type AtrixConversation,
-  type AtrixDoc,
-  askAtrix,
-} from "@atrix/host/launcher/atrix.ts"
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type { Result } from "#lib/launcher/core/index.ts"
 import {
   convert,
@@ -42,8 +35,6 @@ import {
 } from "./timers"
 
 const FALLBACK_ICON = "lucide:app-window"
-
-export const ATRIX_ICON = "/favicon.svg"
 
 const CALC_ERRORS: Record<string, () => string> = {
   divisionByZero: m.launcher_calc_division_by_zero,
@@ -243,25 +234,6 @@ export const pendingTimerResult = (timer: Timer, now = Date.now()): Result => ({
   score: Math.max(1, 1999 - Math.floor((timer.fireAt - now) / 1000)),
 })
 
-export const todoResult = (text: string): Result | null => {
-  const todo = quickTodo(text)
-
-  if (!todo) {
-    return null
-  }
-
-  return {
-    id: "todo",
-    kind: "todo",
-    title: m.launcher_todo_add({ title: todo.title }),
-    subtitle: todo.due ? dueLabel(todo.due) : m.launcher_todo_saves(),
-    icon: "lucide:list-plus",
-    action: () => addTodoInMain(todo),
-    secondaryActions: [],
-    score: 2000,
-  }
-}
-
 const ENGINES: Record<WebSearchEngine, { name: string; url: string }> = {
   google: { name: "Google", url: "https://www.google.com/search?q=" },
   duckduckgo: { name: "DuckDuckGo", url: "https://duckduckgo.com/?q=" },
@@ -372,53 +344,5 @@ export const clearClipsResult = (): Result => ({
   action: clipboardClear,
   secondaryActions: [],
   stay: true,
-  score: 0,
-})
-
-export const atrixOpenResult = (): Result => ({
-  id: "atrix:open",
-  kind: "atrix",
-  title: m.launcher_atrix_open(),
-  subtitle: "",
-  icon: ATRIX_ICON,
-  keywords: ["atrix", "agent", "chat"],
-  action: () => askAtrix({ kind: "open" }),
-  secondaryActions: [],
-  score: 0,
-})
-
-export const atrixNewResult = (prompt: string): Result => ({
-  id: "atrix:new",
-  kind: "atrix",
-  title: m.launcher_atrix_new({ text: prompt }),
-  subtitle: "",
-  icon: "lucide:square-pen",
-  action: () => askAtrix({ kind: "new", prompt }),
-  secondaryActions: [],
-  score: 1,
-})
-
-export const conversationResult = (entry: AtrixConversation): Result => ({
-  id: `conversation:${entry.key}`,
-  kind: "conversation",
-  title: entry.title,
-  subtitle: entry.source,
-  icon: entry.icon,
-  keywords: [entry.source],
-  running: entry.running,
-  action: () => askAtrix({ kind: "conversation", current: entry.current }),
-  secondaryActions: [],
-  score: 0,
-})
-
-export const docResult = (doc: AtrixDoc): Result => ({
-  id: `doc:${doc.id}`,
-  kind: "doc",
-  title: doc.title,
-  subtitle: doc.tags.join(", "),
-  icon: "lucide:file-text",
-  keywords: doc.tags,
-  action: () => askAtrix({ kind: "doc", id: doc.id }),
-  secondaryActions: [],
   score: 0,
 })

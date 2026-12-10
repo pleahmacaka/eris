@@ -9,7 +9,7 @@ pub use crate::unix::{running, stop};
 
 pub const NAME: &str = "macos";
 
-const BUNDLE: &str = "Atrix.app";
+const BUNDLE: &str = "Eris.app";
 
 fn roots() -> Vec<PathBuf> {
     let mut roots = vec![PathBuf::from("/Applications")];
@@ -35,7 +35,7 @@ pub fn outdated() -> bool {
 }
 
 fn writable(root: &Path) -> bool {
-    let probe = root.join(".atrix-installer-probe");
+    let probe = root.join(".eris-installer-probe");
 
     std::fs::create_dir_all(root).is_ok()
         && std::fs::write(&probe, b"").is_ok()
@@ -48,7 +48,7 @@ pub fn install(payload: &[u8]) -> Result<(), String> {
         .find(|root| writable(root))
         .ok_or("no writable Applications folder")?;
     let staging = tempfile::Builder::new()
-        .prefix(".atrix-installer-")
+        .prefix(".eris-installer-")
         .tempdir_in(&root)
         .map_err(fail)?;
 
@@ -72,7 +72,7 @@ pub fn default_app(_enabled: bool) -> Result<(), String> {
 }
 
 pub fn launch() -> Result<(), String> {
-    let bundle = bundles().next().ok_or("Atrix is not installed")?;
+    let bundle = bundles().next().ok_or("Eris is not installed")?;
 
     Command::new("open").arg(bundle).spawn().map_err(fail)?;
 

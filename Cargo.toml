@@ -1,21 +1,18 @@
 [workspace]
 members = [
-  "apps/atrix/src-tauri",
+  "apps/eris/src-tauri",
   "crates/shell",
   "crates/net",
-  "crates/web",
-  "crates/calendar-sync",
   "crates/window-kit",
   "crates/is-screen-sharing",
   "crates/files",
   "crates/terminal",
   "apps/installer/src-tauri",
-  "crates/acp-harness",
 ]
 resolver = "3"
 
 [workspace.dependencies]
-atrix-net = { version = "0.1.0", path = "crates/net" }
+eris-net = { version = "0.1.0", path = "crates/net" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tokio = { version = "1", default-features = false, features = ["sync"] }

@@ -1,11 +1,10 @@
 <script lang="ts">
-import CalendarTab from "@atrix/calendar/CalendarTab.svelte"
-import { m } from "@atrix/i18n/messages.js"
-import Segmented from "@atrix/ui/Segmented.svelte"
-import Select from "@atrix/ui/Select.svelte"
-import SettingRow from "@atrix/ui/SettingRow.svelte"
-import PresetSetting from "@atrix/ui/settings/PresetSetting.svelte"
-import ToggleRow from "@atrix/ui/settings/ToggleRow.svelte"
+import { m } from "@eris/i18n/messages.js"
+import Segmented from "@eris/ui/Segmented.svelte"
+import Select from "@eris/ui/Select.svelte"
+import SettingRow from "@eris/ui/SettingRow.svelte"
+import PresetSetting from "@eris/ui/settings/PresetSetting.svelte"
+import ToggleRow from "@eris/ui/settings/ToggleRow.svelte"
 import { locate, viewOf, ZONES } from "#lib/dock/zones.ts"
 import { Editor } from "#lib/edit/editor.svelte.ts"
 import { ZONE_LABELS } from "#lib/edit/labels.ts"
@@ -17,7 +16,6 @@ import {
   type DockEdgeOnly,
   type DockStyle,
   isLastEntryPoint,
-  type PanelStart,
 } from "#lib/settings/index.ts"
 import DesktopSection from "./DesktopSection.svelte"
 import DockIcon from "./DockIcon.svelte"
@@ -26,7 +24,7 @@ import { desktopSettings } from "./desktop.svelte.ts"
 let {
   device,
   page,
-}: { device: DeviceSettings; page: "dock" | "topbar" | "panel" } = $props()
+}: { device: DeviceSettings; page: "dock" | "topbar" } = $props()
 
 const set = desktopSettings.setDevice
 
@@ -56,11 +54,6 @@ const EDGE_ONLY: { id: DockEdgeOnly; label: string }[] = [
   { id: "never", label: m.desktop_off() },
   { id: "maximized", label: m.desktop_edge_only_maximized() },
   { id: "always", label: m.desktop_edge_only_always() },
-]
-
-const PANEL_STARTS: { id: PanelStart; label: string }[] = [
-  { id: "compact", label: m.desktop_panel_start_compact() },
-  { id: "full", label: m.desktop_panel_start_full() },
 ]
 
 const HEIGHTS = [
@@ -297,7 +290,7 @@ const dockLocked = $derived(isLastEntryPoint(device.features, "dock"))
       />
     </DesktopSection>
   {/if}
-{:else if page === "topbar"}
+{:else}
   <DesktopSection id="topbar">
     <ToggleRow
       title={m.desktop_topbar_enabled()}
@@ -306,16 +299,4 @@ const dockLocked = $derived(isLastEntryPoint(device.features, "dock"))
       onchange={on => set("topBar", on)}
     />
   </DesktopSection>
-{:else}
-  <DesktopSection id="panel" title={m.desktop_group_panel()}>
-    <SettingRow title={m.desktop_panel_start()} tip={m.desktop_panel_start_tip()}>
-      <Segmented
-        label={m.desktop_panel_start()}
-        items={PANEL_STARTS}
-        value={device.panelStart}
-        onpick={start => set("panelStart", start)}
-      />
-    </SettingRow>
-  </DesktopSection>
-  <CalendarTab title={m.settings_calendar()} />
 {/if}

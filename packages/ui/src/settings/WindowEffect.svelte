@@ -1,6 +1,6 @@
 <script lang="ts">
-import { settings, type WindowEffect } from "@atrix/core/store/settings.svelte.ts"
-import { m } from "@atrix/i18n/messages.js"
+import { settings, type WindowEffect } from "@eris/core/store/settings.svelte.ts"
+import { m } from "@eris/i18n/messages.js"
 import Segmented from "#lib/Segmented.svelte"
 
 const EFFECTS: { id: WindowEffect; label: string }[] = [

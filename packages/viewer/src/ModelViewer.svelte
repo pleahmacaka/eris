@@ -1,11 +1,11 @@
 <script lang="ts">
-import { currentLocale } from "@atrix/core/store/locale.ts"
-import { m } from "@atrix/i18n/messages.js"
-import EmptyState from "@atrix/ui/EmptyState.svelte"
-import IconButton from "@atrix/ui/IconButton.svelte"
-import { fade } from "@atrix/ui/motion.ts"
-import Popover from "@atrix/ui/Popover.svelte"
-import Segmented from "@atrix/ui/Segmented.svelte"
+import { currentLocale } from "@eris/core/store/locale.ts"
+import { m } from "@eris/i18n/messages.js"
+import EmptyState from "@eris/ui/EmptyState.svelte"
+import IconButton from "@eris/ui/IconButton.svelte"
+import { fade } from "@eris/ui/motion.ts"
+import Popover from "@eris/ui/Popover.svelte"
+import Segmented from "@eris/ui/Segmented.svelte"
 import Icon from "@iconify/svelte"
 import { Canvas } from "@threlte/core"
 import { NeutralToneMapping } from "three"
@@ -48,7 +48,7 @@ const BACKDROP_LABELS: Record<Backdrop, () => string> = {
   black: m.files_model_black,
 }
 
-const VIEW_KEY = "atrix-model-viewer.view"
+const VIEW_KEY = "eris-model-viewer.view"
 
 const heading = $derived(title ?? fileName(objUrl))
 

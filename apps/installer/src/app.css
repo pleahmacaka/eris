@@ -5,7 +5,7 @@
 }
 
 @plugin "daisyui/theme" {
-  name: "atrix-light";
+  name: "eris-light";
   default: true;
   prefersdark: false;
   color-scheme: "light";
@@ -41,7 +41,7 @@
 }
 
 @plugin "daisyui/theme" {
-  name: "atrix-dark";
+  name: "eris-dark";
   default: false;
   prefersdark: true;
   color-scheme: "dark";
@@ -96,7 +96,7 @@
     0 0.75rem 2rem -1.25rem oklch(25% 0.02 250 / 0.28);
 }
 
-:root[data-theme="atrix-dark"] {
+:root[data-theme="eris-dark"] {
   --island-edge: color-mix(in oklab, var(--color-base-content) 13%, transparent);
   --island-shadow:
     inset 0 0.0625rem 0 0 oklch(100% 0 0 / 0.07),

@@ -248,7 +248,7 @@ fn listing(path: &Path) -> Result<Vec<Packed>> {
 }
 
 fn scratch_root() -> PathBuf {
-    std::env::temp_dir().join("atrix-archive")
+    std::env::temp_dir().join("eris-archive")
 }
 
 pub fn prune_scratch() {

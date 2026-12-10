@@ -15,7 +15,7 @@ export type Prefs = {
   tabsWidth: number
 }
 
-const KEY = "atrix-terminal.prefs"
+const KEY = "eris-terminal.prefs"
 
 export const TABS_WIDTH = { min: 9, base: 12.5, max: 24 }
 

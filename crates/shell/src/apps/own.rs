@@ -2,14 +2,14 @@ use tauri::{AppHandle, Manager};
 
 use crate::Components;
 
-const FILES: &str = "atrix:files";
+const FILES: &str = "eris:files";
 
-const TERMINAL: &str = "atrix:terminal";
+const TERMINAL: &str = "eris:terminal";
 
 pub fn icon(path: &str) -> Option<&'static [u8]> {
     match path {
-        FILES => Some(tauri_plugin_atrix_files::ICON),
-        TERMINAL => Some(tauri_plugin_atrix_terminal::ICON),
+        FILES => Some(tauri_plugin_eris_files::ICON),
+        TERMINAL => Some(tauri_plugin_eris_terminal::ICON),
         _ => None,
     }
 }
@@ -19,12 +19,12 @@ pub fn launch(app: &AppHandle, path: &str) -> Option<Result<(), String>> {
 
     match path {
         FILES if components.files => {
-            tauri_plugin_atrix_files::show(app, None, false);
+            tauri_plugin_eris_files::show(app, None, false);
 
             Some(Ok(()))
         }
         TERMINAL if components.terminal => Some(
-            tauri_plugin_atrix_terminal::open_window(app, None)
+            tauri_plugin_eris_terminal::open_window(app, None)
                 .map(|_| ())
                 .map_err(|e| e.to_string()),
         ),

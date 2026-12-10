@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import { contextMenu, openContextMenu } from "../components/kit/context.svelte"
 import type { MenuAction, MenuItem } from "../components/kit/menu"
 import type { Item } from "../items"

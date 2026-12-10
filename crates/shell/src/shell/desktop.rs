@@ -524,7 +524,7 @@ mod win {
         }
     }
 
-    // the owning process comes from the window itself, never from the caller, and Atrix never ends itself
+    // the owning process comes from the window itself, never from the caller, and Eris never ends itself
     pub fn end_task(windows: &[isize]) {
         let own = std::process::id();
         let pids: HashSet<u32> = windows

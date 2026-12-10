@@ -1,5 +1,5 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type { ComponentProps } from "svelte"
 import IconButton from "./IconButton.svelte"
 

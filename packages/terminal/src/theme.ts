@@ -102,7 +102,7 @@ const hex = (channel: number) => channel.toString(16).padStart(2, "0")
 export const THEME_ATTRIBUTES = ["data-theme", "data-effect", "style"]
 
 export const terminalTheme = (): Palette => {
-  const dark = document.documentElement.dataset.theme !== "atrix-light"
+  const dark = document.documentElement.dataset.theme !== "eris-light"
   const probe = document.createElement("span")
   const canvas = document.createElement("canvas")
   const context = canvas.getContext("2d", { willReadFrequently: true })

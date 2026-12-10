@@ -1,5 +1,5 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import Icon from "@iconify/svelte"
 import WindowControls from "#lib/components/kit/WindowControls.svelte"
 import { baseName } from "./locations"
@@ -47,7 +47,7 @@ takeIntent()
 
   <main class="relative min-h-0 grow bg-base-100/70">
     {#if model}
-      {#await import("@atrix/viewer/index.ts") then { ModelViewer }}
+      {#await import("@eris/viewer/index.ts") then { ModelViewer }}
         <ModelViewer
           objUrl={model.objUrl}
           mtlUrl={model.mtlUrl}

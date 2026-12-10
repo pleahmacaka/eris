@@ -232,7 +232,7 @@ fn lane(job: &Job) -> &'static Lane {
 #[tauri::command]
 pub async fn generic_icons(extensions: Vec<String>) -> crate::error::Result<Vec<String>> {
     com::sta(move || {
-        let generic = type_icon(".atrix-unregistered");
+        let generic = type_icon(".eris-unregistered");
 
         extensions
             .into_iter()

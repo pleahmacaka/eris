@@ -10,7 +10,7 @@
 
   <application android:requestLegacyExternalStorage="true">
     <service
-      android:name="app.atrix.files.NodeService"
+      android:name="app.eris.files.NodeService"
       android:exported="false"
       android:foregroundServiceType="specialUse">
       <property

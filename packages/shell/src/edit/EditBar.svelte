@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
-  import IconButton from "@atrix/ui/IconButton.svelte"
-  import Select from "@atrix/ui/Select.svelte"
+  import { m } from "@eris/i18n/messages.js"
+  import IconButton from "@eris/ui/IconButton.svelte"
+  import Select from "@eris/ui/Select.svelte"
   import Icon from "@iconify/svelte"
   import type { DockLayout } from "#lib/dock/layout.svelte.ts"
   import { rem } from "#lib/dock/rem.svelte.ts"

@@ -1,6 +1,6 @@
 import "@fontsource-variable/jetbrains-mono"
-import { TERMINAL_FONT } from "@atrix/core/store/settings.svelte.ts"
 import nerdSymbols from "@azurity/pure-nerd-font/PureNerdFont.woff2?url"
+import { TERMINAL_FONT } from "@eris/core/store/settings.svelte.ts"
 import jetbrains from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url"
 import pretendard from "pretendard/dist/web/variable/woff2/PretendardVariable.woff2?url"
 

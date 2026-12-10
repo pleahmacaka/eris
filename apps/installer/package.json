@@ -1,5 +1,5 @@
 {
-  "name": "atrix-installer",
+  "name": "eris-installer",
   "private": true,
   "type": "module",
   "scripts": {

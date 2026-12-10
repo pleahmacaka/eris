@@ -6,7 +6,7 @@ node_modules
 .netlify
 .wrangler
 .svelte-kit
-/apps/atrix/build
+/apps/eris/build
 /apps/installer/build
 
 # OS
@@ -26,7 +26,6 @@ vite.config.ts.timestamp-*
 /packages/i18n/project.inlang/cache/
 
 .cache
-/apps/atrix/static/net
 
 /target
 /target-*

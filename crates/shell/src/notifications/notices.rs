@@ -85,7 +85,7 @@ pub fn notices_activate(app: AppHandle, id: i64) -> Result<(), String> {
 fn database_copy() -> Result<PathBuf, String> {
     let local = std::env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA is not set")?;
     let source = PathBuf::from(local).join("Microsoft/Windows/Notifications/wpndatabase.db");
-    let folder = std::env::temp_dir().join("atrix-notices");
+    let folder = std::env::temp_dir().join("eris-notices");
 
     std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
 

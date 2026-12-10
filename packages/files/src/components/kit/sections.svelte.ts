@@ -1,6 +1,6 @@
 import { SvelteSet } from "svelte/reactivity"
 
-const KEY = "atrix-collapsed-sections"
+const KEY = "eris-collapsed-sections"
 
 const stored = (): string[] => {
   try {

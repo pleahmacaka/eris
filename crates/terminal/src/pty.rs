@@ -195,7 +195,7 @@ pub fn spawn<R: Runtime>(
     let mut command = CommandBuilder::new(&shell.program);
 
     command.args(shell.args(cwd.is_some()));
-    command.env("TERM_PROGRAM", "Atrix Terminal");
+    command.env("TERM_PROGRAM", "Eris Terminal");
     command.env("COLORTERM", "truecolor");
 
     let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME"));

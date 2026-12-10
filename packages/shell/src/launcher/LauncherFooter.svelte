@@ -1,12 +1,11 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type { Launcher } from "./launcher.svelte"
 
 let { launcher }: { launcher: Launcher } = $props()
 
 const PREFIXES: [string, () => string][] = [
   ["> ", m.launcher_mode_run],
-  ["t ", m.launcher_mode_todo],
   ["=", m.launcher_mode_calc],
   [":", m.launcher_mode_emoji],
   ["v ", m.launcher_mode_clip],

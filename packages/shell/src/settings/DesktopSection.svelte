@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { DesktopSection } from "@atrix/core/components.ts"
-import Section from "@atrix/ui/Section.svelte"
+import type { DesktopSection } from "@eris/core/components.ts"
+import Section from "@eris/ui/Section.svelte"
 import type { Snippet } from "svelte"
 
 let {

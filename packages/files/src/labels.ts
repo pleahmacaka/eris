@@ -1,4 +1,4 @@
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import type { DriveKind, KnownId } from "./native"
 import type {
   GroupKey,

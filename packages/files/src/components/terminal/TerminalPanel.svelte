@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import {
     acceptTabs,
     adoptTab,
@@ -10,7 +10,7 @@
     sessionShortcut,
     setHost,
     TabStrip,
-  } from "@atrix/terminal/index.ts"
+  } from "@eris/terminal/index.ts"
   import Icon from "@iconify/svelte"
   import { type Explorer, fail } from "../../store/explorer.svelte"
   import { terminal, terminalPrefs } from "../../store/terminal.svelte"

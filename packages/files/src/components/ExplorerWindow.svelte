@@ -212,7 +212,7 @@ $effect(() => {
 })
 
 $effect(() => {
-  current.setTitle(`${explorer.title(tab)} - Atrix Files`).catch(() => undefined)
+  current.setTitle(`${explorer.title(tab)} - Eris Files`).catch(() => undefined)
 })
 
 $effect(() => {

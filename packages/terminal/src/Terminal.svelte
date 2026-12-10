@@ -1,6 +1,6 @@
 <script lang="ts">
-import { settings } from "@atrix/core/store/settings.svelte.ts"
-import { m } from "@atrix/i18n/messages.js"
+import { settings } from "@eris/core/store/settings.svelte.ts"
+import { m } from "@eris/i18n/messages.js"
 import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager"
 import { untrack } from "svelte"
 import { on } from "svelte/events"

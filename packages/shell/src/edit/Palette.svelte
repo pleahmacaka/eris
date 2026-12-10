@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import { removable } from "#lib/dock/zones.ts"
   import type { Editor } from "./editor.svelte"
   import ItemChip from "./ItemChip.svelte"

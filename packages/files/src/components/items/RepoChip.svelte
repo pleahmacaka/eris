@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { m } from "@atrix/i18n/messages.js"
+  import { m } from "@eris/i18n/messages.js"
   import { gitUser } from "../../native"
 
   const owner = $state<{ name: string | null; asked: boolean }>({

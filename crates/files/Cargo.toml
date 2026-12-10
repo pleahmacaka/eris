@@ -1,16 +1,16 @@
 [package]
-name = "tauri-plugin-atrix-files"
+name = "tauri-plugin-eris-files"
 version = "0.1.0"
 publish = false
-description = "File explorer backend for Atrix family apps"
+description = "File explorer backend for Eris family apps"
 edition = "2021"
 rust-version = "1.95"
-links = "tauri-plugin-atrix-files"
+links = "tauri-plugin-eris-files"
 
 [dependencies]
 chrono = "0.4.45"
 data-encoding = "2"
-atrix-window-kit = { version = "0.1.0", path = "../window-kit" }
+eris-window-kit = { version = "0.1.0", path = "../window-kit" }
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 iroh = { version = "1.5.0", default-features = false }
 iroh-blobs = { version = "0.105.0", default-features = false, features = ["fs-store"] }

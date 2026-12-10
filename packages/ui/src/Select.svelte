@@ -12,7 +12,7 @@ export type SelectOption<T> = {
 </script>
 
 <script lang="ts" generics="T">
-import { m } from "@atrix/i18n/messages.js"
+import { m } from "@eris/i18n/messages.js"
 import Icon from "@iconify/svelte"
 import { groupBy } from "es-toolkit"
 import { type Snippet, tick } from "svelte"

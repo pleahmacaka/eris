@@ -2,7 +2,7 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
-const PACKAGE: &str = "../../atrix/package.json";
+const PACKAGE: &str = "../../eris/package.json";
 
 fn version() -> String {
     println!("cargo:rerun-if-changed={PACKAGE}");
@@ -17,16 +17,16 @@ fn version() -> String {
 }
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=ATRIX_PAYLOAD");
+    println!("cargo:rerun-if-env-changed=ERIS_PAYLOAD");
 
     let file = match env::var("CARGO_CFG_TARGET_OS").as_deref() {
-        Ok("windows") => "atrix.exe",
-        Ok("macos") => "atrix.app.tar.gz",
-        _ => "atrix.AppImage",
+        Ok("windows") => "eris.exe",
+        Ok("macos") => "eris.app.tar.gz",
+        _ => "eris.AppImage",
     };
     let strict =
-        env::var("PROFILE").as_deref() == Ok("release") || env::var_os("ATRIX_PAYLOAD").is_some();
-    let path = env::var("ATRIX_PAYLOAD")
+        env::var("PROFILE").as_deref() == Ok("release") || env::var_os("ERIS_PAYLOAD").is_some();
+    let path = env::var("ERIS_PAYLOAD")
         .map_or_else(|_| PathBuf::from("payload"), PathBuf::from)
         .join(file);
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import IconButton from "@atrix/ui/IconButton.svelte"
+import { m } from "@eris/i18n/messages.js"
+import IconButton from "@eris/ui/IconButton.svelte"
 import Icon from "@iconify/svelte"
 import { fade } from "svelte/transition"
 import { write } from "../pty"

@@ -8,7 +8,7 @@ export const imageIcon = (source: string) => {
   let name = names.get(source)
 
   if (!name) {
-    name = `atrix-image:i${names.size}`
+    name = `eris-image:i${names.size}`
     addIcon(name, {
       body: `<image href="${source}" width="16" height="16"/>`,
       width: 16,

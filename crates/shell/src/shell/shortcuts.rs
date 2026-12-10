@@ -64,7 +64,7 @@ pub fn rebind(app: &AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 pub fn set_launcher_shortcut(app: AppHandle, shortcut: Option<String>) -> Result<(), String> {
-    if atrix_window_kit::headless() {
+    if eris_window_kit::headless() {
         return Ok(());
     }
 

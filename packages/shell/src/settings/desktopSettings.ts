@@ -1,5 +1,5 @@
-import type { DesktopSection } from "@atrix/core/components.ts"
-import { m } from "@atrix/i18n/messages.js"
+import type { DesktopSection } from "@eris/core/components.ts"
+import { m } from "@eris/i18n/messages.js"
 import type { LauncherTrigger } from "#lib/settings/index.ts"
 
 export type DesktopPage =
@@ -8,7 +8,6 @@ export type DesktopPage =
   | "devices"
   | "dock"
   | "topbar"
-  | "panel"
   | "launcher"
   | "tray"
 
@@ -26,7 +25,6 @@ export const DESKTOP_PAGES: {
   },
   { id: "dock", label: m.desktop_dock(), icon: "lucide:panel-bottom" },
   { id: "topbar", label: m.desktop_topbar(), icon: "lucide:panel-top" },
-  { id: "panel", label: m.desktop_panel(), icon: "lucide:calendar" },
   { id: "launcher", label: m.desktop_launcher(), icon: "lucide:search" },
   { id: "tray", label: m.desktop_tray(), icon: "lucide:layout-grid" },
 ]
@@ -68,12 +66,6 @@ export const DESKTOP_SECTIONS: {
     icon: "lucide:panel-top",
   },
   {
-    id: "panel",
-    page: "panel",
-    label: m.desktop_panel(),
-    icon: "lucide:calendar",
-  },
-  {
     id: "launcher",
     page: "launcher",
     label: m.desktop_launcher(),
@@ -87,12 +79,6 @@ export const DESKTOP_SECTIONS: {
   },
   { id: "clock", page: "tray", label: m.desktop_clock(), icon: "lucide:clock" },
   { id: "media", page: "tray", label: m.desktop_media(), icon: "lucide:music" },
-  {
-    id: "claude",
-    page: "tray",
-    label: m.desktop_claude(),
-    icon: "lucide:gauge",
-  },
 ]
 
 export const TRIGGERS: { id: LauncherTrigger; label: string }[] = [

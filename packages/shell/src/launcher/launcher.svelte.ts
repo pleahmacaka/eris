@@ -1,8 +1,6 @@
-import { type Components, launchedComponents } from "@atrix/core/components.ts"
-import { type AtrixItems, askAtrix } from "@atrix/host/launcher/atrix.ts"
-import { m } from "@atrix/i18n/messages.js"
-import { contextMenu, type MenuItem } from "@atrix/ui/contextMenu.svelte.ts"
-import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow"
+import { type Components, launchedComponents } from "@eris/core/components.ts"
+import { m } from "@eris/i18n/messages.js"
+import { contextMenu, type MenuItem } from "@eris/ui/contextMenu.svelte.ts"
 import type { Result } from "#lib/launcher/core/index.ts"
 import { parseQuery, type Route } from "#lib/launcher/core/index.ts"
 import { type AppEntry, listApps, pinnedApps } from "#lib/native/apps.js"
@@ -21,13 +19,7 @@ import {
 import { settingsLinks, systemCommands } from "./commands"
 import { record, top } from "./frecency"
 import { buildGroups, RECENT } from "./groups"
-import {
-  alignApps,
-  atrixOpenResult,
-  conversationResult,
-  docResult,
-  mergeApps,
-} from "./providers"
+import { alignApps, mergeApps } from "./providers"
 import type { Timer } from "./timers"
 
 const APPS_STALE = 300_000
@@ -50,15 +42,10 @@ export class Launcher {
   timers = $state.raw<Timer[]>([])
 
   components = $state<Components>({
-    agent: true,
     shell: true,
     files: true,
     terminal: true,
   })
-
-  agent = $derived(this.components.agent)
-
-  atrix = $state.raw<AtrixItems>({ conversations: [], docs: [] })
 
   icons = $state<Record<string, string>>({})
 
@@ -88,33 +75,19 @@ export class Launcher {
     ...settingsLinks(),
   ])
 
-  atrixOpen = atrixOpenResult()
-
-  atrixRows = $derived(
-    this.agent
-      ? [
-          this.atrixOpen,
-          ...this.atrix.conversations.map(conversationResult),
-          ...this.atrix.docs.map(docResult),
-        ]
-      : [],
-  )
-
   extrasById = $derived(
     new Map(
-      [
-        ...(this.profile.launcher.showCommands ? this.commandRows : []),
-        ...(this.agent ? [this.atrixOpen] : []),
-      ].map(r => [r.id, r]),
+      (this.profile.launcher.showCommands ? this.commandRows : []).map(r => [
+        r.id,
+        r,
+      ]),
     ),
   )
 
   route = $derived.by((): Route => {
     const parsed = parseQuery(this.query)
     const { launcher } = this.profile
-    const blocked =
-      (parsed.mode === "todo" && !launcher.showTodos) ||
-      (parsed.mode === "calc" && !launcher.calculator)
+    const blocked = parsed.mode === "calc" && !launcher.calculator
 
     return blocked ? { mode: "search", text: this.query.trim() } : parsed
   })
@@ -177,23 +150,15 @@ export class Launcher {
     this.clips = await clipboardHistory().catch(() => [])
   }
 
-  refreshAtrix() {
-    return askAtrix({
-      kind: "list",
-      reply: getCurrentWebviewWindow().label,
-    }).catch(() => undefined)
-  }
-
-  async refreshAgent() {
+  async refreshComponents() {
     this.components = await launchedComponents().catch(() => this.components)
   }
 
   refresh() {
     return Promise.all([
-      this.refreshAgent(),
+      this.refreshComponents(),
       this.refreshApps(),
       this.refreshWindows(),
-      this.refreshAtrix(),
     ])
   }
 
@@ -202,7 +167,6 @@ export class Launcher {
     return Promise.all([
       Date.now() - this.appsAt > APPS_STALE ? this.refreshApps() : undefined,
       this.refreshWindows(),
-      this.refreshAtrix(),
     ])
   }
 

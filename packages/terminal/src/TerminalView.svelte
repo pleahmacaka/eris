@@ -1,6 +1,6 @@
 <script lang="ts">
-import { m } from "@atrix/i18n/messages.js"
-import EmptyState from "@atrix/ui/EmptyState.svelte"
+import { m } from "@eris/i18n/messages.js"
+import EmptyState from "@eris/ui/EmptyState.svelte"
 import { prefs } from "./app/prefs.svelte"
 import { defaultShell, loadShells } from "./app/tabs.svelte"
 import { kill } from "./pty"

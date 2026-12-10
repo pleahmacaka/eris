@@ -41,7 +41,6 @@ export const DEFAULT_KEY = "default"
 export const FLAGS: Partial<Record<ShellItemKind, Flag>> = {
   launcher: "showLauncherButton",
   taskview: "showTaskView",
-  claude: "showClaudeUsage",
   tray: "showTrayIcons",
   media: "showMedia",
   input: "showInputLanguage",
@@ -59,7 +58,6 @@ export const WIDGETS: ShellItemKind[] = [
   "launcher",
   "apps",
   "taskview",
-  "claude",
   "media",
   "tray",
   "input",
@@ -117,7 +115,7 @@ const bar = (
 })
 
 export const defaultLayout = (): ShellLayout => ({
-  top: bar([group("lead", ["claude", "media"])], [], [group("tray", TRAY)]),
+  top: bar([group("lead", ["media"])], [], [group("tray", TRAY)]),
   dock: bar([], [group("launcher", ["launcher"]), group("apps", ["apps"])]),
 })
 
@@ -129,19 +127,18 @@ const legacyTray = (device: DeviceSettings): ShellItemKind[] => {
     const kinds: ShellItemKind[] =
       slot === "meters"
         ? ["meters", "network"]
-        : slot === "claude" && device.claudeUsageSide !== "right"
+        : slot === "media" && device.mediaSide !== "right"
           ? []
-          : slot === "media" && device.mediaSide !== "right"
-            ? []
-            : [slot]
+          : [slot]
 
-    return kinds.filter(kind => !seen.has(kind) && seen.add(kind))
+    return kinds.filter(
+      kind => KINDS.has(kind) && !seen.has(kind) && seen.add(kind),
+    )
   })
 }
 
 const TRAY_SLOTS: TraySlot[] = [
   "taskview",
-  "claude",
   "tray",
   "media",
   "input",
@@ -161,7 +158,6 @@ export const legacyLayout = (device: DeviceSettings): ShellLayout => {
     .map(widget => widget.kind)
     .filter(kind => kind !== "spacer")
   const lead: ShellItemKind[] = [
-    ...(device.claudeUsageSide === "left" ? (["claude"] as const) : []),
     ...(device.mediaSide === "left" ? (["media"] as const) : []),
   ]
 
