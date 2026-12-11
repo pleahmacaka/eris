@@ -1,6 +1,6 @@
 [package]
 name = "eris"
-version = "0.2.6"
+version = "0.7.0"
 publish = false
 description = "Eris"
 authors = ["ArixLab"]
