@@ -88,9 +88,9 @@
       }),
       native.onWindowShown("launcher", refreshVisibility),
       listen<string>("window-hidden", refreshVisibility),
-      listen("foreground-changed", () => {
-        // the pointer still being over the dock means the user is interacting, not leaving
-        if (!hovered) {
+      listen("foreground-changed", async () => {
+        // the pointer over the dock, or a popover that took keyboard focus, means the user is still here
+        if (!hovered && !(await getCurrentWindow().isFocused().catch(() => false))) {
           layout.closeMenus()
         }
       }),

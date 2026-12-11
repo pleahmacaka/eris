@@ -8,6 +8,7 @@ export type DesktopPage =
   | "devices"
   | "dock"
   | "topbar"
+  | "panel"
   | "launcher"
   | "tray"
 
@@ -25,6 +26,7 @@ export const DESKTOP_PAGES: {
   },
   { id: "dock", label: m.desktop_dock(), icon: "lucide:panel-bottom" },
   { id: "topbar", label: m.desktop_topbar(), icon: "lucide:panel-top" },
+  { id: "panel", label: m.desktop_panel(), icon: "lucide:calendar" },
   { id: "launcher", label: m.desktop_launcher(), icon: "lucide:search" },
   { id: "tray", label: m.desktop_tray(), icon: "lucide:layout-grid" },
 ]
@@ -64,6 +66,12 @@ export const DESKTOP_SECTIONS: {
     page: "topbar",
     label: m.desktop_topbar(),
     icon: "lucide:panel-top",
+  },
+  {
+    id: "panel",
+    page: "panel",
+    label: m.desktop_panel(),
+    icon: "lucide:calendar",
   },
   {
     id: "launcher",

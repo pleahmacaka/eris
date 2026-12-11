@@ -12,6 +12,7 @@ export type DesktopSection =
   | "devices"
   | "dock"
   | "topbar"
+  | "panel"
   | "launcher"
   | "tray"
   | "clock"

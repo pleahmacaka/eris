@@ -21,6 +21,8 @@
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-store": "^2.5.1",
     "axios": "^1.21.1",
+    "date-holidays": "^4.0.1",
+    "drizzle-orm": "^0.45.4",
     "es-hangul": "^2.4.0",
     "es-toolkit": "^1.53.2",
     "qr": "^0.7.2",

@@ -13,6 +13,7 @@ export type SpectrumStyle =
   | "ribbon"
   | "peaks"
 export type LauncherTrigger = "win" | "shortcut" | "both"
+export type PanelStart = "compact" | "full"
 export type Features = {
   dock: boolean
   launcher: boolean
@@ -104,6 +105,7 @@ export type DeviceSettings = {
   dockIslandGap: number
   dockDesktop: boolean
   topBar: boolean
+  panelStart: PanelStart
   clockAlign: ClockAlign
   editMode: boolean
   features: Features

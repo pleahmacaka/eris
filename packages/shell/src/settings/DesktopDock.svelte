@@ -10,12 +10,14 @@ import { Editor } from "#lib/edit/editor.svelte.ts"
 import { ZONE_LABELS } from "#lib/edit/labels.ts"
 import { editMode } from "#lib/native/dock.ts"
 import { listMonitors, type MonitorInfo } from "#lib/native/windows.ts"
+import CalendarTab from "#lib/panel/CalendarTab.svelte"
 import {
   type DeviceSettings,
   type DockEdge,
   type DockEdgeOnly,
   type DockStyle,
   isLastEntryPoint,
+  type PanelStart,
 } from "#lib/settings/index.ts"
 import DesktopSection from "./DesktopSection.svelte"
 import DockIcon from "./DockIcon.svelte"
@@ -24,7 +26,7 @@ import { desktopSettings } from "./desktop.svelte.ts"
 let {
   device,
   page,
-}: { device: DeviceSettings; page: "dock" | "topbar" } = $props()
+}: { device: DeviceSettings; page: "dock" | "topbar" | "panel" } = $props()
 
 const set = desktopSettings.setDevice
 
@@ -54,6 +56,11 @@ const EDGE_ONLY: { id: DockEdgeOnly; label: string }[] = [
   { id: "never", label: m.desktop_off() },
   { id: "maximized", label: m.desktop_edge_only_maximized() },
   { id: "always", label: m.desktop_edge_only_always() },
+]
+
+const PANEL_STARTS: { id: PanelStart; label: string }[] = [
+  { id: "compact", label: m.desktop_panel_start_compact() },
+  { id: "full", label: m.desktop_panel_start_full() },
 ]
 
 const HEIGHTS = [
@@ -290,7 +297,7 @@ const dockLocked = $derived(isLastEntryPoint(device.features, "dock"))
       />
     </DesktopSection>
   {/if}
-{:else}
+{:else if page === "topbar"}
   <DesktopSection id="topbar">
     <ToggleRow
       title={m.desktop_topbar_enabled()}
@@ -299,4 +306,16 @@ const dockLocked = $derived(isLastEntryPoint(device.features, "dock"))
       onchange={on => set("topBar", on)}
     />
   </DesktopSection>
+{:else}
+  <DesktopSection id="panel" title={m.desktop_group_panel()}>
+    <SettingRow title={m.desktop_panel_start()} tip={m.desktop_panel_start_tip()}>
+      <Segmented
+        label={m.desktop_panel_start()}
+        items={PANEL_STARTS}
+        value={device.panelStart}
+        onpick={start => set("panelStart", start)}
+      />
+    </SettingRow>
+  </DesktopSection>
+  <CalendarTab title={m.settings_calendar()} />
 {/if}

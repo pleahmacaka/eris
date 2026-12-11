@@ -7,7 +7,7 @@
   import type { ShellItem } from "#lib/settings/index.ts"
   import AppsStrip from "./AppsStrip.svelte"
   import Bluetooth from "./Bluetooth.svelte"
-  import Clock from "./Clock.svelte"
+  import CalendarButton from "./CalendarButton.svelte"
   import InputLanguage from "./InputLanguage.svelte"
   import type { DockLayout } from "./layout.svelte"
   import Media from "./Media.svelte"
@@ -122,11 +122,13 @@
         />
       {/if}
     {:else if item.kind === "clock"}
-      <Clock
+      <CalendarButton
         clock24h={device.clock24h}
         showSeconds={device.showSeconds}
         align={device.clockAlign}
+        startFull={device.panelStart === "full"}
         {compact}
+        {placement}
       />
     {:else if item.kind === "bell"}
       <NoticesButton {status} {compact} {placement} />

@@ -182,5 +182,11 @@
   "desktop_layout_hidden": "표시 안 함",
   "desktop_layout_single": "한 줄",
   "desktop_layout_stacked": "두 줄",
-  "desktop_spectrum_off": "사용 안 함"
+  "desktop_spectrum_off": "사용 안 함",
+  "desktop_group_panel": "배치",
+  "desktop_panel": "패널",
+  "desktop_panel_start": "시작 화면",
+  "desktop_panel_start_compact": "간략히 보기",
+  "desktop_panel_start_full": "전체 보기",
+  "desktop_panel_start_tip": "캘린더 패널을 간략히 보기와 전체 보기 중 어느 쪽으로 열지 선택합니다."
 }

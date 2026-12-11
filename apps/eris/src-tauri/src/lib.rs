@@ -1,4 +1,5 @@
 mod backdrop;
+mod calendar;
 mod error;
 mod files_host;
 mod launch;
@@ -117,8 +118,11 @@ pub fn run() {
             }
         })
         .manage(net::Net::default())
+        .manage(calendar::Calendar::default())
         .invoke_handler(eris_shell::handler![
             backdrop::window_backdrop,
+            calendar::calendar_query,
+            calendar::calendar_execute,
             net::net_start,
             net::net_roster,
             net::net_info,

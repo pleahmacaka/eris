@@ -182,5 +182,11 @@
   "desktop_layout_hidden": "Hidden",
   "desktop_layout_single": "One row",
   "desktop_layout_stacked": "Two rows",
-  "desktop_spectrum_off": "Off"
+  "desktop_spectrum_off": "Off",
+  "desktop_group_panel": "Placement",
+  "desktop_panel": "Panel",
+  "desktop_panel_start": "Start view",
+  "desktop_panel_start_compact": "Compact view",
+  "desktop_panel_start_full": "Full view",
+  "desktop_panel_start_tip": "Chooses whether the calendar panel opens compact or expanded."
 }

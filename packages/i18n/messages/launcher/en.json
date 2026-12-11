@@ -194,5 +194,6 @@
   "launcher_ms_delivery_optimization": "Delivery Optimization",
   "launcher_ms_windowsinsider": "Windows Insider Program",
   "launcher_power": "Power",
-  "launcher_power_back": "Back to search"
+  "launcher_power_back": "Back to search",
+  "launcher_cmd_panel": "Open calendar panel"
 }

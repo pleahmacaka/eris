@@ -31,6 +31,7 @@ export const defaultDevice: DeviceSettings = {
   dockIslandGap: 8,
   dockDesktop: false,
   topBar: false,
+  panelStart: "compact",
   clockAlign: "end",
   editMode: false,
   features: { dock: true, launcher: true },

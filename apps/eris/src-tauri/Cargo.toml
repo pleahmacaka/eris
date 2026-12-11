@@ -27,6 +27,7 @@ tauri-plugin-log = "2.10.2"
 eris-net = { workspace = true, features = ["tls-aws-lc-rs", "portmapper"] }
 tokio = { workspace = true, features = ["time", "net"] }
 eris-shell = { version = "0.1.0", path = "../../../crates/shell" }
+rusqlite = { version = "0.43", features = ["bundled"] }
 
 [target."cfg(windows)".dependencies]
 tauri-plugin-global-shortcut = "2.4.1"

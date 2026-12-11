@@ -46,6 +46,7 @@ plain!(
     std::io::Error,
     serde_json::Error,
     tauri::Error,
+    rusqlite::Error,
     Box<dyn std::error::Error + Send + Sync>,
 );
 

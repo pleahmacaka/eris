@@ -9,6 +9,7 @@ import { loadDevice, type TerminalApp } from "#lib/settings/index.ts"
 import {
   editMode,
   emptyRecycleBin,
+  hideWindow,
   openErisFiles,
   openUrl,
   type PowerAction,
@@ -159,6 +160,18 @@ export const systemCommands = (
     "lucide:settings",
     () => openDesktopSettings(),
     ["preferences", "options"],
+  ),
+  command(
+    "eris-panel",
+    m.launcher_cmd_panel(),
+    m.launcher_sub_desktop(),
+    "lucide:calendar",
+    async () => {
+      // the launcher hands the foreground back as it hides, which would close the panel it just opened
+      await hideWindow("launcher")
+      await emit("dock-calendar", true)
+    },
+    ["calendar", "schedule", "events"],
   ),
   command(
     "eris-quit",

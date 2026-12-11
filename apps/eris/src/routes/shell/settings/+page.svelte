@@ -113,7 +113,7 @@ $effect(() => {
         {:else if current.id === "devices"}
           <DesktopDevices />
         {:else if device && launcher}
-          {#if current.id === "dock" || current.id === "topbar"}
+          {#if current.id === "dock" || current.id === "topbar" || current.id === "panel"}
             <DesktopDock {device} page={current.id} />
           {:else if current.id === "launcher"}
             <DesktopLauncher {device} {launcher} />
