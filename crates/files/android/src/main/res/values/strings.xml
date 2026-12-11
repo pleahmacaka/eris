@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <string name="eris_node_channel">File transfer</string>
-  <string name="eris_node_title">Transferring files</string>
-  <string name="eris_node_text">This notification closes when the transfer finishes.</string>
-</resources>

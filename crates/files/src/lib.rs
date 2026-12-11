@@ -34,7 +34,7 @@ mod listing;
 #[cfg(desktop)]
 #[cfg_attr(not(windows), path = "unix/network.rs")]
 mod network;
-#[cfg(any(desktop, target_os = "android"))]
+#[cfg(desktop)]
 #[cfg_attr(not(windows), path = "unix/ops.rs")]
 mod ops;
 #[cfg(desktop)]
@@ -165,19 +165,19 @@ pub fn init(host: Host) -> TauriPlugin<Wry> {
             verbs::run_shell_verb,
             #[cfg(desktop)]
             thumbs::generic_icons,
-            #[cfg(any(desktop, target_os = "android"))]
+            #[cfg(desktop)]
             ops::transfer_items,
-            #[cfg(any(desktop, target_os = "android"))]
+            #[cfg(desktop)]
             ops::delete_items,
-            #[cfg(any(desktop, target_os = "android"))]
+            #[cfg(desktop)]
             ops::rename_item,
-            #[cfg(any(desktop, target_os = "android"))]
+            #[cfg(desktop)]
             ops::new_folder,
-            #[cfg(any(desktop, target_os = "android"))]
+            #[cfg(desktop)]
             ops::set_clipboard,
-            #[cfg(any(desktop, target_os = "android"))]
+            #[cfg(desktop)]
             ops::paste_items,
-            #[cfg(any(desktop, target_os = "android"))]
+            #[cfg(desktop)]
             ops::clipboard_has_files,
             #[cfg(desktop)]
             preview::allow_preview,
@@ -268,14 +268,7 @@ pub fn init(host: Host) -> TauriPlugin<Wry> {
             share::commands::share_browse_revoke,
             share::commands::share_browse_scope,
         ]))
-        .setup(move |app, api| {
-            #[cfg(target_os = "android")]
-            app.manage(share::Mobile(
-                api.register_android_plugin("app.eris.files", "FilesPlugin")?,
-            ));
-            #[cfg(not(target_os = "android"))]
-            let _ = api;
-
+        .setup(move |app, _| {
             // an empty card reader or a dead network drive otherwise raises the shell's "insert a disk" dialog
             #[cfg(windows)]
             unsafe {

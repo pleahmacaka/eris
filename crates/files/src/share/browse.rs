@@ -104,21 +104,7 @@ fn drives() -> Vec<PathBuf> {
         .collect()
 }
 
-#[cfg(target_os = "android")]
-pub(super) fn drives() -> Vec<PathBuf> {
-    let removable = std::fs::read_dir("/storage")
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| !path.ends_with("emulated") && !path.ends_with("self") && path.is_dir());
-
-    std::iter::once(PathBuf::from("/storage/emulated/0"))
-        .chain(removable)
-        .collect()
-}
-
-#[cfg(all(unix, not(target_os = "android")))]
+#[cfg(unix)]
 fn drives() -> Vec<PathBuf> {
     vec![PathBuf::from("/")]
 }

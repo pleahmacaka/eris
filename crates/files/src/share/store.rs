@@ -1,4 +1,4 @@
-use std::fs::{OpenOptions, TryLockError};
+use std::fs::OpenOptions;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
@@ -67,11 +67,8 @@ impl Node {
             .truncate(false)
             .open(dir.join("share.lock"))?;
 
-        match lock.try_lock() {
-            Ok(()) => {}
-            // std has no file locks on Android, where the store has one app process anyway
-            Err(TryLockError::Error(error)) if error.kind() == ErrorKind::Unsupported => {}
-            Err(_) => return Err(Error::Busy),
+        if lock.try_lock().is_err() {
+            return Err(Error::Busy);
         }
 
         let saved = read_saved(&dir.join("share.json"))?.unwrap_or_default();

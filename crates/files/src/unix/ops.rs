@@ -134,7 +134,6 @@ pub async fn transfer_items(items: Vec<String>, target: String, cut: bool) -> Re
     tauri::async_runtime::spawn_blocking(move || transfer(&items, &target, cut).map(|_| ())).await?
 }
 
-#[cfg(not(target_os = "android"))]
 pub fn recycle(items: Vec<String>) -> Result<()> {
     trash::delete_all(items).map_err(|error| Error::Os(error.to_string()))
 }
@@ -146,14 +145,9 @@ pub async fn delete_items(items: Vec<String>, permanent: bool) -> Result<()> {
     }
 
     tauri::async_runtime::spawn_blocking(move || {
-        // Android has no system trash, so every delete there is permanent
-        #[cfg(not(target_os = "android"))]
         if !permanent {
             return recycle(items);
         }
-
-        #[cfg(target_os = "android")]
-        let _ = permanent;
 
         let failed = items
             .iter()
