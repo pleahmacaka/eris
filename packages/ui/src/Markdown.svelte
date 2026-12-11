@@ -34,24 +34,6 @@ const markdown = new Marked({
   breaks: true,
   extensions: [
     {
-      name: "wikilink",
-      level: "inline",
-      start: src => src.indexOf("[["),
-      tokenizer: src => {
-        const end = src.startsWith("[[kg_") ? src.indexOf("]]") : -1
-
-        if (end === -1) {
-          return undefined
-        }
-
-        const [id, alias] = src.slice(2, end).split("|")
-
-        return { type: "wikilink", raw: src.slice(0, end + 2), id, alias }
-      },
-      renderer: token =>
-        `<a class="wikilink" data-kg="${token.id}">${token.alias ?? token.id}</a>`,
-    },
-    {
       name: "tilde",
       level: "inline",
       start: src => src.indexOf("~"),

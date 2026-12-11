@@ -893,20 +893,6 @@ summary {
     }
   }
 
-  & a.wikilink {
-    text-decoration-line: none;
-
-    &:hover {
-      text-decoration-line: underline;
-    }
-
-    &.missing {
-      @apply text-error;
-      text-decoration-line: underline;
-      text-decoration-style: dashed;
-    }
-  }
-
   & ul,
   & ol {
     padding-left: 1.4em;

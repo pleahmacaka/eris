@@ -13,12 +13,6 @@ export type SidebarCollapse = "compact" | "hidden"
 
 export type Texture = "none" | "soft" | "strong"
 
-export type UsageRing = "both" | "context" | "week"
-
-export const SUBMIT_HOURS = [1, 6, 24]
-
-export const LOCK_IDLE = [0, 5, 15, 30, 60]
-
 export const ACCENTS = [
   { id: "indigo", label: m.accent_indigo(), hue: 268 },
   { id: "blue", label: m.accent_blue(), hue: 245 },
@@ -88,8 +82,6 @@ class Settings {
     ),
   )
 
-  userName = $state<string>(read("user-name", ""))
-
   theme = $state<Theme>(read("theme", "system"))
 
   accent = $state<Accent>(read("accent", "indigo"))
@@ -106,38 +98,6 @@ class Settings {
 
   texture = $state<Texture>(read("window-texture", "none"))
 
-  usageRing = $state<UsageRing>(read("usage-ring", "both"))
-
-  tokscale = $state(read<string>("tokscale", "off") === "on")
-
-  tokscaleSubmit = $state<number>(
-    SUBMIT_HOURS.find(h => h === Number(read("tokscale-submit", "0"))) ?? 0,
-  )
-
-  setTokscaleSubmit = (hours: number) => {
-    this.tokscaleSubmit = hours
-    write("tokscale-submit", String(hours))
-  }
-
-  lockIdle = $state<number>(
-    LOCK_IDLE.find(m => m === Number(read("lock-idle", "30"))) ?? 30,
-  )
-
-  setLockIdle = (minutes: number) => {
-    this.lockIdle = minutes
-    write("lock-idle", String(minutes))
-  }
-
-  setTokscale = (on: boolean) => {
-    this.tokscale = on
-    write("tokscale", on ? "on" : "off")
-  }
-
-  setUsageRing = (ring: UsageRing) => {
-    this.usageRing = ring
-    write("usage-ring", ring)
-  }
-
   sidebarCollapse = $state<SidebarCollapse>(
     read<string>("sidebar-collapse", "compact") === "hidden"
       ? "hidden"
@@ -148,28 +108,9 @@ class Settings {
     Number(read("window-transparency", this.effect === "none" ? "0" : "60")),
   )
 
-  voiceURL = $state<string>(read("voice-url", ""))
-
-  setVoiceURL = (url: string) => {
-    this.voiceURL = url.trim().replace(/\/+$/, "")
-    write("voice-url", this.voiceURL)
-  }
-
-  voiceRate = $state<number>(Number(read("voice-rate", "1")) || 1)
-
-  setVoiceRate = (rate: number) => {
-    this.voiceRate = rate
-    write("voice-rate", String(rate))
-  }
-
   setName = (name: string) => {
     this.deviceName = name.trim() || this.deviceName
     write("device-name", this.deviceName)
-  }
-
-  setUserName = (name: string) => {
-    this.userName = name.trim()
-    write("user-name", this.userName)
   }
 
   setTheme = (theme: Theme) => {
@@ -259,13 +200,6 @@ class Settings {
   setTransparency = (percent: number) => {
     this.transparency = percent
     write("window-transparency", String(percent))
-  }
-
-  mailTokenCap = $state<number>(Number(read("mail-token-cap", "0")) || 0)
-
-  setMailTokenCap = (cap: number) => {
-    this.mailTokenCap = cap
-    write("mail-token-cap", String(cap))
   }
 }
 

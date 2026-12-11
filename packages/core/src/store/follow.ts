@@ -13,8 +13,6 @@ const THEMES = ["system", "light", "dark"] as const
 
 const TEXTURES = ["none", "soft", "strong"] as const
 
-const RINGS = ["both", "context", "week"] as const
-
 const TRANSPARENCY: Bounds = { min: 0, max: 85, step: 5, base: 0 }
 
 const ranged =
@@ -72,14 +70,8 @@ const FOLLOWED: Record<string, (raw: string) => void> = {
   "sidebar-collapse": raw => {
     settings.sidebarCollapse = raw === "hidden" ? "hidden" : "compact"
   },
-  "usage-ring": raw => {
-    settings.usageRing = RINGS.find(r => r === raw) ?? "both"
-  },
   "device-name": raw => {
     settings.deviceName = raw
-  },
-  "user-name": raw => {
-    settings.userName = raw
   },
 }
 
