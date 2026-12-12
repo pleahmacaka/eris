@@ -38,6 +38,12 @@ export const watchPopovers = (claim: Claim) => {
     }
   }
 
+  const folding = (e: Event) => {
+    if (e.target instanceof HTMLElement && e instanceof ToggleEvent) {
+      e.target.toggleAttribute("data-folding", e.newState === "closed")
+    }
+  }
+
   const toggled = (e: Event) => {
     const node = e.target
 
@@ -65,14 +71,17 @@ export const watchPopovers = (claim: Claim) => {
     // the bubble folds back into its neck after closing, so the window keeps its room until that ends
     setTimeout(() => {
       if (!node.matches(":popover-open")) {
+        node.removeAttribute("data-folding")
         claim(keyOf(node), null)
       }
     }, CLOSE_MS)
   }
 
+  document.addEventListener("beforetoggle", folding, true)
   document.addEventListener("toggle", toggled, true)
 
   return () => {
+    document.removeEventListener("beforetoggle", folding, true)
     document.removeEventListener("toggle", toggled, true)
 
     for (const observer of watched.values()) {

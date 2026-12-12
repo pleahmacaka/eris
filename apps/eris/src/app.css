@@ -399,7 +399,7 @@ summary {
   }
 }
 
-[popovertarget]:has(+ :is(.bubble-rise, .bubble-fall):popover-open) {
+[popovertarget]:has(+ :is(.bubble-rise, .bubble-fall):is(:popover-open, [data-folding])) {
   background: var(--bubble-fill);
 
   &::before {
@@ -413,7 +413,7 @@ summary {
   }
 }
 
-[popovertarget]:has(+ .bubble-rise:popover-open) {
+[popovertarget]:has(+ .bubble-rise:is(:popover-open, [data-folding])) {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 
@@ -427,7 +427,7 @@ summary {
   }
 }
 
-[popovertarget]:has(+ .bubble-fall:popover-open) {
+[popovertarget]:has(+ .bubble-fall:is(:popover-open, [data-folding])) {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 
