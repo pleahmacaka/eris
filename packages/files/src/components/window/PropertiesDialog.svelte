@@ -11,13 +11,18 @@
     type Tally,
     tallyDirs,
   } from "../../native"
+  import type { Explorer } from "../../store/explorer.svelte"
   import { places } from "../../store/places.svelte"
   import {
     closeProperties,
     propertiesView,
   } from "../../store/properties.svelte"
   import ItemIcon from "../items/ItemIcon.svelte"
+  import ContextMenu from "../kit/ContextMenu.svelte"
+  import type { ContextMenuRequest } from "../kit/context.svelte"
   import UsageView from "./UsageView.svelte"
+
+  let { explorer }: { explorer: Explorer } = $props()
 
   const ATTRIBUTES: { bit: number; label: () => string; folder: boolean }[] = [
     { bit: 0x1, label: m.files_properties_readonly, folder: false },
@@ -32,6 +37,17 @@
   let tally = $state<Tally | null>(null)
   let measuring = $state(false)
   let view = $state<"general" | "usage">("general")
+  let menu = $state<ContextMenuRequest | null>(null)
+
+  const reveal = (location: string, select: string | null) => {
+    dialog?.close()
+    explorer.go(location, select)
+  }
+
+  const closed = () => {
+    menu = null
+    closeProperties()
+  }
 
   const paths = $derived(propertiesView.paths)
   const single = $derived(stats.length === 1 ? stats[0] : null)
@@ -143,7 +159,7 @@
   <dd class="min-w-0 break-all select-text">{value}</dd>
 {/snippet}
 
-<dialog bind:this={dialog} class="modal" onclose={closeProperties}>
+<dialog bind:this={dialog} class="modal" onclose={closed}>
   <div
     class={[
       "modal-box card-surface flex flex-col gap-4 transition-[max-width] duration-200 ease-out",
@@ -195,6 +211,8 @@
         <UsageView
           path={single.path}
           expected={drive ? drive.total - drive.free : 0}
+          onmenu={request => (menu = request)}
+          onreveal={reveal}
         />
       {/key}
     {:else}
@@ -302,4 +320,16 @@
   <form method="dialog" class="modal-backdrop">
     <button type="submit">{m.common_close()}</button>
   </form>
+
+  {#if menu}
+    <ContextMenu
+      open
+      dense
+      items={menu.items}
+      x={menu.x}
+      y={menu.y}
+      placement={menu.placement}
+      onclose={() => (menu = null)}
+    />
+  {/if}
 </dialog>

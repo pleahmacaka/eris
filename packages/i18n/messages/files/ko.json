@@ -412,6 +412,7 @@
   "files_usage_chart": "폴더 크기 차트",
   "files_usage_files": "파일 {count}개",
   "files_usage_rest": "기타 파일",
+  "files_usage_open_location": "위치 열기",
   "files_terminal_title": "터미널",
   "files_terminal_close": "패널 닫기",
   "files_terminal_resize": "크기 조절",

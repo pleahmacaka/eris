@@ -333,7 +333,7 @@ $effect(() => {
 <RemovalPrompt />
 <CleanupPrompt />
 
-<PropertiesDialog />
+<PropertiesDialog {explorer} />
 
 <ShareHost {explorer} />
 

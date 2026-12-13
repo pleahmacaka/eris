@@ -9,10 +9,14 @@
 <script lang="ts">
   import { currentLocale } from "@eris/core/store/locale.ts"
   import { m } from "@eris/i18n/messages.js"
+  import { motion } from "@eris/ui/motion.ts"
   import Icon from "@iconify/svelte"
   import { listen } from "@tauri-apps/api/event"
   import { untrack } from "svelte"
+  import { cubicOut } from "svelte/easing"
+  import { Tween } from "svelte/motion"
   import { formatBytes } from "../../format"
+  import { joinPath } from "../../locations"
   import {
     randomToken,
     type Usage,
@@ -20,21 +24,37 @@
     usageScan,
     usageTree,
   } from "../../native"
+  import type { ContextMenuRequest } from "../kit/context.svelte"
 
   type Segment = {
     key: string
     trail: string[]
     node: Usage
-    path: string
+    from: number
+    to: number
     tone: number
     depth: number
   }
 
-  let { path, expected = 0 }: { path: string; expected?: number } = $props()
+  type Origin = { from: number; to: number; depth: number }
+
+  let {
+    path,
+    expected = 0,
+    onmenu,
+    onreveal,
+  }: {
+    path: string
+    expected?: number
+    onmenu: (request: ContextMenuRequest) => void
+    onreveal: (location: string, select: string | null) => void
+  } = $props()
 
   const RINGS = 4
   const INNER = 52
   const OUTER = 158
+  const UNFOLD_MS = 200
+  const STAGGER = 0.12
   const TONES = [250, 25, 150, 310, 80, 195, 350, 120].map(
     hue => `oklch(0.68 0.14 ${hue})`,
   )
@@ -78,6 +98,49 @@
     return [INNER + width * (depth - 1) + 1, INNER + width * depth]
   }
 
+  const progress = new Tween(0)
+
+  let zoom = $state<Origin | null>(null)
+  let zoomFrom: Origin | null = null
+
+  const play = (origin: Origin | null) => {
+    zoom = origin
+    progress.set(0, { duration: 0 })
+    progress.set(1, { duration: motion(UNFOLD_MS) })
+  }
+
+  const clamp = (value: number) => Math.min(1, Math.max(0, value))
+
+  const lerp = (from: number, to: number, t: number) => from + (to - from) * t
+
+  const unfolded = (segment: Segment) => {
+    const t = cubicOut(
+      clamp((progress.current - (segment.depth - 1) * STAGGER) / (1 - (RINGS - 1) * STAGGER)),
+    )
+    const [inner, outer] = ring(segment.depth)
+
+    return {
+      d: arc(inner, lerp(inner, outer, t), segment.from * t, segment.to * t),
+      level: segment.depth,
+    }
+  }
+
+  const zoomed = (segment: Segment, origin: Origin) => {
+    const t = cubicOut(progress.current)
+    const squeeze = (angle: number) =>
+      lerp(origin.from + ((origin.to - origin.from) * angle) / (Math.PI * 2), angle, t)
+    const level = segment.depth + origin.depth * (1 - t)
+    const [inner, outer] = ring(level)
+
+    return {
+      d: arc(inner, outer, squeeze(segment.from), squeeze(segment.to)),
+      level,
+    }
+  }
+
+  const shape = (segment: Segment) =>
+    zoom ? zoomed(segment, zoom) : unfolded(segment)
+
   const segments = $derived.by(() => {
     const found: Segment[] = []
 
@@ -94,13 +157,12 @@
         const childTrail = [...at, child.name]
 
         if (span > 0.01) {
-          const [inner, outer] = ring(depth)
-
           found.push({
             key: childTrail.join("/"),
             trail: childTrail,
             node: child,
-            path: arc(inner, outer, start, start + span),
+            from: start,
+            to: start + span,
             tone: childTone,
             depth,
           })
@@ -120,9 +182,40 @@
 
   const focus = $derived(hovered?.node ?? current)
 
-  const open = (next: string[]) => {
+  const open = (next: string[], origin: Origin | null = null) => {
     hovered = null
+    zoomFrom = origin
     trail = next
+  }
+
+  const dive = (next: string[]) => {
+    const key = next.join("/")
+    const segment = segments.find(found => found.key === key)
+
+    open(next, segment ? { from: segment.from, to: segment.to, depth: segment.depth } : null)
+  }
+
+  const locate = (names: string[]) => names.reduce((dir, name) => joinPath(dir, name), path)
+
+  const menu = (e: MouseEvent, names: string[], folder: boolean) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    const target = locate(names)
+
+    onmenu({
+      x: e.clientX,
+      y: e.clientY,
+      placement: "down",
+      items: [
+        {
+          label: m.files_usage_open_location(),
+          icon: "lucide:folder-open",
+          action: () =>
+            folder ? onreveal(target, null) : onreveal(locate(names.slice(0, -1)), target),
+        },
+      ],
+    })
   }
 
   $effect(() => {
@@ -188,6 +281,7 @@
 
     if (wanted.length === 0) {
       current = root
+      untrack(() => play(null))
 
       return
     }
@@ -196,6 +290,7 @@
       .then(found => {
         if (found && trail === wanted) {
           current = found
+          play(zoomFrom)
         }
       })
       .catch(() => undefined)
@@ -276,22 +371,24 @@
   <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
     <svg
       viewBox="-160 -160 320 320"
-      class="size-80 shrink-0"
+      class="size-80 shrink-0 sm:sticky sm:top-0"
       role="img"
       aria-label={m.files_usage_chart()}
     >
       {#each segments as segment (segment.key)}
+        {@const { d, level } = shape(segment)}
         <path
-          d={segment.path}
+          {d}
           fill={TONES[segment.tone % TONES.length]}
-          fill-opacity={hovered?.key === segment.key ? 1 : 0.95 - segment.depth * 0.17}
+          fill-opacity={hovered?.key === segment.key ? 1 : Math.max(0, 0.95 - level * 0.17)}
           stroke="var(--color-base-100)"
           stroke-width="1"
           class={segment.node.folder ? "cursor-pointer" : ""}
           aria-hidden="true"
           onmouseenter={() => (hovered = segment)}
           onmouseleave={() => (hovered = null)}
-          onclick={() => segment.node.folder && open(segment.trail)}
+          onclick={() => segment.node.folder && dive(segment.trail)}
+          oncontextmenu={e => menu(e, segment.trail, segment.node.folder)}
         />
       {/each}
 
@@ -311,12 +408,7 @@
       </text>
     </svg>
 
-    <ul
-      class={[
-        "flex max-h-80 min-w-0 flex-1 flex-col gap-0.5",
-        "self-stretch overflow-y-auto",
-      ]}
-    >
+    <ul class="flex min-w-0 flex-1 flex-col gap-0.5">
       {#each current.children as child, index (child.name)}
         <li>
           <button
@@ -326,7 +418,8 @@
               "text-left hover:bg-base-content/5 disabled:cursor-default",
             ]}
             disabled={!child.folder}
-            onclick={() => open([...trail, child.name])}
+            onclick={() => dive([...trail, child.name])}
+            oncontextmenu={e => menu(e, [...trail, child.name], child.folder)}
           >
             <span class="flex items-center gap-2 text-sm">
               <span

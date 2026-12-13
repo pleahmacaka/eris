@@ -482,6 +482,7 @@
   "files_usage_chart": "Folder size chart",
   "files_usage_files": "{count} files",
   "files_usage_rest": "Other files",
+  "files_usage_open_location": "Open location",
   "files_terminal_title": "Terminal",
   "files_terminal_close": "Close panel",
   "files_terminal_resize": "Resize",
