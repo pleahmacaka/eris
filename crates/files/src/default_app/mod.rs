@@ -17,6 +17,8 @@ pub use registry::{
     MODEL_TYPES,
 };
 
+pub(crate) use registry::launcher;
+
 #[derive(Serialize)]
 pub struct DefaultApp {
     supported: bool,

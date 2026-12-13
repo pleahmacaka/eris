@@ -105,7 +105,7 @@ fn open_intent<R: Runtime>(app: &AppHandle<R>, intent: Intent) -> tauri::Result<
         .state::<Intents<Intent>>()
         .open(&label, intent, builder)?;
 
-    eris_window_kit::set_app_id(&window, crate::APP_ID);
+    eris_window_kit::set_app_id(&window, crate::APP_ID, None);
 
     Ok(window)
 }

@@ -1,13 +1,20 @@
 use std::path::Path;
+use std::sync::OnceLock;
 
-use eris_window_kit::Intents;
+use eris_window_kit::{Intents, Relaunch};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State, WebviewWindow, WindowEvent};
 
 use crate::address;
-use crate::default_app::MODEL_TYPES;
+use crate::default_app::{self, MODEL_TYPES};
 use crate::error::Result;
 use crate::{actions, Host};
+
+const NAME: &str = "Eris Files";
+
+const PIN_ICON: &[u8] = include_bytes!("../icons/icon.ico");
+
+static RELAUNCH: OnceLock<Option<Relaunch>> = OnceLock::new();
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Intent {
@@ -70,6 +77,22 @@ fn track(window: &WebviewWindow) {
     });
 }
 
+fn relaunch(app: &AppHandle) -> Option<Relaunch> {
+    let exe = std::env::current_exe().ok()?;
+    let icon = crate::data_dir(app).ok()?.join("pin.ico");
+
+    if !std::fs::read(&icon).is_ok_and(|bytes| bytes == PIN_ICON) {
+        std::fs::create_dir_all(icon.parent()?).ok()?;
+        std::fs::write(&icon, PIN_ICON).ok()?;
+    }
+
+    Some(Relaunch {
+        command: default_app::launcher(&app.state::<Host>(), &exe),
+        name: NAME.to_string(),
+        icon,
+    })
+}
+
 fn build(
     app: &AppHandle,
     prefix: &str,
@@ -93,7 +116,9 @@ fn build(
         .state::<Intents<Intent>>()
         .open(&label, intent, builder)?;
 
-    eris_window_kit::set_app_id(&window, crate::APP_ID);
+    let relaunch = RELAUNCH.get_or_init(|| relaunch(app));
+
+    eris_window_kit::set_app_id(&window, crate::APP_ID, relaunch.as_ref());
     track(&window);
 
     #[cfg(windows)]
@@ -126,7 +151,7 @@ fn skip_open_animation(window: &WebviewWindow) {
 pub fn open_window(app: &AppHandle, intent: Intent) -> Result<WebviewWindow> {
     let route = app.state::<Host>().main_route;
 
-    build(app, "files", route, "Eris Files", intent, true)
+    build(app, "files", route, NAME, intent, true)
 }
 
 pub fn open_viewer(app: &AppHandle, path: String) -> Result<WebviewWindow> {

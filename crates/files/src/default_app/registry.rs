@@ -43,7 +43,7 @@ struct Binding {
     command: String,
 }
 
-fn launcher(host: &Host, exe: &Path) -> String {
+pub(crate) fn launcher(host: &Host, exe: &Path) -> String {
     match host.marker {
         Some(marker) => format!("\"{}\" {marker}", exe.display()),
         None => format!("\"{}\"", exe.display()),

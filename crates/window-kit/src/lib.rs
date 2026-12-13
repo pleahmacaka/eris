@@ -169,22 +169,31 @@ fn running_browser_folder() -> Option<std::path::PathBuf> {
     None
 }
 
+pub struct Relaunch {
+    pub command: String,
+    pub name: String,
+    pub icon: std::path::PathBuf,
+}
+
 // every Eris window shares one process, so without its own id the taskbar folds a window into the agent app
-pub fn set_app_id<R: Runtime>(window: &WebviewWindow<R>, id: &str) {
+pub fn set_app_id<R: Runtime>(window: &WebviewWindow<R>, id: &str, relaunch: Option<&Relaunch>) {
     #[cfg(windows)]
     if let Ok(hwnd) = window.hwnd() {
-        app_id::set(hwnd.0 as isize, id);
+        app_id::set(hwnd.0 as isize, id, relaunch);
     }
 
     #[cfg(not(windows))]
-    let _ = (window, id);
+    let _ = (window, id, relaunch);
 }
 
 #[cfg(windows)]
 mod app_id {
     use windows::core::{Result, HSTRING};
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::Storage::EnhancedStorage::PKEY_AppUserModel_ID;
+    use windows::Win32::Foundation::{HWND, PROPERTYKEY};
+    use windows::Win32::Storage::EnhancedStorage::{
+        PKEY_AppUserModel_ID, PKEY_AppUserModel_RelaunchCommand,
+        PKEY_AppUserModel_RelaunchDisplayNameResource, PKEY_AppUserModel_RelaunchIconResource,
+    };
     use windows::Win32::System::Com::StructuredStorage::{PropVariantClear, PROPVARIANT};
     use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
     use windows::Win32::System::Variant::VT_LPWSTR;
@@ -193,29 +202,54 @@ mod app_id {
     };
     use windows::Win32::UI::Shell::SHStrDupW;
 
-    pub fn set(hwnd: isize, id: &str) {
+    use super::Relaunch;
+
+    pub fn set(hwnd: isize, id: &str, relaunch: Option<&Relaunch>) {
         let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_ok();
-        let _ = store(HWND(hwnd as _), id);
+        let _ = store(HWND(hwnd as _), id, relaunch);
 
         if com {
             unsafe { CoUninitialize() };
         }
     }
 
-    fn store(hwnd: HWND, id: &str) -> Result<()> {
+    // a pin without relaunch keys runs and draws the bare host exe once the live window is gone
+    fn store(hwnd: HWND, id: &str, relaunch: Option<&Relaunch>) -> Result<()> {
         let store: IPropertyStore = unsafe { SHGetPropertyStoreForWindow(hwnd) }?;
+
+        if let Some(relaunch) = relaunch {
+            let icon = format!("{},0", relaunch.icon.display());
+
+            write(
+                &store,
+                &PKEY_AppUserModel_RelaunchCommand,
+                &relaunch.command,
+            )?;
+            write(
+                &store,
+                &PKEY_AppUserModel_RelaunchDisplayNameResource,
+                &relaunch.name,
+            )?;
+            write(&store, &PKEY_AppUserModel_RelaunchIconResource, &icon)?;
+        }
+
+        write(&store, &PKEY_AppUserModel_ID, id)?;
+
+        unsafe { store.Commit() }
+    }
+
+    fn write(store: &IPropertyStore, key: &PROPERTYKEY, text: &str) -> Result<()> {
         let mut value = PROPVARIANT::default();
 
         unsafe {
-            let text = SHStrDupW(&HSTRING::from(id))?;
+            let text = SHStrDupW(&HSTRING::from(text))?;
             let inner = &mut value.Anonymous.Anonymous;
 
             inner.vt = VT_LPWSTR;
             inner.Anonymous.pwszVal = text;
         }
 
-        let result = unsafe { store.SetValue(&PKEY_AppUserModel_ID, &value) }
-            .and_then(|()| unsafe { store.Commit() });
+        let result = unsafe { store.SetValue(key, &value) };
         let _ = unsafe { PropVariantClear(&mut value) };
 
         result
