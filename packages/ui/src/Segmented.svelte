@@ -35,7 +35,7 @@ let {
       type="button"
       class={[
         "btn btn-sm flex-nowrap border-0 max-sm:flex-auto",
-        value === item.id ? "bg-raised text-primary shadow-sm" : "btn-ghost",
+        value === item.id ? "bg-raised text-primary shadow-sm" : "btn-ghost text-base-content/60",
       ]}
       aria-pressed={value === item.id}
       onclick={() => onpick(item.id)}

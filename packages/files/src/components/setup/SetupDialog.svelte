@@ -1,11 +1,11 @@
 <script lang="ts">
   import { m } from "@eris/i18n/messages.js"
+  import Section from "@eris/ui/Section.svelte"
   import Icon from "@iconify/svelte"
   import { type DefaultApp, defaultAppStatus } from "../../native"
   import type { Explorer } from "../../store/explorer.svelte"
   import { prefs } from "../../store/prefs.svelte"
   import Row from "../kit/Row.svelte"
-  import Section from "../kit/Section.svelte"
   import SetupFlow, { type SetupStep } from "../kit/SetupFlow.svelte"
   import DecorSettings from "../settings/DecorSettings.svelte"
   import DefaultAppRows from "../settings/DefaultAppRows.svelte"

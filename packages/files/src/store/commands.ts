@@ -206,9 +206,7 @@ const BASE = {
   settings: {
     label: m.files_commands_settings,
     icon: "lucide:settings",
-    run: x => {
-      x.settingsOpen = true
-    },
+    run: x => x.openSettings(),
   },
   terminal: {
     label: m.files_terminal_title,

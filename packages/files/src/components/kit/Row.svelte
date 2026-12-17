@@ -24,7 +24,7 @@ let {
 <div
   data-row={label}
   class={[
-    "group/row flex gap-4 px-4 py-3",
+    "group/row flex gap-4 py-3",
     stacked ? "flex-col" : "items-center justify-between",
   ]}
 >

@@ -17,6 +17,8 @@ export type DesktopSection =
   | "tray"
   | "clock"
   | "media"
+  | "files"
+  | "terminal"
 
 export const openDesktopSettings = (section?: DesktopSection) =>
   invoke<void>("desktop_settings_open", { section: section ?? null })

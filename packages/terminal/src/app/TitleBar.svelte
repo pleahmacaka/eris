@@ -1,11 +1,11 @@
 <script lang="ts">
+import { openDesktopSettings } from "@eris/core/components.ts"
 import { m } from "@eris/i18n/messages.js"
 import IconButton from "@eris/ui/IconButton.svelte"
 import WindowControls from "@eris/ui/WindowControls.svelte"
 import { prefs } from "./prefs.svelte"
 import SideTools from "./SideTools.svelte"
 import TabStrip from "./TabStrip.svelte"
-import { session } from "./tabs.svelte"
 </script>
 
 <header
@@ -22,7 +22,7 @@ import { session } from "./tabs.svelte"
     icon="lucide:settings"
     label={m.common_settings()}
     class="shrink-0"
-    onclick={() => (session.settingsOpen = true)}
+    onclick={() => openDesktopSettings("terminal").catch(() => undefined)}
   />
   <WindowControls />
 </header>

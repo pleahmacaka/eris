@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from "@eris/i18n/messages.js"
   import { defaultShell, loadShells, session } from "@eris/terminal/index.ts"
+  import Section from "@eris/ui/Section.svelte"
   import {
     fallbackManager,
     loadManagers,
@@ -9,7 +10,6 @@
     terminalPrefs,
   } from "../../store/terminal.svelte"
   import Row from "../kit/Row.svelte"
-  import Section from "../kit/Section.svelte"
   import Segmented from "../kit/Segmented.svelte"
 
   $effect(() => {

@@ -8,7 +8,7 @@ let {
   onpick,
   menu = false,
 }: {
-  items: { id: T; label: string; icon: string }[]
+  items: { id: T; label: string; icon: string; group?: string }[]
   current: T
   onpick: (id: T) => void
   menu?: boolean
@@ -38,8 +38,11 @@ let {
   </nav>
 {:else}
   <nav class="flex flex-col gap-0.5 px-2 pb-2" aria-label={m.settings_menu()}>
-    {#each items as tab (tab.id)}
+    {#each items as tab, index (tab.id)}
       {@const selected = current === tab.id}
+      {#if tab.group && tab.group !== items[index - 1]?.group}
+        <p class="px-2 pt-3 pb-1 text-xs font-medium text-base-content/50">{tab.group}</p>
+      {/if}
       <button
         type="button"
         class={[

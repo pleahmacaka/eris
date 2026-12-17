@@ -11,6 +11,8 @@ export type DesktopPage =
   | "panel"
   | "launcher"
   | "tray"
+  | "terminal"
+  | `files-${string}`
 
 export const DESKTOP_PAGES: {
   id: DesktopPage
@@ -87,6 +89,18 @@ export const DESKTOP_SECTIONS: {
   },
   { id: "clock", page: "tray", label: m.desktop_clock(), icon: "lucide:clock" },
   { id: "media", page: "tray", label: m.desktop_media(), icon: "lucide:music" },
+  {
+    id: "files",
+    page: "files-general",
+    label: m.desktop_component_files(),
+    icon: "lucide:folder",
+  },
+  {
+    id: "terminal",
+    page: "terminal",
+    label: m.desktop_component_terminal(),
+    icon: "lucide:square-terminal",
+  },
 ]
 
 export const TRIGGERS: { id: LauncherTrigger; label: string }[] = [

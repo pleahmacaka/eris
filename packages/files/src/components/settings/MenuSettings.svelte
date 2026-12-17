@@ -1,9 +1,9 @@
 <script lang="ts">
   import { m } from "@eris/i18n/messages.js"
+  import Section from "@eris/ui/Section.svelte"
   import { entryIcon, entryLabel, LOCKED_ITEMS } from "../../store/menu-entries"
   import { type MenuSection, prefs } from "../../store/prefs.svelte"
   import { verbIcon } from "../../store/shell-verbs"
-  import Section from "../kit/Section.svelte"
   import OrderList from "./OrderList.svelte"
 
   const SECTION_ICONS: Record<MenuSection, string> = {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from "@eris/i18n/messages.js"
+  import Section from "@eris/ui/Section.svelte"
   import { SECTION_LABELS } from "../../labels"
   import { prefs } from "../../store/prefs.svelte"
   import {
@@ -10,7 +11,6 @@
     toggleSection,
   } from "../../store/sidebar"
   import Row from "../kit/Row.svelte"
-  import Section from "../kit/Section.svelte"
 </script>
 
 <Section title={m.files_sidebar_title()}>

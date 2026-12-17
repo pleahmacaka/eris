@@ -1,3 +1,4 @@
+import { openDesktopSettings } from "@eris/core/components.ts"
 import { currentLocale } from "@eris/core/store/locale.ts"
 import { m } from "@eris/i18n/messages.js"
 import { getCurrentWindow } from "@tauri-apps/api/window"
@@ -130,8 +131,6 @@ export class Explorer {
 
   tab = $derived(this.tabs[this.active])
 
-  settingsOpen = $state(false)
-
   setupOpen = $state(false)
 
   dropKey = $state<string | null>(null)
@@ -248,6 +247,10 @@ export class Explorer {
 
   async bandizip(job: native.BandizipJob, paths: string[]) {
     return transferring.bandizip(this, job, paths, transferServices)
+  }
+
+  openSettings() {
+    openDesktopSettings("files").catch(() => undefined)
   }
 
   openSelected() {

@@ -17,7 +17,6 @@ import { contextMenu } from "./kit/context.svelte"
 import GlobalContextMenu from "./kit/GlobalContextMenu.svelte"
 import PreviewPane from "./panes/PreviewPane.svelte"
 import StatusBar from "./panes/StatusBar.svelte"
-import SettingsDialog from "./settings/SettingsDialog.svelte"
 import SetupDialog from "./setup/SetupDialog.svelte"
 import ShareHost from "./share/ShareHost.svelte"
 import NavPane from "./sidebar/NavPane.svelte"
@@ -32,8 +31,7 @@ import PropertiesDialog from "./window/PropertiesDialog.svelte"
 import RemovalPrompt from "./window/RemovalPrompt.svelte"
 import TitleBar from "./window/TitleBar.svelte"
 
-let { explorer, standalone = false }: { explorer: Explorer; standalone?: boolean } =
-  $props()
+let { explorer }: { explorer: Explorer } = $props()
 
 const current = getCurrentWindow()
 
@@ -56,7 +54,6 @@ const side = $derived(
 const busy = () =>
   contextMenu.request !== null ||
   propertiesView.paths.length > 0 ||
-  explorer.settingsOpen ||
   explorer.setupOpen
 
 const keyboardMenu = () => {
@@ -322,8 +319,6 @@ $effect(() => {
 
 <DropHint {explorer} />
 
-<SettingsDialog bind:open={explorer.settingsOpen} {standalone} {explorer} />
-
 {#if explorer.setupOpen}
   <SetupDialog {explorer} />
 {/if}
@@ -335,7 +330,7 @@ $effect(() => {
 
 <PropertiesDialog {explorer} />
 
-<ShareHost {explorer} />
+<ShareHost />
 
 <GlobalContextMenu dense />
 

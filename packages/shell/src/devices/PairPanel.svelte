@@ -103,13 +103,14 @@ const status = (peer: Peer) =>
 <div class="flex flex-col gap-6">
   <Section>
     <SettingRow title={m.sync_issue()} tip={m.sync_issue_tip()}>
-      <IconButton
-        icon={source.pairing ? "lucide:refresh-cw" : "lucide:ticket-plus"}
-        label={source.pairing ? m.sync_reissue() : m.sync_issue_button()}
-        tone="primary"
+      <button
+        type="button"
+        class="btn btn-sm"
         disabled={attempt.busy}
         onclick={() => attempt.run(() => source.issue())}
-      />
+      >
+        {source.pairing ? m.sync_reissue() : m.sync_issue_button()}
+      </button>
     </SettingRow>
     {#if source.pairing && qr}
       <div
@@ -146,12 +147,12 @@ const status = (peer: Peer) =>
       </div>
     {/if}
   </Section>
-  <Section icon="lucide:link" title={m.pair_join()}>
+  <Section title={m.pair_join()}>
     <div class="py-3">
       <JoinForm connect={source.connect} />
     </div>
   </Section>
-  <Section icon="lucide:radio-tower" title={m.sync_devices()}>
+  <Section title={m.sync_devices()}>
     <ul class="flex flex-col gap-2 py-2 text-sm">
       {#each peers as peer (peer.id)}
         <li class="flex items-center gap-2">

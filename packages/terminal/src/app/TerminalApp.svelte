@@ -1,4 +1,5 @@
 <script lang="ts">
+import { openDesktopSettings } from "@eris/core/components.ts"
 import { settings } from "@eris/core/store/settings.svelte.ts"
 import { m } from "@eris/i18n/messages.js"
 import { contextMenu } from "@eris/ui/contextMenu.svelte.ts"
@@ -12,11 +13,10 @@ import { sessionShortcut } from "./keys"
 import { newTerminalMenu } from "./NewTab.svelte"
 import PaneArea from "./PaneArea.svelte"
 import { prefs, TABS_WIDTH } from "./prefs.svelte"
-import SettingsDialog from "./SettingsDialog.svelte"
 import SideTools from "./SideTools.svelte"
 import TabStrip from "./TabStrip.svelte"
 import TitleBar from "./TitleBar.svelte"
-import { adoptTab, loadShells, openTab, session } from "./tabs.svelte"
+import { adoptTab, loadShells, openTab } from "./tabs.svelte"
 import { newWindow, takeIntent } from "./windows"
 
 const shortcut = (e: KeyboardEvent) => {
@@ -27,7 +27,7 @@ const shortcut = (e: KeyboardEvent) => {
   const ctrl = e.ctrlKey && !e.altKey && !e.metaKey
 
   if (ctrl && e.code === "Comma") {
-    session.settingsOpen = true
+    openDesktopSettings("terminal").catch(() => undefined)
 
     return true
   }
@@ -124,4 +124,3 @@ const resizeTabs = (e: PointerEvent & { currentTarget: HTMLElement }) => {
   </div>
 </div>
 
-<SettingsDialog />

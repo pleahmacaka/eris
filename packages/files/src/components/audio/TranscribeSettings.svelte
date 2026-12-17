@@ -1,8 +1,8 @@
 <script lang="ts">
   import { currentLocale } from "@eris/core/store/locale.ts"
   import { m } from "@eris/i18n/messages.js"
+  import Section from "@eris/ui/Section.svelte"
   import Row from "#lib/components/kit/Row.svelte"
-  import Section from "#lib/components/kit/Section.svelte"
   import { toast } from "#lib/store/toast.svelte.ts"
   import {
     clearKey,

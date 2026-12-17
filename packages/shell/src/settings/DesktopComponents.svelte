@@ -7,7 +7,6 @@ import Icon from "@iconify/svelte"
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart"
 import DesktopSection from "./DesktopSection.svelte"
 import { desktopSettings, windows } from "./desktop.svelte.ts"
-import FilesDefaultRows from "./FilesDefaultRows.svelte"
 
 const components = $derived(desktopSettings.components)
 
@@ -44,9 +43,6 @@ $effect(() => {
       checked={components.files}
       onchange={on => desktopSettings.setComponent("files", on)}
     />
-    {#if windows && components.files && desktopSettings.launched?.files}
-      <FilesDefaultRows />
-    {/if}
     <ToggleRow
       title={m.desktop_component_terminal()}
       tip={m.desktop_component_terminal_tip()}

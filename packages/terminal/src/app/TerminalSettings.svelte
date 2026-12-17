@@ -7,15 +7,13 @@ import {
   TERMINAL_WEIGHT,
 } from "@eris/core/store/settings.svelte.ts"
 import { m } from "@eris/i18n/messages.js"
-import IconButton from "@eris/ui/IconButton.svelte"
-import Modal from "@eris/ui/Modal.svelte"
 import Section from "@eris/ui/Section.svelte"
 import Select from "@eris/ui/Select.svelte"
 import SettingRow from "@eris/ui/SettingRow.svelte"
 import SteppedSetting from "@eris/ui/settings/SteppedSetting.svelte"
 import { shellIcon } from "../shell-icons"
 import { prefs } from "./prefs.svelte"
-import { defaultShell, session } from "./tabs.svelte"
+import { defaultShell, loadShells, session } from "./tabs.svelte"
 
 const shells = $derived(
   session.shells.map(shell => ({
@@ -24,24 +22,11 @@ const shells = $derived(
     icon: shellIcon(shell.id),
   })),
 )
-</script>
 
-<Modal
-  bind:open={session.settingsOpen}
-  label={m.terminal_settings_title()}
-  class="w-full max-w-xl"
->
-  <div class="flex min-h-0 flex-col gap-4 overflow-y-auto p-5">
-    <header class="flex items-center gap-2">
-      <h2 class="min-w-0 flex-1 truncate text-base font-semibold">
-        {m.terminal_settings_title()}
-      </h2>
-      <IconButton
-        icon="lucide:x"
-        label={m.common_close()}
-        onclick={() => (session.settingsOpen = false)}
-      />
-    </header>
+$effect(() => {
+  loadShells()
+})
+</script>
 
     <Section title={m.terminal()}>
       <SettingRow
@@ -107,5 +92,3 @@ const shells = $derived(
         unit="%"
       />
     </Section>
-  </div>
-</Modal>

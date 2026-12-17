@@ -37,7 +37,6 @@ export const session = $state({
   shells: [] as Shell[],
   tabs: [] as Tab[],
   active: 0,
-  settingsOpen: false,
 })
 
 export const defaultShell = (preferred: string | null) =>

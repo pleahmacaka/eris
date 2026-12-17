@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from "@eris/i18n/messages.js"
+  import Section from "@eris/ui/Section.svelte"
   import type { GitHead } from "../../native"
   import { CLEANUP_HOURS, enableCleanup } from "../../store/cleanup.svelte"
   import {
@@ -11,7 +12,6 @@
   import { CLEANUP_COLORS } from "../items/decor"
   import RepoChip from "../items/RepoChip.svelte"
   import Row from "../kit/Row.svelte"
-  import Section from "../kit/Section.svelte"
   import Segmented from "../kit/Segmented.svelte"
   import GitHostSettings from "./GitHostSettings.svelte"
   import OrderList from "./OrderList.svelte"

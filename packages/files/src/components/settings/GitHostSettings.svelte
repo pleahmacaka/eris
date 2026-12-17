@@ -1,9 +1,9 @@
 <script lang="ts">
   import { m } from "@eris/i18n/messages.js"
+  import Section from "@eris/ui/Section.svelte"
   import Icon from "@iconify/svelte"
   import { imageIcon } from "../../image-icon"
   import { type GitHost, prefs } from "../../store/prefs.svelte"
-  import Section from "../kit/Section.svelte"
 
   const LOGO_SIZE = 64
 

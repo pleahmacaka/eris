@@ -6,8 +6,6 @@
   import { firstRun, prefs } from "../store/prefs.svelte"
   import ExplorerWindow from "./ExplorerWindow.svelte"
 
-  let { standalone = false }: { standalone?: boolean } = $props()
-
   if (firstRun()) {
     explorerSettings()
       .then(settings => {
@@ -31,5 +29,5 @@
 </script>
 
 {#await ready then explorer}
-  <ExplorerWindow {explorer} {standalone} />
+  <ExplorerWindow {explorer} />
 {/await}
