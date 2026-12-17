@@ -61,18 +61,20 @@ mod win {
         KF_FLAG_DEFAULT, NIN_SELECT, NOTIFYICON_VERSION, NOTIFYICON_VERSION_4, SHGetKnownFolderPath,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DefWindowProcW, DispatchMessageW, GetCursorPos, GetMessageW,
+        CreateWindowExW, DefWindowProcW, DispatchMessageW, GetCursorPos, GetMessageW, GetPropW,
         GetWindowThreadProcessId, HWND_BOTTOM, HWND_BROADCAST, HWND_TOPMOST, IsWindow, MSG,
-        PostMessageW, PostQuitMessage, RegisterClassExW, RegisterWindowMessageW, SMTO_ABORTIFHUNG,
-        SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SendMessageTimeoutW, SendNotifyMessageW,
-        SetForegroundWindow, SetWindowPos, UnregisterClassW, WM_CLOSE, WM_COMMAND, WM_CONTEXTMENU,
-        WM_COPYDATA, WM_DESTROY, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN, WM_RBUTTONUP,
-        WNDCLASSEXW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+        PostMessageW, PostQuitMessage, RegisterClassExW, RegisterWindowMessageW, RemovePropW,
+        SMTO_ABORTIFHUNG, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SendMessageTimeoutW,
+        SendNotifyMessageW, SetForegroundWindow, SetPropW, SetWindowPos, UnregisterClassW,
+        WM_CLOSE, WM_COMMAND, WM_CONTEXTMENU, WM_COPYDATA, WM_DESTROY, WM_LBUTTONDOWN,
+        WM_LBUTTONUP, WM_RBUTTONDOWN, WM_RBUTTONUP, WNDCLASSEXW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+        WS_POPUP,
     };
     use windows::core::{GUID, PCWSTR, PWSTR, w};
 
     use super::TrayIcon;
 
+    const TASKBAND_PROP: PCWSTR = w!("TaskbandHWND");
     const COPYDATA_TRAY: usize = 1;
     const TRAY_SIGNATURE: u32 = 0x3475_3423;
     const RELAY_TIMEOUT: u32 = 2_000;
@@ -490,7 +492,7 @@ mod win {
             index += 1;
 
             let sub = PCWSTR(name.as_ptr());
-            let promoted = dword_value(key, sub, w!("IsPromoted")).unwrap_or(0) != 0;
+            let promoted = dword_value(key, sub, w!("IsPromoted")).is_none_or(|value| value != 0);
 
             let name = text(&name[..length as usize]);
 
@@ -776,6 +778,8 @@ mod win {
         lparam: LPARAM,
     ) -> LRESULT {
         if message == WM_DESTROY {
+            let _ = unsafe { RemovePropW(hwnd, TASKBAND_PROP) };
+
             unsafe { PostQuitMessage(0) };
 
             return LRESULT(0);
@@ -810,6 +814,21 @@ mod win {
         let _ = unsafe { SendNotifyMessageW(HWND_BROADCAST, created, WPARAM(0), LPARAM(0)) };
     }
 
+    // ITaskbarList::HrInit reads this prop off the first Shell_TrayWnd and fails without it, so every app loses AddTab and drops out of Alt+Tab
+    fn mirror_taskband(host: HWND) {
+        let Some(shell) = crate::shell::appbar::shell_tray() else {
+            return;
+        };
+
+        unsafe {
+            let taskband = GetPropW(HWND(shell as _), TASKBAND_PROP);
+
+            if !taskband.is_invalid() {
+                let _ = SetPropW(host, TASKBAND_PROP, Some(taskband));
+            }
+        }
+    }
+
     fn hosting(host: isize) -> bool {
         HOST.lock()
             .unwrap()
@@ -831,6 +850,8 @@ mod win {
                 if tick % 3 == 0 {
                     publish();
                 }
+
+                mirror_taskband(HWND(host as _));
 
                 unsafe {
                     let _ = SetWindowPos(
@@ -961,6 +982,8 @@ mod win {
                 0,
                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
             );
+
+            mirror_taskband(host);
 
             let _ = ready.send(host.0 as isize);
 
