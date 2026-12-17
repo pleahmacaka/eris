@@ -23,11 +23,20 @@
   const level = $derived(Math.round((nowPlaying.volume?.level ?? 0) * 100))
 
   $effect(() => {
+    void status?.source
     nowPlaying.readVolume()
   })
 </script>
 
-<div class="relative isolate flex flex-col gap-3 overflow-hidden p-3" bind:clientWidth={cardWidth}>
+<div class="relative isolate flex flex-col gap-3 overflow-hidden rounded-box p-3" bind:clientWidth={cardWidth}>
+  {#if status?.art}
+    <img
+      src={status.art}
+      alt=""
+      class="pointer-events-none absolute inset-0 -z-20 size-full scale-125 object-cover opacity-40 blur-2xl"
+    />
+  {/if}
+
   {#if spectrum && status?.playing}
     <div
       class={[
@@ -45,14 +54,20 @@
     </div>
   {/if}
 
-  <div class="min-w-0">
-    <p class="truncate text-sm font-medium" title={status?.title}>
-      {status?.title || m.dock_media_nothing()}
-    </p>
+  <div class="flex min-w-0 items-center gap-3">
+    {#if status?.art}
+      <img src={status.art} alt="" class="size-12 shrink-0 rounded-field object-cover shadow-md" />
+    {/if}
 
-    <p class="truncate text-xs text-base-content/60" title={subtitle}>
-      {subtitle || m.dock_media_no_info()}
-    </p>
+    <div class="min-w-0">
+      <p class="truncate text-sm font-medium" title={status?.title}>
+        {status?.title || m.dock_media_nothing()}
+      </p>
+
+      <p class="truncate text-xs text-base-content/60" title={subtitle}>
+        {subtitle || m.dock_media_no_info()}
+      </p>
+    </div>
   </div>
 
   <div class="flex items-center justify-center gap-1">
@@ -92,6 +107,7 @@
       min="0"
       max="100"
       value={level}
+      disabled={!nowPlaying.volume}
       aria-label={m.dock_volume()}
       oninput={e => nowPlaying.setLevel(Number(e.currentTarget.value) / 100)}
     />

@@ -12,7 +12,7 @@ import {
   mediaTimeline,
 } from "#lib/native/media.js"
 import { type DockGroup, dockAwake } from "./dock.svelte"
-import { sendVolume } from "./sound"
+import { latest } from "./sound"
 
 const POLL = 30_000
 
@@ -27,6 +27,13 @@ const FOLDED_KEY = "dock-media-folded"
 const fileName = (path: string) =>
   (path.split(/[\\/]/).at(-1) ?? "").toLowerCase()
 
+const playedBy = (path: string, source: string) => {
+  const exe = fileName(path)
+  const id = source.toLowerCase()
+
+  return exe !== "" && (exe === id || id.includes(exe.replace(/\.exe$/, "")))
+}
+
 class NowPlaying {
   status = $state<MediaStatus | null>(null)
 
@@ -34,18 +41,36 @@ class NowPlaying {
 
   volume = $state<native.Volume | null>(null)
 
+  private sessionId: string | null = null
+
+  private sendLevel = latest((level: number) =>
+    this.sessionId
+      ? native.setSessionVolume(this.sessionId, level)
+      : Promise.resolve(),
+  )
+
   readVolume = async () => {
-    this.volume = await native
-      .systemInfo()
-      .then(info => info.volume)
-      .catch(() => null)
+    const source = this.status?.source
+    const mixer = await native.audioMixer().catch(() => null)
+    const session = source
+      ? mixer?.sessions.find(s => !s.system && playedBy(s.path, source))
+      : undefined
+
+    this.sessionId = session?.id ?? null
+    this.volume = session
+      ? { level: session.level, muted: session.muted }
+      : null
   }
 
   setLevel = (next: number) => {
+    if (!this.sessionId) {
+      return
+    }
+
     const clamped = Math.min(1, Math.max(0, Math.round(next * 100) / 100))
 
     this.volume = { level: clamped, muted: false }
-    sendVolume(clamped)
+    this.sendLevel(clamped)
   }
 
   folded = $state(persisted(FOLDED_KEY, false, z.boolean()))

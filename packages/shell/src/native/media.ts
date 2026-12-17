@@ -46,6 +46,7 @@ export type MediaStatus = {
   app: string
   source: string
   playing: boolean
+  art: string | null
 }
 
 export type MediaAction = "playpause" | "next" | "previous" | "stop"

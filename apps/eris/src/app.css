@@ -374,38 +374,14 @@ summary {
   transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
 
   &:popover-open {
-    clip-path: inset(0);
+    clip-path: var(--open);
     animation: bubble-open 200ms cubic-bezier(0.2, 0, 0, 1);
   }
-}
 
-.bubble-rise {
-  --shut: inset(100% 0 0 0);
-
-  bottom: anchor(--dock-edge top);
-  margin-bottom: var(--bubble-gap);
-}
-
-.bubble-fall {
-  --shut: inset(0 0 100% 0);
-
-  top: anchor(--dock-edge bottom);
-  margin-top: var(--bubble-gap);
-}
-
-@keyframes bubble-open {
-  from {
-    clip-path: var(--shut);
-  }
-}
-
-[popovertarget]:has(+ :is(.bubble-rise, .bubble-fall):is(:popover-open, [data-folding])) {
-  background: var(--bubble-fill);
-
-  &::before {
+  &::after {
     content: "";
     position: fixed;
-    position-anchor: auto;
+    position-anchor: inherit;
     left: calc(anchor(left) - var(--flare));
     right: calc(anchor(right) - var(--flare));
     background: var(--bubble-fill);
@@ -413,11 +389,14 @@ summary {
   }
 }
 
-[popovertarget]:has(+ .bubble-rise:is(:popover-open, [data-folding])) {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+.bubble-rise {
+  --open: inset(0 -100vw -100vh);
+  --shut: inset(calc(100% + var(--bubble-gap) + 1rem) -100vw -100vh);
 
-  &::before {
+  bottom: anchor(--dock-edge top);
+  margin-bottom: var(--bubble-gap);
+
+  &::after {
     top: calc(anchor(--dock-edge top) - var(--bubble-gap) - var(--border));
     bottom: anchor(top);
     mask:
@@ -427,11 +406,14 @@ summary {
   }
 }
 
-[popovertarget]:has(+ .bubble-fall:is(:popover-open, [data-folding])) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+.bubble-fall {
+  --open: inset(-100vh -100vw 0);
+  --shut: inset(-100vh -100vw calc(100% + var(--bubble-gap) + 1rem));
 
-  &::before {
+  top: anchor(--dock-edge bottom);
+  margin-top: var(--bubble-gap);
+
+  &::after {
     top: anchor(bottom);
     bottom: calc(anchor(--dock-edge bottom) - var(--bubble-gap) - var(--border));
     mask:
@@ -439,6 +421,30 @@ summary {
       radial-gradient(circle at 0 0, transparent var(--hole), black var(--flare)) 0 100% / var(--flare) var(--flare) no-repeat,
       radial-gradient(circle at 100% 0, transparent var(--hole), black var(--flare)) 100% 100% / var(--flare) var(--flare) no-repeat;
   }
+}
+
+@keyframes bubble-open {
+  from {
+    clip-path: var(--shut);
+  }
+}
+
+[popovertarget]:not(.bubble-host *):has(+ :is(.bubble-rise, .bubble-fall):is(:popover-open, [data-folding])),
+.bubble-host:has(> :is(.bubble-rise, .bubble-fall):is(:popover-open, [data-folding])) {
+  background: var(--bubble-fill);
+  transition-duration: 0s;
+}
+
+[popovertarget]:not(.bubble-host *):has(+ .bubble-rise:is(:popover-open, [data-folding])),
+.bubble-host:has(> .bubble-rise:is(:popover-open, [data-folding])) {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+[popovertarget]:not(.bubble-host *):has(+ .bubble-fall:is(:popover-open, [data-folding])),
+.bubble-host:has(> .bubble-fall:is(:popover-open, [data-folding])) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

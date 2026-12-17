@@ -25,6 +25,10 @@
     owned = false,
   }: Props = $props()
 
+  const uid = $props.id()
+
+  const anchor = `--media-${uid}`
+
   const STEP = 0.05
   const BAR_WIDTH = 10
   const SPECTRUM_HEIGHT = 28
@@ -87,12 +91,22 @@
 {#if status && !owned}
   <fieldset
     class={[
-      "relative isolate flex h-full min-w-0 items-center gap-0.5 overflow-hidden",
+      "bubble-host relative isolate flex h-full min-w-0 items-center gap-0.5",
+      "overflow-hidden rounded-field",
     ]}
+    style:anchor-name={anchor}
     bind:clientWidth={stripWidth}
     bind:clientHeight={stripHeight}
     aria-label={m.dock_media()}
   >
+    {#if status.art}
+      <img
+        src={status.art}
+        alt=""
+        class="pointer-events-none absolute inset-0 -z-20 size-full scale-150 object-cover opacity-35 blur-md"
+      />
+    {/if}
+
     {#if spectrum && status.playing}
       <div class={[
         "pointer-events-none absolute inset-x-0 bottom-0 -z-10 flex",
@@ -110,14 +124,21 @@
 
     {@render controls("xs")}
 
-    <Popover class={bubble(placement)} label={m.dock_now_playing()} placement={bubblePlacement(placement)} width="w-80" bind:open>
-      {#snippet trigger(p)}
+    <Popover
+      class={[bubble(placement), "p-0!"]}
+      label={m.dock_now_playing()}
+      placement={bubblePlacement(placement)}
+      width="w-80"
+      {anchor}
+      bind:open
+    >
+      {#snippet trigger({ style: _, ...p })}
         <button
           {...p}
           type="button"
           class={[
-            "btn btn-ghost btn-xs max-w-32 justify-start px-1.5 font-normal",
-            compact && "btn-square",
+            "btn btn-ghost btn-xs justify-start px-1.5 font-normal",
+            compact ? "btn-square" : "w-32",
           ]}
           title={label}
           aria-label={m.dock_now_playing()}

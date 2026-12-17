@@ -11,6 +11,7 @@ pub struct MediaStatus {
     pub app: String,
     pub source: String,
     pub playing: bool,
+    pub art: Option<String>,
 }
 
 #[derive(Clone, Serialize)]
@@ -93,13 +94,16 @@ mod win {
     use std::thread::sleep;
     use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+    use base64::Engine;
     use tauri::{AppHandle, Emitter};
     use windows::Foundation::TypedEventHandler;
     use windows::Media::Control::{
         GlobalSystemMediaTransportControlsSession as Session,
         GlobalSystemMediaTransportControlsSessionManager as Manager,
+        GlobalSystemMediaTransportControlsSessionMediaProperties as Properties,
         GlobalSystemMediaTransportControlsSessionPlaybackStatus as Playback,
     };
+    use windows::Storage::Streams::{Buffer, DataReader, InputStreamOptions};
 
     use super::{MediaStatus, MediaTimeline, app_name};
 
@@ -112,6 +116,7 @@ mod win {
     static APP: OnceLock<AppHandle> = OnceLock::new();
     static MANAGER: Mutex<Option<Manager>> = Mutex::new(None);
     static BOUND: Mutex<Option<Bound>> = Mutex::new(None);
+    static ART: Mutex<Option<(String, Option<String>)>> = Mutex::new(None);
 
     const BUDGET: Duration = Duration::from_millis(1500);
     const STEP: Duration = Duration::from_millis(5);
@@ -252,13 +257,60 @@ mod win {
             .and_then(|info| info.PlaybackStatus())
             .unwrap_or(Playback::Closed);
 
+        let artist = text(properties.Artist());
+        let art = cached_art(&properties, format!("{source}|{title}|{artist}"));
+
         Some(MediaStatus {
             title,
-            artist: text(properties.Artist()),
+            artist,
             app: app_name(&source),
             source,
             playing: playback == Playback::Playing,
+            art,
         })
+    }
+
+    fn cached_art(properties: &Properties, key: String) -> Option<String> {
+        if let Some((known, art)) = ART.lock().unwrap().as_ref()
+            && *known == key
+        {
+            return art.clone();
+        }
+
+        let art = read_art(properties);
+
+        *ART.lock().unwrap() = Some((key, art.clone()));
+
+        art
+    }
+
+    fn read_art(properties: &Properties) -> Option<String> {
+        let stream = settle!(properties.Thumbnail().ok()?.OpenReadAsync().ok()?)?;
+        let size = u32::try_from(stream.Size().ok()?)
+            .ok()
+            .filter(|size| *size > 0)?;
+        let buffer = Buffer::Create(size).ok()?;
+        let read = settle!(
+            stream
+                .ReadAsync(&buffer, size, InputStreamOptions::None)
+                .ok()?
+        )?;
+        let reader = DataReader::FromBuffer(&read).ok()?;
+        let mut bytes = vec![0; read.Length().ok()? as usize];
+
+        reader.ReadBytes(&mut bytes).ok()?;
+
+        let mime = text(stream.ContentType());
+        let mime = if mime.is_empty() {
+            "image/png".to_string()
+        } else {
+            mime
+        };
+
+        Some(format!(
+            "data:{mime};base64,{}",
+            base64::engine::general_purpose::STANDARD.encode(bytes)
+        ))
     }
 
     pub fn command(action: &str) -> Result<(), String> {
