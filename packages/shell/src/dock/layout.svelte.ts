@@ -16,7 +16,7 @@ import { barHeightFor } from "./bar"
 import { MAGNIFY_BOOST } from "./DockItem.svelte"
 import { type DockGroup, dock, groupWindows, resolvePins } from "./dock.svelte"
 import { nowPlaying, plays } from "./nowPlaying.svelte.ts"
-import { DockOrdering, moveGroup } from "./order"
+import { DockOrdering, moveGroup, splitOverflow } from "./order"
 import { rootFontSize } from "./rem.svelte"
 import { locate, viewOf } from "./zones"
 
@@ -193,24 +193,17 @@ export class DockLayout {
       return this.device.dockWidth
     }
 
-    const limit = this.mediaOwner
-      ? this.maxDockWidth
-      : this.device.dockWidth * (1 + this.device.dockGrowth)
+    const grows = this.mediaOwner || this.device.dockGrowth > 0
+    const natural = Math.max(this.naturalWidth, this.device.dockWidth)
 
-    return Math.min(
-      this.maxDockWidth,
-      limit,
-      Math.max(this.naturalWidth, this.device.dockWidth),
-    )
+    return Math.min(this.maxDockWidth, grows ? natural : this.device.dockWidth)
   })
 
-  shown = $derived(
-    this.groups.length <= this.fits
-      ? this.groups
-      : this.groups.slice(0, Math.max(1, this.fits - 1)),
-  )
+  overflow = $derived(splitOverflow(this.groups, this.fits))
 
-  spilled = $derived(this.groups.slice(this.shown.length))
+  shown = $derived(this.overflow.shown)
+
+  spilled = $derived(this.overflow.spilled)
 
   mediaOwner = $derived(
     this.surface === "taskbar"

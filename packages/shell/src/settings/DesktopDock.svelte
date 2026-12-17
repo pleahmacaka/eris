@@ -81,12 +81,6 @@ const WIDTHS = [
   { value: 960, label: m.desktop_wide() },
 ]
 
-const GROWTHS = [
-  { value: 0, label: m.desktop_off() },
-  { value: 0.25, label: m.desktop_little() },
-  { value: 0.5, label: m.desktop_much() },
-]
-
 const DELAYS = [
   { value: 400, label: m.desktop_fast() },
   { value: 1000, label: m.desktop_normal() },
@@ -208,12 +202,11 @@ const dockLocked = $derived(isLastEntryPoint(device.features, "dock"))
           presets={WIDTHS}
           onchange={width => set("dockWidth", width)}
         />
-        <PresetSetting
+        <ToggleRow
           title={m.desktop_dock_growth()}
           tip={m.desktop_dock_growth_tip()}
-          value={device.dockGrowth}
-          presets={GROWTHS}
-          onchange={growth => set("dockGrowth", growth)}
+          checked={device.dockGrowth > 0}
+          onchange={on => set("dockGrowth", on ? 1 : 0)}
         />
       {/if}
     </DesktopSection>

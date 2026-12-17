@@ -91,6 +91,27 @@ export function orderGroups(
   )
 }
 
+// a slot goes to a running app before an idle pin, so an open window never hides behind the overflow button
+export function splitOverflow(groups: DockGroup[], fits: number) {
+  if (groups.length <= fits) {
+    return { shown: groups, spilled: [] }
+  }
+
+  const kept = new Set(
+    [...groups]
+      .sort(
+        (a, b) =>
+          Number(a.windows.length === 0) - Number(b.windows.length === 0),
+      )
+      .slice(0, Math.max(1, fits - 1)),
+  )
+
+  return {
+    shown: groups.filter(group => kept.has(group)),
+    spilled: groups.filter(group => !kept.has(group)),
+  }
+}
+
 export type DropSlot = { path: string; midpoint: number }
 
 export function dropTarget(
